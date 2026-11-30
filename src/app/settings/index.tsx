@@ -758,14 +758,15 @@ export default function SettingsScreen() {
       </Card>
 
       <SectionHeader title="Developer" />
-      <Card style={styles.card}>
-        <View style={styles.devHeaderRow}>
-          <View
-            style={[
-              styles.devAvatar,
-              { backgroundColor: THEME_PALETTES[paletteId].primarySoft },
-            ]}
-          >
+      <Card style={styles.devCard} padded={false}>
+        {/* Hero Header */}
+        <View
+          style={[
+            styles.devHeroBanner,
+            { backgroundColor: THEME_PALETTES[paletteId].primary },
+          ]}
+        >
+          <View style={styles.devAvatar}>
             <Text
               style={[
                 styles.devAvatarText,
@@ -776,60 +777,167 @@ export default function SettingsScreen() {
             </Text>
           </View>
           <View style={styles.devInfo}>
-            <Text style={styles.devName}>Sunny Sahsi</Text>
-            <Text style={styles.devRole}>Full Stack & Systems Engineer</Text>
-            <Text style={styles.devMeta}>
+            <View style={styles.devNameRow}>
+              <Text style={styles.devHeroName}>Sunny Sahsi</Text>
+              <MaterialCommunityIcons
+                name="check-decagram"
+                size={17}
+                color="#FDE68A"
+              />
+            </View>
+            <Text style={styles.devHeroRole}>Full Stack & Systems Engineer</Text>
+            <Text style={styles.devHeroMeta}>
               Fountane Inc. • Patna University • India
             </Text>
           </View>
         </View>
-        <Text style={styles.devBio}>
-          Building scalable web & mobile apps with React Native, Next.js, TypeScript, Go microservices, and AI agent orchestration.
-        </Text>
-        <View style={styles.devLinksRow}>
-          {[
-            {
-              label: 'Portfolio',
-              icon: 'web' as const,
-              url: 'https://sunnysahsi.com',
-            },
-            {
-              label: 'GitHub',
-              icon: 'github' as const,
-              url: 'https://github.com/sahsisunny',
-            },
-            {
-              label: 'LinkedIn',
-              icon: 'linkedin' as const,
-              url: 'https://www.linkedin.com/in/sahsisunny/',
-            },
-            {
-              label: 'X / Twitter',
-              icon: 'twitter' as const,
-              url: 'https://twitter.com/sahsisunny',
-            },
-          ].map((item) => (
-            <Pressable
-              key={item.label}
-              onPress={() => Linking.openURL(item.url).catch(() => {})}
-              android_ripple={{ color: THEME_PALETTES[paletteId].primarySoft }}
-              style={styles.devLinkPill}
-            >
-              <MaterialCommunityIcons
-                name={item.icon}
-                size={15}
-                color={THEME_PALETTES[paletteId].primary}
-              />
-              <Text
+
+        <View style={styles.devBody}>
+          <Text style={styles.devBio}>
+            Building scalable web & mobile apps with Next.js, React Native, high-performance Go microservices, PostgreSQL, and enterprise AI agent orchestration.
+          </Text>
+
+          {/* Core Tech Stack */}
+          <Text style={styles.devSubHeading}>CORE STACK</Text>
+          <View style={styles.devStackRow}>
+            {[
+              'React Native',
+              'Next.js',
+              'TypeScript',
+              'Go (Golang)',
+              'PostgreSQL',
+              'AI Agents & MCP',
+            ].map((tech) => (
+              <View
+                key={tech}
                 style={[
-                  styles.devLinkText,
-                  { color: THEME_PALETTES[paletteId].primary },
+                  styles.devStackChip,
+                  { backgroundColor: THEME_PALETTES[paletteId].primarySoft },
                 ]}
               >
-                {item.label}
-              </Text>
+                <Text
+                  style={[
+                    styles.devStackText,
+                    { color: THEME_PALETTES[paletteId].primary },
+                  ]}
+                >
+                  {tech}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          {/* Featured Projects */}
+          <Text style={[styles.devSubHeading, { marginTop: Spacing.md }]}>
+            FEATURED WORK
+          </Text>
+          <View style={styles.devProjectsBox}>
+            <Pressable
+              onPress={() =>
+                Linking.openURL('https://github.com/sahsisunny/vivah-manager').catch(
+                  () => {}
+                )
+              }
+              style={styles.devProjectRow}
+            >
+              <MaterialCommunityIcons
+                name="heart-multiple"
+                size={18}
+                color={THEME_PALETTES[paletteId].primary}
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.devProjectTitle}>Vivah Manager</Text>
+                <Text style={styles.devProjectSub}>
+                  Offline-first Indian wedding planner (Expo + SQLite)
+                </Text>
+              </View>
+              <MaterialCommunityIcons
+                name="open-in-new"
+                size={16}
+                color={Colors.textMuted}
+              />
             </Pressable>
-          ))}
+            <View style={styles.hairline} />
+            <Pressable
+              onPress={() =>
+                Linking.openURL('https://sunnysahsi.com').catch(() => {})
+              }
+              style={styles.devProjectRow}
+            >
+              <MaterialCommunityIcons
+                name="shield-account-outline"
+                size={18}
+                color={THEME_PALETTES[paletteId].accent}
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.devProjectTitle}>CareRing & AI Orchestrator</Text>
+                <Text style={styles.devProjectSub}>
+                  Family location intelligence & 600+ API Go agent platform
+                </Text>
+              </View>
+              <MaterialCommunityIcons
+                name="open-in-new"
+                size={16}
+                color={Colors.textMuted}
+              />
+            </Pressable>
+          </View>
+
+          {/* Primary Portfolio CTA + Social Pills */}
+          <Button
+            title="Visit Portfolio (sunnysahsi.com)"
+            icon="web"
+            compact
+            onPress={() =>
+              Linking.openURL('https://sunnysahsi.com').catch(() => {})
+            }
+            style={{ marginTop: Spacing.md, marginBottom: Spacing.sm }}
+          />
+          <View style={styles.devLinksRow}>
+            {[
+              {
+                label: 'GitHub',
+                icon: 'github' as const,
+                url: 'https://github.com/sahsisunny',
+              },
+              {
+                label: 'LinkedIn',
+                icon: 'linkedin' as const,
+                url: 'https://www.linkedin.com/in/sahsisunny/',
+              },
+              {
+                label: 'Peerlist',
+                icon: 'account-star-outline' as const,
+                url: 'https://peerlist.io/sahsisunny',
+              },
+              {
+                label: 'X / Twitter',
+                icon: 'twitter' as const,
+                url: 'https://twitter.com/sahsisunny',
+              },
+            ].map((item) => (
+              <Pressable
+                key={item.label}
+                onPress={() => Linking.openURL(item.url).catch(() => {})}
+                android_ripple={{ color: THEME_PALETTES[paletteId].primarySoft }}
+                style={styles.devLinkPill}
+              >
+                <MaterialCommunityIcons
+                  name={item.icon}
+                  size={15}
+                  color={THEME_PALETTES[paletteId].primary}
+                />
+                <Text
+                  style={[
+                    styles.devLinkText,
+                    { color: THEME_PALETTES[paletteId].primary },
+                  ]}
+                >
+                  {item.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
       </Card>
 
@@ -1470,46 +1578,102 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.md,
   },
-  devHeaderRow: {
+  devCard: {
+    overflow: 'hidden',
+    marginBottom: Spacing.sm,
+  },
+  devHeroBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
-    marginBottom: Spacing.sm,
+    padding: Spacing.lg,
   },
   devAvatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   devAvatarText: {
-    fontSize: 19,
+    fontSize: 20,
     fontWeight: '900',
   },
   devInfo: {
     flex: 1,
     gap: 2,
   },
-  devName: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: Colors.text,
+  devNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
-  devRole: {
+  devHeroName: {
+    fontSize: 19,
+    fontWeight: '900',
+    color: '#FFFFFF',
+  },
+  devHeroRole: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: '#FEF3C7',
   },
-  devMeta: {
-    fontSize: 12,
-    color: Colors.textMuted,
+  devHeroMeta: {
+    fontSize: 11,
+    color: 'rgba(255,255,255,0.82)',
+  },
+  devBody: {
+    padding: Spacing.lg,
   },
   devBio: {
     fontSize: 13,
     color: Colors.textSecondary,
     lineHeight: 19,
     marginBottom: Spacing.md,
+  },
+  devSubHeading: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: Colors.textMuted,
+    letterSpacing: 0.7,
+    marginBottom: 6,
+  },
+  devStackRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  devStackChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radius.pill,
+  },
+  devStackText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  devProjectsBox: {
+    backgroundColor: Colors.surfaceAlt,
+    borderRadius: Radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
+    paddingHorizontal: Spacing.md,
+  },
+  devProjectRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingVertical: 10,
+  },
+  devProjectTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: Colors.text,
+  },
+  devProjectSub: {
+    fontSize: 11,
+    color: Colors.textSecondary,
   },
   devLinksRow: {
     flexDirection: 'row',
