@@ -176,6 +176,7 @@ export default function RootLayout() {
         <Stack.Screen name="invitation/index" options={{ title: 'Nimantran Patrika' }} />
         <Stack.Screen name="vehicles/index" options={{ title: 'Vehicles & Drivers' }} />
         <Stack.Screen name="cashbook/index" options={{ title: 'Cash & Per-Plate' }} />
+        <Stack.Screen name="sync/index" options={{ title: 'Bluetooth & Nearby Sync' }} />
       </Stack>
 
       <PinLockModal

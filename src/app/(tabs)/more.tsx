@@ -22,6 +22,7 @@ interface MenuItem {
     | '/cashbook'
     | '/export'
     | '/import'
+    | '/sync'
     | '/settings';
   icon: keyof typeof MaterialCommunityIcons.glyphMap;
   iconColor: string;
@@ -101,6 +102,14 @@ export default function MoreScreen() {
   ];
 
   const dataGroup: MenuItem[] = [
+    {
+      title: 'Bluetooth & Nearby Sync',
+      subtitle: 'Sync wedding data to another phone offline',
+      route: '/sync',
+      icon: 'bluetooth-transfer',
+      iconColor: Colors.info,
+      iconBg: Colors.infoSoft,
+    },
     {
       title: t('more.exportBackup'),
       subtitle: 'Excel/CSV reports & offline backups',
