@@ -1,0 +1,245 @@
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
+import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { ScreenContainer } from '@/components/ui/ScreenContainer';
+import { NativeListRow } from '@/components/ui/NativeListRow';
+import { useAppStore } from '@/stores/useAppStore';
+
+interface MenuItem {
+  title: string;
+  subtitle: string;
+  route:
+    | '/vyavhar'
+    | '/grocery'
+    | '/vendors'
+    | '/tasks'
+    | '/sms'
+    | '/invitation'
+    | '/vehicles'
+    | '/cashbook'
+    | '/export'
+    | '/import'
+    | '/settings';
+  icon: keyof typeof MaterialCommunityIcons.glyphMap;
+  iconColor: string;
+  iconBg: string;
+}
+
+export default function MoreScreen() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const activeWedding = useAppStore((s) => s.activeWedding);
+
+  const primaryGroup: MenuItem[] = [
+    {
+      title: t('more.vyavhar'),
+      subtitle: 'Shagun, gifts & return ledger',
+      route: '/vyavhar',
+      icon: 'notebook-outline',
+      iconColor: Colors.primary,
+      iconBg: Colors.primarySoft,
+    },
+    {
+      title: t('more.grocery'),
+      subtitle: 'Catering, pooja samagri & scaling',
+      route: '/grocery',
+      icon: 'basket-outline',
+      iconColor: Colors.accent,
+      iconBg: Colors.accentSoft,
+    },
+    {
+      title: t('more.vendors'),
+      subtitle: 'Caterer, tent, pandit & quick call',
+      route: '/vendors',
+      icon: 'storefront-outline',
+      iconColor: Colors.info,
+      iconBg: Colors.infoSoft,
+    },
+    {
+      title: t('more.tasks'),
+      subtitle: 'Family responsibilities & due dates',
+      route: '/tasks',
+      icon: 'checkbox-marked-circle-outline',
+      iconColor: Colors.success,
+      iconBg: Colors.successSoft,
+    },
+    {
+      title: t('more.sms'),
+      subtitle: 'Bulk invitations & ritual reminders',
+      route: '/sms',
+      icon: 'message-text-outline',
+      iconColor: Colors.gold,
+      iconBg: Colors.warningSoft,
+    },
+    {
+      title: 'Nimantran Patrika',
+      subtitle: 'Digital wedding card PDF & WhatsApp share',
+      route: '/invitation',
+      icon: 'card-text-outline',
+      iconColor: Colors.primary,
+      iconBg: Colors.primarySoft,
+    },
+    {
+      title: 'Vehicles & Drivers',
+      subtitle: 'Baraat, Vidai & station pickup cars',
+      route: '/vehicles',
+      icon: 'car-multiple',
+      iconColor: Colors.info,
+      iconBg: Colors.infoSoft,
+    },
+    {
+      title: 'Cash & Per-Plate',
+      subtitle: 'Cash-in-hand wallet & catering cost/head',
+      route: '/cashbook',
+      icon: 'cash-register',
+      iconColor: Colors.success,
+      iconBg: Colors.successSoft,
+    },
+  ];
+
+  const dataGroup: MenuItem[] = [
+    {
+      title: t('more.exportBackup'),
+      subtitle: 'Excel/CSV reports & offline backups',
+      route: '/export',
+      icon: 'cloud-download-outline',
+      iconColor: Colors.info,
+      iconBg: Colors.infoSoft,
+    },
+    {
+      title: t('more.importExcel'),
+      subtitle: 'Import guests, vyavhar & grocery sheets',
+      route: '/import',
+      icon: 'file-excel-outline',
+      iconColor: Colors.success,
+      iconBg: Colors.successSoft,
+    },
+    {
+      title: t('more.settings'),
+      subtitle: 'Language, PIN lock, switch wedding & trash',
+      route: '/settings',
+      icon: 'cog-outline',
+      iconColor: Colors.textSecondary,
+      iconBg: Colors.surfaceAlt,
+    },
+  ];
+
+  return (
+    <ScreenContainer scroll safeTop headerTitle={t('more.title')} contentStyle={styles.scrollContent}>
+      {activeWedding ? (
+        <View style={styles.profileGroup}>
+          <View style={styles.profileRow}>
+            <View style={styles.profileAvatar}>
+              <MaterialCommunityIcons
+                name="heart-multiple"
+                size={26}
+                color={Colors.primary}
+              />
+            </View>
+            <View style={styles.profileText}>
+              <Text style={styles.weddingTitle}>{activeWedding.title}</Text>
+              <Text style={styles.weddingMeta}>
+                {activeWedding.mySide === 'ladki' ? 'Ladki Wala' : 'Ladka Wala'}
+                {activeWedding.mainVenue ? ` • ${activeWedding.mainVenue}` : ''}
+              </Text>
+            </View>
+          </View>
+        </View>
+      ) : null}
+
+      <Text style={styles.sectionLabel}>WEDDING TOOLS</Text>
+      <View style={styles.groupCard}>
+        {primaryGroup.map((item, idx) => (
+          <NativeListRow
+            key={item.route}
+            title={item.title}
+            subtitle={item.subtitle}
+            icon={item.icon}
+            iconColor={item.iconColor}
+            iconBg={item.iconBg}
+            onPress={() => router.push(item.route)}
+            showDivider={idx < primaryGroup.length - 1}
+          />
+        ))}
+      </View>
+
+      <Text style={styles.sectionLabel}>DATA & SETTINGS</Text>
+      <View style={styles.groupCard}>
+        {dataGroup.map((item, idx) => (
+          <NativeListRow
+            key={item.route}
+            title={item.title}
+            subtitle={item.subtitle}
+            icon={item.icon}
+            iconColor={item.iconColor}
+            iconBg={item.iconBg}
+            onPress={() => router.push(item.route)}
+            showDivider={idx < dataGroup.length - 1}
+          />
+        ))}
+      </View>
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  scrollContent: {
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.sm,
+    paddingBottom: Spacing.xxl * 2,
+  },
+  profileGroup: {
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
+    marginBottom: Spacing.lg,
+    overflow: 'hidden',
+  },
+  profileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.lg,
+    gap: Spacing.md,
+  },
+  profileAvatar: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: Colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileText: {
+    flex: 1,
+  },
+  weddingTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: Colors.text,
+  },
+  weddingMeta: {
+    fontSize: 13,
+    color: Colors.textSecondary,
+    marginTop: 2,
+  },
+  sectionLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.textMuted,
+    letterSpacing: 0.6,
+    marginBottom: 6,
+    marginLeft: 4,
+  },
+  groupCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
+    marginBottom: Spacing.lg,
+    overflow: 'hidden',
+  },
+});
