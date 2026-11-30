@@ -1,109 +1,175 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { desc } from 'drizzle-orm';
 import { Colors, Radius, Spacing } from '@/theme/tokens';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { NativeSegmentedControl } from '@/components/ui/NativeSegmentedControl';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
-import { createFullBackup, restoreFromBackup } from '@/services/backupService';
-import { pickDocument, shareFile } from '@/adapters/files';
-import { db } from '@/db/client';
-import { backupLog } from '@/db/schema';
-import { formatDateTime } from '@/utils/dates';
+import {
+  getPairedBluetoothDevices,
+  isBluetoothEnabled,
+  isDirectBluetoothSupported,
+  listenForBluetoothSync,
+  PairedBluetoothDevice,
+  requestBluetoothPermissions,
+  sendBluetoothSyncPayload,
+  stopBluetoothListening,
+} from '@/adapters/bluetoothSync';
+import { buildSyncPayloadJson, mergeSyncPayloadJson } from '@/services/syncService';
+import { getWedding } from '@/repositories/weddingRepo';
 
-type BackupLogRow = typeof backupLog.$inferSelect;
+type SyncTab = 'send' | 'receive';
 
-export default function DeviceSyncScreen() {
+export default function BluetoothSyncScreen() {
   const activeWeddingId = useAppStore((s) => s.activeWeddingId);
   const activeWedding = useAppStore((s) => s.activeWedding);
+  const setActiveWedding = useAppStore((s) => s.setActiveWedding);
   const bumpRefresh = useAppStore((s) => s.bumpRefresh);
   const palette = useThemePalette();
 
-  const [sending, setSending] = useState(false);
-  const [receiving, setReceiving] = useState(false);
-  const [recentLogs, setRecentLogs] = useState<BackupLogRow[]>([]);
+  const [tab, setTab] = useState<SyncTab>('send');
+  const [devices, setDevices] = useState<PairedBluetoothDevice[]>([]);
+  const [scanning, setScanning] = useState(false);
+  const [sendingAddr, setSendingAddr] = useState<string | null>(null);
+  const [listening, setListening] = useState(false);
+  const [lastSyncInfo, setLastSyncInfo] = useState<string | null>(null);
 
-  const loadLogs = useCallback(async () => {
-    const rows = await db
-      .select()
-      .from(backupLog)
-      .orderBy(desc(backupLog.createdAt))
-      .limit(5);
-    setRecentLogs(rows);
-  }, []);
+  const btSupported = isDirectBluetoothSupported();
 
   useEffect(() => {
-    loadLogs();
-  }, [loadLogs]);
+    return () => {
+      stopBluetoothListening().catch(() => {});
+    };
+  }, []);
 
-  const handleSendViaBluetooth = async () => {
+  const handleFindPairedDevices = async () => {
+    if (!btSupported) {
+      Alert.alert(
+        'Android Build Required',
+        'Direct Bluetooth device-to-device sync uses the native BluetoothSyncModule included in the Android APK build.'
+      );
+      return;
+    }
+    const granted = await requestBluetoothPermissions();
+    if (!granted) {
+      Alert.alert('Permission Needed', 'Allow Bluetooth access in Settings to find paired phones.');
+      return;
+    }
+    const enabled = await isBluetoothEnabled();
+    if (!enabled) {
+      Alert.alert('Bluetooth Off', 'Turn on Bluetooth on both phones and pair them in Android Bluetooth settings first.');
+      return;
+    }
+
+    setScanning(true);
+    try {
+      const list = await getPairedBluetoothDevices();
+      setDevices(list);
+      if (list.length === 0) {
+        Alert.alert(
+          'No Paired Phones',
+          'Pair the two phones once in Android Bluetooth settings, then tap Scan Paired Phones again.'
+        );
+      }
+    } catch (err) {
+      Alert.alert(
+        'Bluetooth Error',
+        err instanceof Error ? err.message : 'Unable to list paired devices.'
+      );
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  const handleSendToDevice = async (device: PairedBluetoothDevice) => {
     if (!activeWeddingId) {
       Alert.alert('No Wedding', 'Create or select a wedding first.');
       return;
     }
-    setSending(true);
+    setSendingAddr(device.address);
     try {
-      const { uri, sizeBytes, receiptCount } = await createFullBackup(activeWeddingId);
-      await shareFile(uri, 'application/octet-stream');
-      await loadLogs();
-      Alert.alert(
-        'Sync Bundle Ready',
-        `Prepared ${Math.max(1, Math.round(sizeBytes / 1024))} KB (${receiptCount} receipt(s)). Choose Bluetooth, Quick Share, Nearby Share, or AirDrop in the share sheet to send to the other phone.`
-      );
+      const { json, totalRecords } = await buildSyncPayloadJson(activeWeddingId);
+      const ok = await sendBluetoothSyncPayload(device.address, json);
+      if (ok) {
+        setLastSyncInfo(`Sent ${totalRecords} records to ${device.name}`);
+        Alert.alert(
+          'Bluetooth Sync Complete',
+          `Sent ${totalRecords} wedding records directly to ${device.name}.`
+        );
+      } else {
+        Alert.alert('Sync Failed', `Did not receive confirmation from ${device.name}.`);
+      }
     } catch (err) {
       Alert.alert(
-        'Sync Failed',
-        err instanceof Error ? err.message : 'Unable to prepare sync bundle.'
+        'Connection Failed',
+        err instanceof Error
+          ? `${err.message}. Make sure the other phone is in "Receive" mode and waiting.`
+          : 'Could not connect over Bluetooth.'
       );
     } finally {
-      setSending(false);
+      setSendingAddr(null);
     }
   };
 
-  const handleReceiveAndMerge = async () => {
-    try {
-      const picked = await pickDocument(['*/*']);
-      if (!picked) return;
-
+  const handleStartListening = async () => {
+    if (!btSupported) {
       Alert.alert(
-        'Merge Synced Data?',
-        `Merge "${picked.name}" into this phone? Newer edits win by timestamp and existing records will not be duplicated.`,
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Merge Now',
-            onPress: async () => {
-              setReceiving(true);
-              try {
-                const res = await restoreFromBackup(picked.uri, 'merge');
-                bumpRefresh();
-                await loadLogs();
-                Alert.alert(
-                  'Sync Complete',
-                  `Merged wedding data successfully (${res.receiptsRestored} receipt(s) restored).`
-                );
-              } catch (err) {
-                Alert.alert(
-                  'Merge Failed',
-                  err instanceof Error ? err.message : 'Invalid sync file.'
-                );
-              } finally {
-                setReceiving(false);
-              }
-            },
-          },
-        ]
+        'Android Build Required',
+        'Direct Bluetooth device-to-device sync uses the native BluetoothSyncModule included in the Android APK build.'
+      );
+      return;
+    }
+    const granted = await requestBluetoothPermissions();
+    if (!granted) {
+      Alert.alert('Permission Needed', 'Allow Bluetooth access to receive sync data.');
+      return;
+    }
+    const enabled = await isBluetoothEnabled();
+    if (!enabled) {
+      Alert.alert('Bluetooth Off', 'Please turn on Bluetooth first.');
+      return;
+    }
+
+    setListening(true);
+    try {
+      const rawJson = await listenForBluetoothSync();
+      const { weddingId, mergedCount } = await mergeSyncPayloadJson(rawJson);
+      if (weddingId) {
+        const w = await getWedding(weddingId);
+        if (w) setActiveWedding(w);
+      }
+      bumpRefresh();
+      setLastSyncInfo(`Merged ${mergedCount} records via Bluetooth`);
+      Alert.alert(
+        'Bluetooth Sync Complete',
+        `Received and merged ${mergedCount} wedding record(s) directly over Bluetooth.`
       );
     } catch (err) {
-      Alert.alert(
-        'Error',
-        err instanceof Error ? err.message : 'Unable to pick sync file.'
-      );
+      if (listening) {
+        Alert.alert(
+          'Receive Stopped',
+          err instanceof Error ? err.message : 'Bluetooth receive timed out or was cancelled.'
+        );
+      }
+    } finally {
+      setListening(false);
     }
+  };
+
+  const handleStopListening = async () => {
+    setListening(false);
+    await stopBluetoothListening();
   };
 
   return (
@@ -111,100 +177,142 @@ export default function DeviceSyncScreen() {
       {/* Hero Banner */}
       <View style={[styles.heroCard, { backgroundColor: palette.primary }]}>
         <View style={styles.heroIconWrap}>
-          <MaterialCommunityIcons
-            name="bluetooth-transfer"
-            size={30}
-            color="#FFFFFF"
-          />
+          <MaterialCommunityIcons name="bluetooth" size={30} color="#FFFFFF" />
         </View>
         <View style={styles.heroTextWrap}>
-          <Text style={styles.heroTitle}>Bluetooth & Nearby Sync</Text>
+          <Text style={styles.heroTitle}>Direct Bluetooth Sync</Text>
           <Text style={styles.heroSub}>
-            Sync wedding data offline between family phones using Bluetooth, Quick Share, Nearby Share, or AirDrop.
+            Connect two phones directly over Bluetooth and sync {activeWedding?.title ?? 'wedding'} data automatically—no files, no internet.
           </Text>
         </View>
       </View>
 
-      {/* Step 1: Send from this phone */}
-      <SectionHeader title="1. Send from This Phone" />
-      <Card style={styles.card}>
-        <View style={styles.stepRow}>
-          <View style={[styles.stepBadge, { backgroundColor: palette.primarySoft }]}>
-            <MaterialCommunityIcons
-              name="cellphone-arrow-down"
-              size={22}
-              color={palette.primary}
-            />
+      {lastSyncInfo ? (
+        <Card style={styles.statusBanner}>
+          <View style={styles.statusRow}>
+            <MaterialCommunityIcons name="check-circle" size={18} color={Colors.success} />
+            <Text style={styles.statusText}>{lastSyncInfo}</Text>
           </View>
-          <View style={styles.stepInfo}>
-            <Text style={styles.stepTitle}>
-              Share {activeWedding?.title ?? 'Wedding'} Bundle
-            </Text>
-            <Text style={styles.stepSub}>
-              Generates a checksum-verified offline sync file and opens Bluetooth / Quick Share / AirDrop.
-            </Text>
-          </View>
-        </View>
-        <Button
-          title="Send via Bluetooth / Nearby"
-          icon="bluetooth"
-          loading={sending}
-          onPress={handleSendViaBluetooth}
-        />
-      </Card>
-
-      {/* Step 2: Receive on the other phone */}
-      <SectionHeader title="2. Receive & Merge on Other Phone" />
-      <Card style={styles.card}>
-        <View style={styles.stepRow}>
-          <View style={[styles.stepBadge, { backgroundColor: Colors.successSoft }]}>
-            <MaterialCommunityIcons
-              name="merge"
-              size={22}
-              color={Colors.success}
-            />
-          </View>
-          <View style={styles.stepInfo}>
-            <Text style={styles.stepTitle}>Smart ULID Timestamp Merge</Text>
-            <Text style={styles.stepSub}>
-              Pick the received .wmbackup file from Bluetooth / Downloads. Records merge safely without duplicates—the newest edit wins.
-            </Text>
-          </View>
-        </View>
-        <Button
-          title="Pick Received File & Merge"
-          icon="file-import-outline"
-          variant="outline"
-          loading={receiving}
-          onPress={handleReceiveAndMerge}
-        />
-      </Card>
-
-      {/* Recent Activity */}
-      {recentLogs.length > 0 ? (
-        <>
-          <SectionHeader title="Recent Sync & Backup Activity" />
-          <Card style={styles.card}>
-            {recentLogs.map((log, idx) => (
-              <View key={log.id}>
-                <View style={styles.logRow}>
-                  <View style={styles.logLeft}>
-                    <Text style={styles.logDate}>{formatDateTime(log.createdAt)}</Text>
-                    <Text style={styles.logSize}>
-                      {Math.max(1, Math.round(log.sizeBytes / 1024))} KB
-                    </Text>
-                  </View>
-                  <Badge
-                    label={log.kind.toUpperCase()}
-                    tone={log.kind === 'auto' ? 'neutral' : 'primary'}
-                  />
-                </View>
-                {idx < recentLogs.length - 1 ? <View style={styles.divider} /> : null}
-              </View>
-            ))}
-          </Card>
-        </>
+        </Card>
       ) : null}
+
+      <NativeSegmentedControl
+        values={['Send Data', 'Receive Data']}
+        selectedIndex={tab === 'send' ? 0 : 1}
+        onChange={(idx) => {
+          if (listening) handleStopListening();
+          setTab(idx === 0 ? 'send' : 'receive');
+        }}
+      />
+
+      {tab === 'send' ? (
+        <View>
+          <Card style={styles.card}>
+            <Text style={styles.stepTitle}>1. Pair phones in Android Bluetooth</Text>
+            <Text style={styles.stepSub}>
+              On the receiving phone, open this screen and switch to "Receive Data" → "Wait for Connection". Then tap below to pick that phone.
+            </Text>
+            <Button
+              title={scanning ? 'Scanning...' : 'Scan Paired Phones'}
+              icon="bluetooth-connect"
+              loading={scanning}
+              onPress={handleFindPairedDevices}
+            />
+          </Card>
+
+          {devices.length > 0 ? (
+            <>
+              <SectionHeader title="Paired Phones" />
+              <Card style={styles.devicesCard} padded={false}>
+                {devices.map((dev, idx) => {
+                  const isSending = sendingAddr === dev.address;
+                  return (
+                    <View key={dev.address}>
+                      <Pressable
+                        onPress={() => handleSendToDevice(dev)}
+                        disabled={Boolean(sendingAddr)}
+                        android_ripple={{ color: palette.primarySoft }}
+                        style={styles.deviceRow}
+                      >
+                        <View
+                          style={[
+                            styles.deviceIcon,
+                            { backgroundColor: palette.primarySoft },
+                          ]}
+                        >
+                          <MaterialCommunityIcons
+                            name="cellphone-wireless"
+                            size={22}
+                            color={palette.primary}
+                          />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.deviceName}>{dev.name}</Text>
+                          <Text style={styles.deviceAddr}>{dev.address}</Text>
+                        </View>
+                        {isSending ? (
+                          <ActivityIndicator size="small" color={palette.primary} />
+                        ) : (
+                          <Badge label="Sync Now" tone="primary" />
+                        )}
+                      </Pressable>
+                      {idx < devices.length - 1 ? <View style={styles.divider} /> : null}
+                    </View>
+                  );
+                })}
+              </Card>
+            </>
+          ) : null}
+        </View>
+      ) : (
+        <Card style={styles.receiveCard}>
+          <View
+            style={[
+              styles.radarCircle,
+              {
+                backgroundColor: listening ? palette.primarySoft : Colors.surfaceAlt,
+                borderColor: listening ? palette.primary : Colors.border,
+              },
+            ]}
+          >
+            {listening ? (
+              <ActivityIndicator size="large" color={palette.primary} />
+            ) : (
+              <MaterialCommunityIcons
+                name="bluetooth-audio"
+                size={40}
+                color={palette.primary}
+              />
+            )}
+          </View>
+
+          <Text style={styles.receiveTitle}>
+            {listening ? 'Waiting for Nearby Phone...' : 'Ready to Receive'}
+          </Text>
+          <Text style={styles.receiveSub}>
+            {listening
+              ? 'Keep this screen open while the other phone taps your device name to sync.'
+              : 'Tap below to listen over Bluetooth. Incoming records merge automatically without duplicates.'}
+          </Text>
+
+          {listening ? (
+            <Button
+              title="Stop Waiting"
+              icon="close"
+              variant="danger"
+              onPress={handleStopListening}
+              style={{ width: '100%' }}
+            />
+          ) : (
+            <Button
+              title="Wait for Bluetooth Sync"
+              icon="bluetooth"
+              onPress={handleStartListening}
+              style={{ width: '100%' }}
+            />
+          )}
+        </Card>
+      )}
     </ScreenContainer>
   );
 }
@@ -216,7 +324,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.md,
   },
   heroIconWrap: {
     width: 54,
@@ -240,24 +348,24 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.88)',
     lineHeight: 17,
   },
+  statusBanner: {
+    marginBottom: Spacing.md,
+    backgroundColor: Colors.successSoft,
+    borderColor: Colors.success,
+  },
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  statusText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: Colors.success,
+    flex: 1,
+  },
   card: {
     gap: Spacing.md,
-  },
-  stepRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Spacing.md,
-  },
-  stepBadge: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepInfo: {
-    flex: 1,
-    gap: 3,
   },
   stepTitle: {
     fontSize: 15,
@@ -267,28 +375,62 @@ const styles = StyleSheet.create({
   stepSub: {
     fontSize: 13,
     color: Colors.textSecondary,
-    lineHeight: 18,
+    lineHeight: 19,
   },
-  logRow: {
+  devicesCard: {
+    overflow: 'hidden',
+  },
+  deviceRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 8,
+    padding: Spacing.md,
+    gap: Spacing.md,
   },
-  logLeft: {
-    gap: 2,
+  deviceIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  logDate: {
-    fontSize: 13,
+  deviceName: {
+    fontSize: 15,
     fontWeight: '700',
     color: Colors.text,
   },
-  logSize: {
+  deviceAddr: {
     fontSize: 12,
     color: Colors.textMuted,
+    marginTop: 2,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: Colors.border,
+    marginLeft: 70,
+  },
+  receiveCard: {
+    alignItems: 'center',
+    paddingVertical: Spacing.xl,
+    gap: Spacing.md,
+  },
+  radarCircle: {
+    width: 92,
+    height: 92,
+    borderRadius: 46,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  receiveTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: Colors.text,
+  },
+  receiveSub: {
+    fontSize: 13,
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 19,
+    paddingHorizontal: Spacing.sm,
   },
 });

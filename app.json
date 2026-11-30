@@ -38,7 +38,8 @@
       "expo-notifications",
       "expo-secure-store",
       "@react-native-community/datetimepicker",
-      "./plugins/withDirectSms"
+      "./plugins/withDirectSms",
+      "./plugins/withBluetoothSync"
     ],
     "web": {
       "favicon": "./assets/favicon.png"
