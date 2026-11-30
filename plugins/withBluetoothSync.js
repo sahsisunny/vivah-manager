@@ -213,3 +213,4 @@ module.exports = function withBluetoothSync(config) {
     },
   ]);
 };
+

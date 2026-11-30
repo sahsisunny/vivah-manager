@@ -89,3 +89,4 @@ export async function sendBluetoothSyncPayload(
   }
   return mod.sendSyncPayload(address, payload);
 }
+
