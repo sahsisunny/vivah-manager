@@ -2,6 +2,16 @@
 
 Offline-first React Native + Expo mobile app for managing North Indian / Bihar weddings—rituals, expenses, guests, Vyavhar (Nyota) register, groceries, vendors, tasks, and local SIM bulk SMS.
 
+## Screenshots
+
+| Today Dashboard | Day-Wise Events | Ritual Sub-Events & Checklist | Expenses & Budget |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/home.png" width="210" alt="Today Dashboard" /> | <img src="docs/screenshots/events.png" width="210" alt="Day-Wise Events & Timeline" /> | <img src="docs/screenshots/event-checklist.png" width="210" alt="Ritual Sub-Events & Action Items Readiness" /> | <img src="docs/screenshots/expenses.png" width="210" alt="Expenses & Budget" /> |
+
+| Guests & Stay | More Wedding Tools | Offline Backup & Export | Bilingual Setup |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/guests.png" width="210" alt="Guests & Stay Management" /> | <img src="docs/screenshots/more-tools.png" width="210" alt="More Tools" /> | <img src="docs/screenshots/export-backup.png" width="210" alt="Excel, PDF & Backup Export" /> | <img src="docs/screenshots/onboarding.png" width="210" alt="Hindi & English Onboarding" /> |
+
 ## Features
 
 - **Offline-First SQLite + Drizzle ORM**: All data lives locally on the phone (`WAL` mode, ULID IDs, 30-day soft-delete Trash recovery, `.wmbackup` zip backup & restore, auto-backup + 7-day nudge).
