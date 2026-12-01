@@ -82,6 +82,34 @@ export const eventChecklistItem = sqliteTable('event_checklist_item', {
   ...commonTimestamps,
 });
 
+export const subEvent = sqliteTable(
+  'sub_event',
+  {
+    id: text('id').primaryKey(),
+    eventId: text('event_id')
+      .notNull()
+      .references(() => event.id),
+    weddingId: text('wedding_id')
+      .notNull()
+      .references(() => wedding.id),
+    title: text('title').notNull(),
+    titleHi: text('title_hi'),
+    startAt: integer('start_at').notNull(),
+    endAt: integer('end_at').notNull(),
+    venueName: text('venue_name'),
+    venueAddress: text('venue_address'),
+    muhuratAt: integer('muhurat_at'),
+    muhuratNote: text('muhurat_note'),
+    status: text('status', { enum: ['planned', 'cancelled', 'done'] })
+      .default('planned')
+      .notNull(),
+    notes: text('notes'),
+    sortOrder: integer('sort_order').default(0).notNull(),
+    ...commonTimestamps,
+  },
+  (table) => [index('idx_sub_event_event').on(table.eventId, table.startAt)]
+);
+
 export const reminder = sqliteTable('reminder', {
   id: text('id').primaryKey(),
   eventId: text('event_id')

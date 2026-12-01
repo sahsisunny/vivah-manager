@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
 import { useThemePalette } from '@/stores/useAppStore';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 
 interface PinLockModalProps {
   visible: boolean;
@@ -26,6 +28,7 @@ export function PinLockModal({
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
 
   const handleDigit = async (d: string) => {
     setError('');
@@ -58,8 +61,8 @@ export function PinLockModal({
 
   return (
     <Modal visible={visible} animationType="fade" transparent={false}>
-      <View style={[styles.container, { backgroundColor: palette.background }]}>
-        <View style={[styles.iconCircle, { backgroundColor: palette.primarySoft }]}>
+      <View style={styles.container}>
+        <View style={styles.iconCircle}>
           <MaterialCommunityIcons name="lock-outline" size={34} color={palette.primary} />
         </View>
         <Text style={styles.title}>{title}</Text>
@@ -71,8 +74,7 @@ export function PinLockModal({
               key={idx}
               style={[
                 styles.dot,
-                { borderColor: palette.primary },
-                idx < pin.length ? { backgroundColor: palette.primary } : null,
+                idx < pin.length ? styles.dotFilled : null,
               ]}
             />
           ))}
@@ -96,7 +98,7 @@ export function PinLockModal({
             }}
           >
             {onBiometric ? (
-              <MaterialCommunityIcons name="fingerprint" size={28} color={Colors.primary} />
+              <MaterialCommunityIcons name="fingerprint" size={28} color={palette.primary} />
             ) : null}
           </Pressable>
           <Pressable style={styles.key} onPress={() => handleDigit('0')}>
@@ -106,7 +108,7 @@ export function PinLockModal({
             style={styles.key}
             onPress={() => setPin((p) => p.slice(0, -1))}
           >
-            <MaterialCommunityIcons name="backspace-outline" size={24} color={Colors.textSecondary} />
+            <MaterialCommunityIcons name="backspace-outline" size={24} color={palette.textSecondary} />
           </Pressable>
         </View>
 
@@ -127,27 +129,27 @@ export function PinLockModal({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => ({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: palette.background,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     padding: Spacing.xl,
   },
   iconCircle: {
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: Colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: palette.primarySoft,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     marginBottom: Spacing.md,
   },
-  title: { fontSize: 22, fontWeight: '800', color: Colors.text },
-  subtitle: { fontSize: 14, color: Colors.textSecondary, marginTop: 4 },
+  title: { fontSize: 22, fontWeight: '800' as const, color: palette.text },
+  subtitle: { fontSize: 14, color: palette.textSecondary, marginTop: 4 },
   dotsRow: {
-    flexDirection: 'row',
+    flexDirection: 'row' as const,
     gap: 12,
     marginTop: Spacing.xl,
     marginBottom: Spacing.sm,
@@ -157,17 +159,17 @@ const styles = StyleSheet.create({
     height: 14,
     borderRadius: 7,
     borderWidth: 1.5,
-    borderColor: Colors.primary,
+    borderColor: palette.primary,
   },
   dotFilled: {
-    backgroundColor: Colors.primary,
+    backgroundColor: palette.primary,
   },
-  error: { color: Colors.danger, fontSize: 13, fontWeight: '600', height: 20 },
+  error: { color: palette.danger, fontSize: 13, fontWeight: '600' as const, height: 20 },
   keypad: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
     width: 264,
-    justifyContent: 'center',
+    justifyContent: 'center' as const,
     gap: 14,
     marginTop: Spacing.lg,
   },
@@ -175,22 +177,21 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: palette.border,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
-  keyText: { fontSize: 24, fontWeight: '700', color: Colors.text },
-  footerRow: { flexDirection: 'row', gap: 16, marginTop: Spacing.xl },
+  keyText: { fontSize: 24, fontWeight: '700' as const, color: palette.text },
+  footerRow: { flexDirection: 'row' as const, gap: 16, marginTop: Spacing.xl },
   footerBtn: { padding: Spacing.md },
-  cancelText: { color: Colors.textSecondary, fontWeight: '600', fontSize: 15 },
+  cancelText: { color: palette.textSecondary, fontWeight: '600' as const, fontSize: 15 },
   unlockBtn: {
-    backgroundColor: Colors.primary,
+    backgroundColor: palette.primary,
     paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.md,
     borderRadius: Radius.pill,
   },
-  unlockText: { color: Colors.textInverse, fontWeight: '700', fontSize: 15 },
+  unlockText: { color: palette.textInverse, fontWeight: '700' as const, fontSize: 15 },
 });
-

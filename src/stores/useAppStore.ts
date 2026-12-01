@@ -1,6 +1,13 @@
+import { useColorScheme } from 'react-native';
 import { create } from 'zustand';
 import i18n from '@/i18n';
-import { MotifId, PaletteId, THEME_PALETTES, ThemePalette } from '@/theme/palettes';
+import {
+  MotifId,
+  PaletteId,
+  resolveThemePalette,
+  ThemeMode,
+  ThemePalette,
+} from '@/theme/palettes';
 
 export interface ActiveWedding {
   id: string;
@@ -28,6 +35,7 @@ interface AppState {
   refreshTick: number;
   paletteId: PaletteId;
   motifId: MotifId;
+  themeMode: ThemeMode;
   guestSideMode: GuestSideMode;
 
   setReady: (ready: boolean) => void;
@@ -38,6 +46,7 @@ interface AppState {
   bumpRefresh: () => void;
   setPaletteId: (paletteId: PaletteId) => void;
   setMotifId: (motifId: MotifId) => void;
+  setThemeMode: (themeMode: ThemeMode) => void;
   setGuestSideMode: (mode: GuestSideMode) => void;
 }
 
@@ -51,6 +60,7 @@ export const useAppStore = create<AppState>((set) => ({
   refreshTick: 0,
   paletteId: 'sindoor',
   motifId: 'ganesh',
+  themeMode: 'default',
   guestSideMode: 'both',
 
   setReady: (isReady) => set({ isReady }),
@@ -74,10 +84,20 @@ export const useAppStore = create<AppState>((set) => ({
   bumpRefresh: () => set((s) => ({ refreshTick: s.refreshTick + 1 })),
   setPaletteId: (paletteId) => set({ paletteId }),
   setMotifId: (motifId) => set({ motifId }),
+  setThemeMode: (themeMode) => set({ themeMode }),
   setGuestSideMode: (guestSideMode) => set({ guestSideMode }),
 }));
 
+export function useResolvedColorScheme(): 'light' | 'dark' {
+  const themeMode = useAppStore((s) => s.themeMode);
+  const systemScheme = useColorScheme();
+  if (themeMode === 'light') return 'light';
+  if (themeMode === 'dark') return 'dark';
+  return systemScheme === 'dark' ? 'dark' : 'light';
+}
+
 export function useThemePalette(): ThemePalette {
   const paletteId = useAppStore((s) => s.paletteId);
-  return THEME_PALETTES[paletteId] ?? THEME_PALETTES.sindoor;
+  const scheme = useResolvedColorScheme();
+  return resolveThemePalette(paletteId, scheme);
 }

@@ -13,7 +13,9 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Colors, Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge, BadgeTone } from '@/components/ui/Badge';
@@ -21,7 +23,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { NativeFab } from '@/components/ui/NativeFab';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import {
   GuestRow,
   GuestSummary,
@@ -52,6 +54,8 @@ const RSVP_BADGE: Record<RsvpStatus, { tone: BadgeTone; label: string; icon: key
 export default function GuestsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const activeWeddingId = useAppStore((s) => s.activeWeddingId);
   const guestSideMode = useAppStore((s) => s.guestSideMode);
   const refreshTick = useAppStore((s) => s.refreshTick);
@@ -178,7 +182,7 @@ export default function GuestsScreen() {
           </View>
           <View style={styles.summaryDivider} />
           <View style={styles.summaryItem}>
-            <Text style={[styles.summaryValue, { color: Colors.success }]}>
+            <Text style={[styles.summaryValue, { color: palette.success }]}>
               {summary.confirmedHeads}
             </Text>
             <Text style={styles.summaryLabel}>{t('today.confirmedHeads')}</Text>
@@ -188,17 +192,17 @@ export default function GuestsScreen() {
 
       {/* Search Bar */}
       <View style={styles.searchWrap}>
-        <MaterialCommunityIcons name="magnify" size={20} color={Colors.textMuted} />
+        <MaterialCommunityIcons name="magnify" size={20} color={palette.textMuted} />
         <TextInput
           style={styles.searchInput}
           value={search}
           onChangeText={setSearch}
           placeholder="Search name, phone, village..."
-          placeholderTextColor={Colors.textMuted}
+          placeholderTextColor={palette.textMuted}
         />
         {search.length > 0 ? (
           <Pressable onPress={() => setSearch('')} hitSlop={8}>
-            <MaterialCommunityIcons name="close-circle" size={18} color={Colors.textMuted} />
+            <MaterialCommunityIcons name="close-circle" size={18} color={palette.textMuted} />
           </Pressable>
         ) : null}
       </View>
@@ -254,20 +258,20 @@ export default function GuestsScreen() {
           ].filter(Boolean);
           const initial = (item.name.trim()[0] ?? 'G').toUpperCase();
           const avatarBg =
-            item.side === 'ladki' ? Colors.primarySoft : Colors.accentSoft;
+            item.side === 'ladki' ? palette.primarySoft : palette.accentSoft;
           const avatarFg =
-            item.side === 'ladki' ? Colors.primary : Colors.gold;
+            item.side === 'ladki' ? palette.primary : palette.gold;
 
           return (
             <View>
               <Pressable
                 onPress={() => router.push(`/guests/form?id=${item.id}`)}
-                android_ripple={{ color: Colors.primarySoft }}
+                android_ripple={{ color: palette.primarySoft }}
                 style={({ pressed }) => [
                   styles.waRow,
                   index === 0 && styles.waRowFirst,
                   index === filteredGuests.length - 1 && styles.waRowLast,
-                  pressed && { backgroundColor: Colors.surfaceAlt },
+                  pressed && { backgroundColor: palette.surfaceAlt },
                 ]}
               >
                 <View style={[styles.waAvatar, { backgroundColor: avatarBg }]}>
@@ -351,7 +355,7 @@ export default function GuestsScreen() {
                       <MaterialCommunityIcons
                         name="content-copy"
                         size={16}
-                        color={Colors.textMuted}
+                        color={palette.textMuted}
                       />
                     </Pressable>
                   </View>
@@ -425,7 +429,7 @@ export default function GuestsScreen() {
               onChangeText={setPasteText}
               multiline
               placeholder={'Ramesh Ji, 9876543210, Patna\nSuresh Sharma, 9123456789, Gaya'}
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={palette.textMuted}
               textAlignVertical="top"
             />
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
@@ -507,7 +511,7 @@ export default function GuestsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   container: {
     paddingBottom: 0,
   },
@@ -538,25 +542,25 @@ const styles = StyleSheet.create({
   summaryValue: {
     fontSize: 20,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   summaryLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   summaryDivider: {
     width: 1,
     height: 30,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
   },
   searchWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     height: 44,
@@ -566,7 +570,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: Colors.text,
+    color: palette.text,
     paddingVertical: 0,
   },
   chipsScroll: {
@@ -582,21 +586,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: 7,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   chipActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primary,
+    borderColor: palette.primary,
   },
   chipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   chipTextActive: {
-    color: Colors.textInverse,
+    color: palette.textInverse,
   },
   listContent: {
     paddingBottom: 150,
@@ -623,16 +627,16 @@ const styles = StyleSheet.create({
   guestName: {
     fontSize: 16,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
     flexShrink: 1,
   },
   metaText: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   phoneText: {
     fontSize: 12,
-    color: Colors.textMuted,
+    color: palette.textMuted,
     fontWeight: '500',
   },
   rightCol: {
@@ -644,7 +648,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     paddingHorizontal: Spacing.sm,
     paddingVertical: 4,
     borderRadius: Radius.sm,
@@ -652,7 +656,7 @@ const styles = StyleSheet.create({
   partyText: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   rsvpBtn: {
     alignSelf: 'flex-end',
@@ -660,12 +664,12 @@ const styles = StyleSheet.create({
   waRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     paddingHorizontal: Spacing.md,
     paddingVertical: 12,
     borderLeftWidth: StyleSheet.hairlineWidth,
     borderRightWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   waRowFirst: {
     borderTopLeftRadius: Radius.lg,
@@ -696,11 +700,11 @@ const styles = StyleSheet.create({
   },
   waDivider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
     marginLeft: 70,
   },
   modalCard: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.xl,
     padding: Spacing.lg,
     ...Shadows.elevated,
@@ -708,49 +712,49 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   modalSub: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 4,
     marginBottom: Spacing.md,
   },
   pasteInput: {
     minHeight: 120,
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
     borderWidth: 1,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     padding: Spacing.md,
     fontSize: 14,
-    color: Colors.text,
+    color: palette.text,
   },
   miniMetaPill: {
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: Radius.pill,
     borderWidth: 1,
-    borderColor: Colors.borderStrong,
-    backgroundColor: Colors.surfaceAlt,
+    borderColor: palette.borderStrong,
+    backgroundColor: palette.surfaceAlt,
   },
   miniMetaPillActive: {
-    borderColor: Colors.accent,
-    backgroundColor: Colors.accentSoft,
+    borderColor: palette.accent,
+    backgroundColor: palette.accentSoft,
   },
   miniMetaPillArrived: {
-    borderColor: Colors.success,
-    backgroundColor: Colors.successSoft,
+    borderColor: palette.success,
+    backgroundColor: palette.successSoft,
   },
   miniMetaText: {
     fontSize: 11,
     fontWeight: '700',
-    color: Colors.textMuted,
+    color: palette.textMuted,
   },
   miniMetaTextActive: {
-    color: Colors.gold,
+    color: palette.gold,
   },
   miniMetaTextArrived: {
-    color: Colors.success,
+    color: palette.success,
   },
 });

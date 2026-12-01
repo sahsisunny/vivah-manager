@@ -1,7 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle, G, Rect } from 'react-native-svg';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemePalette } from '@/stores/useAppStore';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { formatRupees } from '@/utils/money';
 import type { CategoryBreakdownItem, ExpenseWithPayments } from '@/repositories/expenseRepo';
 
@@ -36,6 +39,8 @@ export function ExpenseDonutChart({
   title = 'Expense Breakdown by Type',
   compact = false,
 }: ExpenseDonutChartProps) {
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
   const { slices, totalPaise } = useMemo(() => {
@@ -107,7 +112,7 @@ export function ExpenseDonutChart({
                 cx={cx}
                 cy={cy}
                 r={radius}
-                stroke={Colors.surfaceAlt}
+                stroke={palette.surfaceAlt}
                 strokeWidth={strokeWidth}
                 fill="none"
               />
@@ -188,6 +193,8 @@ interface CategoryComparisonChartProps {
 }
 
 export function CategoryComparisonChart({ categories }: CategoryComparisonChartProps) {
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const rows = useMemo(
     () =>
       categories
@@ -212,11 +219,11 @@ export function CategoryComparisonChart({ categories }: CategoryComparisonChartP
       <Text style={styles.chartTitle}>Committed vs Paid by Category</Text>
       <View style={styles.legendInline}>
         <View style={styles.inlineLegendItem}>
-          <View style={[styles.square, { backgroundColor: Colors.primarySoft, borderColor: Colors.primary, borderWidth: 1 }]} />
+          <View style={[styles.square, { backgroundColor: palette.primarySoft, borderColor: palette.primary, borderWidth: 1 }]} />
           <Text style={styles.inlineLegendText}>Committed</Text>
         </View>
         <View style={styles.inlineLegendItem}>
-          <View style={[styles.square, { backgroundColor: Colors.primary }]} />
+          <View style={[styles.square, { backgroundColor: palette.primary }]} />
           <Text style={styles.inlineLegendText}>Paid</Text>
         </View>
         <View style={styles.inlineLegendItem}>
@@ -250,7 +257,7 @@ export function CategoryComparisonChart({ categories }: CategoryComparisonChartP
                     width={`${committedPct}%`}
                     height={12}
                     rx={6}
-                    fill={isOver ? Colors.dangerSoft : Colors.primarySoft}
+                    fill={isOver ? palette.dangerSoft : palette.primarySoft}
                   />
                   <Rect
                     x="0"
@@ -258,7 +265,7 @@ export function CategoryComparisonChart({ categories }: CategoryComparisonChartP
                     width={`${paidPct}%`}
                     height={12}
                     rx={6}
-                    fill={isOver ? Colors.danger : Colors.primary}
+                    fill={isOver ? palette.danger : palette.primary}
                   />
                   {budgetPct !== null ? (
                     <Rect
@@ -266,7 +273,7 @@ export function CategoryComparisonChart({ categories }: CategoryComparisonChartP
                       y="0"
                       width={2.5}
                       height={14}
-                      fill={Colors.accent}
+                      fill={palette.accent}
                     />
                   ) : null}
                 </Svg>
@@ -292,6 +299,8 @@ const MODE_META: Record<string, { label: string; color: string }> = {
 };
 
 export function PaymentModeChart({ expenses }: PaymentModeChartProps) {
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const { items, totalPaid } = useMemo(() => {
     const totals: Record<string, number> = {};
     let grand = 0;
@@ -307,12 +316,12 @@ export function PaymentModeChart({ expenses }: PaymentModeChartProps) {
       .map(([mode, amount]) => ({
         mode,
         label: MODE_META[mode]?.label ?? mode,
-        color: MODE_META[mode]?.color ?? Colors.textMuted,
+        color: MODE_META[mode]?.color ?? palette.textMuted,
         amount,
         pct: grand > 0 ? Math.round((amount / grand) * 100) : 0,
       }));
     return { items: list, totalPaid: grand };
-  }, [expenses]);
+  }, [expenses, palette.textMuted]);
 
   if (totalPaid === 0) return null;
 
@@ -345,60 +354,60 @@ export function PaymentModeChart({ expenses }: PaymentModeChartProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => ({
   wrapper: {
     gap: Spacing.sm,
   },
   chartTitle: {
     fontSize: 16,
-    fontWeight: '800',
-    color: Colors.text,
+    fontWeight: '800' as const,
+    color: palette.text,
     marginBottom: 4,
   },
   emptyBox: {
     paddingVertical: Spacing.xl,
-    alignItems: 'center',
+    alignItems: 'center' as const,
   },
   emptyText: {
     fontSize: 13,
-    color: Colors.textMuted,
+    color: palette.textMuted,
   },
   donutRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: Spacing.md,
   },
   donutRowCompact: {
     gap: Spacing.sm,
   },
   svgBox: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    position: 'relative' as const,
   },
   centerLabel: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
+    position: 'absolute' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     paddingHorizontal: 16,
-    maxWidth: '72%',
+    maxWidth: '72%' as const,
   },
   centerSub: {
     fontSize: 11,
-    fontWeight: '700',
-    color: Colors.textSecondary,
-    textAlign: 'center',
+    fontWeight: '700' as const,
+    color: palette.textSecondary,
+    textAlign: 'center' as const,
   },
   centerAmount: {
     fontSize: 15,
-    fontWeight: '800',
-    color: Colors.text,
-    textAlign: 'center',
+    fontWeight: '800' as const,
+    color: palette.text,
+    textAlign: 'center' as const,
   },
   centerPct: {
     fontSize: 10,
-    fontWeight: '700',
-    color: Colors.primary,
+    fontWeight: '700' as const,
+    color: palette.primary,
     marginTop: 1,
   },
   legendCol: {
@@ -406,15 +415,15 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   legendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 8,
     paddingVertical: 4,
     paddingHorizontal: 6,
     borderRadius: Radius.sm,
   },
   legendItemSelected: {
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
   },
   dot: {
     width: 10,
@@ -426,21 +435,21 @@ const styles = StyleSheet.create({
   },
   legendName: {
     fontSize: 12,
-    fontWeight: '700',
-    color: Colors.text,
+    fontWeight: '700' as const,
+    color: palette.text,
   },
   legendVal: {
     fontSize: 11,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   legendInline: {
-    flexDirection: 'row',
+    flexDirection: 'row' as const,
     gap: Spacing.md,
     marginBottom: 4,
   },
   inlineLegendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 5,
   },
   square: {
@@ -451,13 +460,13 @@ const styles = StyleSheet.create({
   markerLine: {
     width: 3,
     height: 12,
-    backgroundColor: Colors.accent,
+    backgroundColor: palette.accent,
     borderRadius: 1,
   },
   inlineLegendText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: Colors.textSecondary,
+    fontWeight: '600' as const,
+    color: palette.textSecondary,
   },
   barList: {
     gap: Spacing.sm,
@@ -466,55 +475,55 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   barHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'center' as const,
   },
   barLabel: {
     fontSize: 13,
-    fontWeight: '700',
-    color: Colors.text,
+    fontWeight: '700' as const,
+    color: palette.text,
     flex: 1,
     marginRight: 8,
   },
   barAmount: {
     fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textSecondary,
+    fontWeight: '600' as const,
+    color: palette.textSecondary,
   },
   barTrack: {
     height: 14,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     borderRadius: 7,
-    overflow: 'hidden',
+    overflow: 'hidden' as const,
   },
   stackedTrack: {
-    flexDirection: 'row',
+    flexDirection: 'row' as const,
     height: 14,
     borderRadius: 7,
-    overflow: 'hidden',
-    backgroundColor: Colors.surfaceAlt,
+    overflow: 'hidden' as const,
+    backgroundColor: palette.surfaceAlt,
     gap: 2,
   },
   modeGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
     gap: Spacing.sm,
     marginTop: 4,
   },
   modeChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 6,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: Radius.pill,
   },
   modeLabel: {
     fontSize: 12,
-    fontWeight: '600',
-    color: Colors.text,
+    fontWeight: '600' as const,
+    color: palette.text,
   },
 });
 

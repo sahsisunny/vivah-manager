@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import DateTimePicker, {
   DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
 import { useThemePalette } from '@/stores/useAppStore';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { formatDateShort, formatTime } from '@/utils/dates';
 
 interface NativeDateTimeFieldProps {
@@ -23,6 +25,7 @@ export function NativeDateTimeField({
 }: NativeDateTimeFieldProps) {
   const [show, setShow] = useState(false);
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
 
   const handleChange = (event: DateTimePickerEvent, selected?: Date) => {
     if (Platform.OS === 'android') {
@@ -51,6 +54,7 @@ export function NativeDateTimeField({
             mode={mode}
             display="compact"
             locale="en_US"
+            themeVariant={palette.isDark ? 'dark' : 'light'}
             onChange={handleChange}
             accentColor={palette.primary}
             style={styles.iosPicker}
@@ -85,23 +89,23 @@ export function NativeDateTimeField({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => ({
   container: {
     marginBottom: Spacing.md,
   },
   label: {
     fontSize: 14,
-    fontWeight: '600',
-    color: Colors.textSecondary,
+    fontWeight: '600' as const,
+    color: palette.textSecondary,
     marginBottom: 6,
   },
   iosRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: Colors.surface,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     minHeight: 48,
@@ -110,20 +114,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   androidBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: Spacing.sm,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     minHeight: 48,
   },
   androidText: {
     fontSize: 15,
-    fontWeight: '600',
-    color: Colors.text,
+    fontWeight: '600' as const,
+    color: palette.text,
   },
 });
-

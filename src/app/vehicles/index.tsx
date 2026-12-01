@@ -9,7 +9,9 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { NativeFab } from '@/components/ui/NativeFab';
 import { FormField } from '@/components/ui/FormField';
@@ -44,6 +46,7 @@ function getVehicleIcon(purpose: string): keyof typeof MaterialCommunityIcons.gl
 export default function VehiclesScreen() {
   const { activeWeddingId, refreshTick, bumpRefresh } = useAppStore();
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
 
   const [vehicles, setVehicles] = useState<VehicleItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -189,7 +192,7 @@ export default function VehiclesScreen() {
           <View
             style={[
               styles.summaryCard,
-              { backgroundColor: palette.primarySoft, borderColor: Colors.border },
+              { backgroundColor: palette.primarySoft, borderColor: palette.border },
             ]}
           >
             <MaterialCommunityIcons name="car-multiple" size={20} color={palette.primary} />
@@ -222,7 +225,7 @@ export default function VehiclesScreen() {
                         android_ripple={{ color: palette.primarySoft }}
                         style={({ pressed }) => [
                           styles.row,
-                          pressed && { backgroundColor: Colors.surfaceAlt },
+                          pressed && { backgroundColor: palette.surfaceAlt },
                         ]}
                       >
                         <View
@@ -282,8 +285,8 @@ export default function VehiclesScreen() {
                               styles.iconBtn,
                               {
                                 backgroundColor: hasPhone
-                                  ? Colors.successSoft
-                                  : Colors.surfaceAlt,
+                                  ? palette.successSoft
+                                  : palette.surfaceAlt,
                                 opacity: pressed ? 0.75 : 1,
                               },
                             ]}
@@ -291,7 +294,7 @@ export default function VehiclesScreen() {
                             <MaterialCommunityIcons
                               name="phone"
                               size={18}
-                              color={hasPhone ? Colors.success : Colors.textMuted}
+                              color={hasPhone ? palette.success : palette.textMuted}
                             />
                           </Pressable>
 
@@ -302,7 +305,7 @@ export default function VehiclesScreen() {
                             style={({ pressed }) => [
                               styles.iconBtn,
                               {
-                                backgroundColor: Colors.dangerSoft,
+                                backgroundColor: palette.dangerSoft,
                                 opacity: pressed ? 0.75 : 1,
                               },
                             ]}
@@ -310,7 +313,7 @@ export default function VehiclesScreen() {
                             <MaterialCommunityIcons
                               name="trash-can-outline"
                               size={18}
-                              color={Colors.danger}
+                              color={palette.danger}
                             />
                           </Pressable>
                         </View>
@@ -342,7 +345,7 @@ export default function VehiclesScreen() {
                 {editingId ? 'Edit Vehicle' : 'Add Vehicle'}
               </Text>
               <Pressable onPress={() => setModalVisible(false)} hitSlop={10}>
-                <MaterialCommunityIcons name="close" size={24} color={Colors.text} />
+                <MaterialCommunityIcons name="close" size={24} color={palette.text} />
               </Pressable>
             </View>
 
@@ -452,7 +455,7 @@ export default function VehiclesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   listWrap: {
     gap: Spacing.lg,
     paddingBottom: 96,
@@ -476,18 +479,18 @@ const styles = StyleSheet.create({
   groupTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
     marginLeft: Spacing.xs,
     marginBottom: 2,
   },
   groupCard: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     ...Shadows.card,
   },
   row: {
@@ -513,11 +516,11 @@ const styles = StyleSheet.create({
   rowTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   rowSubtitle: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     lineHeight: 18,
   },
   metaLine: {
@@ -538,7 +541,7 @@ const styles = StyleSheet.create({
   },
   phoneLabel: {
     fontSize: 12,
-    color: Colors.textMuted,
+    color: palette.textMuted,
     fontWeight: '600',
   },
   actions: {
@@ -556,11 +559,11 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
     marginLeft: 72,
   },
   modalSheet: {
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.lg,
@@ -575,12 +578,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   presetLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginBottom: 6,
   },
   presetRow: {
@@ -594,12 +597,12 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: Radius.pill,
     borderWidth: 1,
-    borderColor: Colors.borderStrong,
-    backgroundColor: Colors.surface,
+    borderColor: palette.borderStrong,
+    backgroundColor: palette.surface,
   },
   presetChipText: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     fontWeight: '600',
   },
   modalActions: {

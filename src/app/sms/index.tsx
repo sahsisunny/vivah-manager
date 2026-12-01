@@ -10,7 +10,9 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -20,7 +22,7 @@ import { FormField } from '@/components/ui/FormField';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
 import { NativeSegmentedControl } from '@/components/ui/NativeSegmentedControl';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { listEvents, EventRow } from '@/repositories/eventRepo';
 import { listGuests, GuestRow } from '@/repositories/guestRepo';
 import {
@@ -61,6 +63,8 @@ interface BatchWithCounts extends SmsBatchRow {
 
 export default function SmsScreen() {
   const { activeWeddingId, activeWedding, refreshTick, bumpRefresh } = useAppStore();
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const [tab, setTab] = useState<'compose' | 'log' | 'templates'>('compose');
 
   const [events, setEvents] = useState<EventRow[]>([]);
@@ -401,7 +405,7 @@ export default function SmsScreen() {
           keyboardShouldPersistTaps="handled"
         >
           {sendingBatchId && progress ? (
-            <Card style={styles.progressCard} accentColor={Colors.accent}>
+            <Card style={styles.progressCard} accentColor={palette.accent}>
               <Text style={styles.progressTitle}>
                 Sending SMS ({progress.sent + progress.failed}/{progress.total})
               </Text>
@@ -542,7 +546,7 @@ export default function SmsScreen() {
             value={body}
             onChangeText={setBody}
             placeholder="Write your invitation or reminder..."
-            placeholderTextColor={Colors.textMuted}
+            placeholderTextColor={palette.textMuted}
             textAlignVertical="top"
           />
           <Text style={styles.segmentInfo}>
@@ -588,7 +592,7 @@ export default function SmsScreen() {
                     <MaterialCommunityIcons
                       name={checked ? 'checkbox-marked' : 'checkbox-blank-outline'}
                       size={22}
-                      color={checked ? Colors.primary : Colors.textMuted}
+                      color={checked ? palette.primary : palette.textMuted}
                     />
                     <View style={styles.guestMeta}>
                       <Text style={styles.guestName}>{guest.name}</Text>
@@ -765,7 +769,7 @@ export default function SmsScreen() {
               <MaterialCommunityIcons
                 name="close"
                 size={24}
-                color={Colors.textSecondary}
+                color={palette.textSecondary}
               />
             </Pressable>
           </View>
@@ -819,7 +823,7 @@ export default function SmsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   composeContent: {
     paddingBottom: Spacing.xxl * 2,
   },
@@ -830,11 +834,11 @@ const styles = StyleSheet.create({
   progressTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   progressSub: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   progressActions: {
     flexDirection: 'row',
@@ -844,7 +848,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginBottom: Spacing.xs,
   },
   chipRow: {
@@ -855,51 +859,51 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: 7,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   chipActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primary,
+    borderColor: palette.primary,
   },
   chipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   chipTextActive: {
-    color: Colors.textInverse,
+    color: palette.textInverse,
   },
   bodyInput: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1.2,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     padding: Spacing.md,
     minHeight: 110,
     fontSize: 15,
-    color: Colors.text,
+    color: palette.text,
   },
   segmentInfo: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.textMuted,
+    color: palette.textMuted,
     marginTop: 6,
   },
   previewCard: {
     marginTop: Spacing.md,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
   },
   previewLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.primary,
+    color: palette.primary,
     marginBottom: 4,
   },
   previewText: {
     fontSize: 14,
-    color: Colors.text,
+    color: palette.text,
     lineHeight: 20,
   },
   guestListCard: {
@@ -912,7 +916,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: palette.border,
   },
   guestMeta: {
     flex: 1,
@@ -920,15 +924,15 @@ const styles = StyleSheet.create({
   guestName: {
     fontSize: 15,
     fontWeight: '600',
-    color: Colors.text,
+    color: palette.text,
   },
   guestPhone: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   emptyHint: {
     fontSize: 14,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   sendActions: {
     gap: Spacing.sm,
@@ -949,11 +953,11 @@ const styles = StyleSheet.create({
   batchDate: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   batchBody: {
     fontSize: 14,
-    color: Colors.text,
+    color: palette.text,
   },
   countsRow: {
     flexDirection: 'row',
@@ -973,7 +977,7 @@ const styles = StyleSheet.create({
   placeholderHint: {
     flex: 1,
     fontSize: 12,
-    color: Colors.textMuted,
+    color: palette.textMuted,
   },
   templateCard: {
     gap: Spacing.xs,
@@ -986,16 +990,16 @@ const styles = StyleSheet.create({
   templateName: {
     fontSize: 16,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   templateBody: {
     fontSize: 14,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     lineHeight: 20,
   },
   templatePlaceholderHint: {
     fontSize: 12,
-    color: Colors.textMuted,
+    color: palette.textMuted,
     marginTop: 2,
   },
   templateActions: {
@@ -1004,7 +1008,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xs,
   },
   modalCard: {
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.xl,
@@ -1019,14 +1023,14 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 19,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   modalBodyInput: {
     minHeight: 110,
   },
   modalHint: {
     fontSize: 12,
-    color: Colors.textMuted,
+    color: palette.textMuted,
     marginBottom: Spacing.lg,
   },
   modalBtns: {

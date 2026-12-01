@@ -1,8 +1,10 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Spacing } from '@/theme/tokens';
+import { Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
 import { useThemePalette } from '@/stores/useAppStore';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { Button } from './Button';
 
 interface EmptyStateProps {
@@ -21,9 +23,10 @@ export function EmptyState({
   onAction,
 }: EmptyStateProps) {
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.container}>
-      <View style={[styles.iconWrap, { backgroundColor: palette.primarySoft }]}>
+      <View style={styles.iconWrap}>
         <MaterialCommunityIcons name={icon} size={36} color={palette.primary} />
       </View>
       <Text style={styles.title}>{title}</Text>
@@ -35,10 +38,10 @@ export function EmptyState({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => ({
   container: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     paddingVertical: Spacing.xxl * 1.5,
     paddingHorizontal: Spacing.xl,
   },
@@ -46,21 +49,21 @@ const styles = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: Colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: palette.primarySoft,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     marginBottom: Spacing.md,
   },
   title: {
     fontSize: 17,
-    fontWeight: '700',
-    color: Colors.text,
-    textAlign: 'center',
+    fontWeight: '700' as const,
+    color: palette.text,
+    textAlign: 'center' as const,
   },
   subtitle: {
     fontSize: 14,
-    color: Colors.textSecondary,
-    textAlign: 'center',
+    color: palette.textSecondary,
+    textAlign: 'center' as const,
     marginTop: Spacing.xs,
     lineHeight: 20,
   },
@@ -68,4 +71,3 @@ const styles = StyleSheet.create({
     marginTop: Spacing.lg,
   },
 });
-

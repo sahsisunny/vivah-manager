@@ -10,7 +10,7 @@ import {
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -18,7 +18,9 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import {
   GuestRow,
   StayUnitWithStats,
@@ -34,6 +36,8 @@ export default function StayAllocationScreen() {
   const activeWeddingId = useAppStore((s) => s.activeWeddingId);
   const refreshTick = useAppStore((s) => s.refreshTick);
   const bumpRefresh = useAppStore((s) => s.bumpRefresh);
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
 
   const [units, setUnits] = useState<StayUnitWithStats[]>([]);
   const [guests, setGuests] = useState<GuestRow[]>([]);
@@ -156,7 +160,7 @@ export default function StayAllocationScreen() {
           return (
             <Card
               style={styles.unitCard}
-              accentColor={overCapacity ? Colors.danger : Colors.accent}
+              accentColor={overCapacity ? palette.danger : palette.accent}
             >
               <View style={styles.unitHeader}>
                 <View style={styles.unitTitleWrap}>
@@ -179,7 +183,7 @@ export default function StayAllocationScreen() {
                     <MaterialCommunityIcons
                       name="trash-can-outline"
                       size={20}
-                      color={Colors.textMuted}
+                      color={palette.textMuted}
                     />
                   </Pressable>
                 </View>
@@ -194,7 +198,7 @@ export default function StayAllocationScreen() {
                         styles.progressFill,
                         {
                           width: `${Math.round(progress * 100)}%`,
-                          backgroundColor: overCapacity ? Colors.danger : Colors.success,
+                          backgroundColor: overCapacity ? palette.danger : palette.success,
                         },
                       ]}
                     />
@@ -204,7 +208,7 @@ export default function StayAllocationScreen() {
                       <MaterialCommunityIcons
                         name="alert-circle"
                         size={15}
-                        color={Colors.danger}
+                        color={palette.danger}
                       />
                       <Text style={styles.warningText}>
                         Over capacity by {item.totalHeads - item.capacity!} heads
@@ -232,7 +236,7 @@ export default function StayAllocationScreen() {
                         <MaterialCommunityIcons
                           name="account-outline"
                           size={16}
-                          color={Colors.textSecondary}
+                          color={palette.textSecondary}
                         />
                         <Text style={styles.assignedName} numberOfLines={1}>
                           {g.name}
@@ -259,7 +263,7 @@ export default function StayAllocationScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{t('guests.addStayUnit')}</Text>
               <Pressable onPress={() => setModalVisible(false)} hitSlop={8}>
-                <MaterialCommunityIcons name="close" size={24} color={Colors.textSecondary} />
+                <MaterialCommunityIcons name="close" size={24} color={palette.textSecondary} />
               </Pressable>
             </View>
 
@@ -309,7 +313,7 @@ export default function StayAllocationScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   container: {
     paddingBottom: 0,
   },
@@ -335,11 +339,11 @@ const styles = StyleSheet.create({
   unitName: {
     fontSize: 17,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   unitLocation: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   unitActions: {
@@ -354,7 +358,7 @@ const styles = StyleSheet.create({
   progressTrack: {
     height: 8,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     overflow: 'hidden',
   },
   progressFill: {
@@ -369,25 +373,25 @@ const styles = StyleSheet.create({
   warningText: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.danger,
+    color: palette.danger,
   },
   assignedSection: {
     marginTop: Spacing.xs,
     paddingTop: Spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: palette.border,
     gap: 6,
   },
   assignedHeading: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   noAssigned: {
     fontSize: 13,
-    color: Colors.textMuted,
+    color: palette.textMuted,
     fontStyle: 'italic',
   },
   assignedRow: {
@@ -405,16 +409,16 @@ const styles = StyleSheet.create({
   assignedName: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.text,
+    color: palette.text,
     flexShrink: 1,
   },
   assignedMeta: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   modalCard: {
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.xl,
@@ -429,7 +433,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 19,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   modalBtns: {
     flexDirection: 'row',

@@ -8,7 +8,9 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -37,6 +39,7 @@ export default function BluetoothSyncScreen() {
   const setActiveWedding = useAppStore((s) => s.setActiveWedding);
   const bumpRefresh = useAppStore((s) => s.bumpRefresh);
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
 
   const [tab, setTab] = useState<SyncTab>('send');
   const [devices, setDevices] = useState<PairedBluetoothDevice[]>([]);
@@ -190,7 +193,7 @@ export default function BluetoothSyncScreen() {
       {lastSyncInfo ? (
         <Card style={styles.statusBanner}>
           <View style={styles.statusRow}>
-            <MaterialCommunityIcons name="check-circle" size={18} color={Colors.success} />
+            <MaterialCommunityIcons name="check-circle" size={18} color={palette.success} />
             <Text style={styles.statusText}>{lastSyncInfo}</Text>
           </View>
         </Card>
@@ -270,8 +273,8 @@ export default function BluetoothSyncScreen() {
             style={[
               styles.radarCircle,
               {
-                backgroundColor: listening ? palette.primarySoft : Colors.surfaceAlt,
-                borderColor: listening ? palette.primary : Colors.border,
+                backgroundColor: listening ? palette.primarySoft : palette.surfaceAlt,
+                borderColor: listening ? palette.primary : palette.border,
               },
             ]}
           >
@@ -317,7 +320,7 @@ export default function BluetoothSyncScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   heroCard: {
     borderRadius: Radius.xl,
     padding: Spacing.lg,
@@ -350,8 +353,8 @@ const styles = StyleSheet.create({
   },
   statusBanner: {
     marginBottom: Spacing.md,
-    backgroundColor: Colors.successSoft,
-    borderColor: Colors.success,
+    backgroundColor: palette.successSoft,
+    borderColor: palette.success,
   },
   statusRow: {
     flexDirection: 'row',
@@ -361,7 +364,7 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.success,
+    color: palette.success,
     flex: 1,
   },
   card: {
@@ -370,11 +373,11 @@ const styles = StyleSheet.create({
   stepTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   stepSub: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     lineHeight: 19,
   },
   devicesCard: {
@@ -396,16 +399,16 @@ const styles = StyleSheet.create({
   deviceName: {
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   deviceAddr: {
     fontSize: 12,
-    color: Colors.textMuted,
+    color: palette.textMuted,
     marginTop: 2,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
     marginLeft: 70,
   },
   receiveCard: {
@@ -424,11 +427,11 @@ const styles = StyleSheet.create({
   receiveTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   receiveSub: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     textAlign: 'center',
     lineHeight: 19,
     paddingHorizontal: Spacing.sm,

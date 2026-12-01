@@ -14,7 +14,9 @@ import {
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -22,11 +24,13 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import {
+  CreateGroceryItemInput,
   GroceryItemRow,
   GroceryListWithSummary,
   createGroceryItem,
+  createGroceryItemsBatch,
   listGroceryItems,
   listGroceryLists,
   scaleGroceryList,
@@ -34,6 +38,8 @@ import {
   toggleGroceryItemStatus,
   updateGroceryItem,
 } from '@/repositories/groceryRepo';
+import { GroceryCatalogModal } from '@/components/grocery/GroceryCatalogModal';
+import { GROCERY_UNITS } from '@/db/seed/groceryCatalog';
 import { ExpenseCategoryRow, listCategories } from '@/repositories/expenseRepo';
 import { createExpenseFromGroceryList } from '@/services/expenseService';
 import { formatRupees, paiseToRupeesNumber, parseRupeesToPaise } from '@/utils/money';
@@ -41,6 +47,8 @@ import { formatRupees, paiseToRupeesNumber, parseRupeesToPaise } from '@/utils/m
 export default function GroceryDetailScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const activeWeddingId = useAppStore((s) => s.activeWeddingId);
   const refreshTick = useAppStore((s) => s.refreshTick);
@@ -54,6 +62,8 @@ export default function GroceryDetailScreen() {
   const [itemName, setItemName] = useState('');
   const [itemQty, setItemQty] = useState('1');
   const [itemUnit, setItemUnit] = useState('kg');
+  const [itemRateText, setItemRateText] = useState('');
+  const [catalogVisible, setCatalogVisible] = useState(false);
 
   // Scale modal state
   const [scaleModalVisible, setScaleModalVisible] = useState(false);
@@ -68,6 +78,7 @@ export default function GroceryDetailScreen() {
   // Edit Item modal state
   const [editingItem, setEditingItem] = useState<GroceryItemRow | null>(null);
   const [editName, setEditName] = useState('');
+  const [editNameHi, setEditNameHi] = useState('');
   const [editQty, setEditQty] = useState('1');
   const [editUnit, setEditUnit] = useState('');
   const [editRateText, setEditRateText] = useState('');
@@ -118,6 +129,11 @@ export default function GroceryDetailScreen() {
     };
   }, [items]);
 
+  const existingItemNames = useMemo(
+    () => new Set(items.map((i) => i.name.toLowerCase())),
+    [items]
+  );
+
   const handleQuickAdd = async () => {
     if (!id) return;
     const trimmedName = itemName.trim();
@@ -125,15 +141,30 @@ export default function GroceryDetailScreen() {
 
     const parsedQty = parseFloat(itemQty);
     const qty = Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : 1;
+    const parsedRate = itemRateText.trim()
+      ? parseRupeesToPaise(itemRateText)
+      : 0;
+    const ratePaise = parsedRate !== null && parsedRate >= 0 ? parsedRate : 0;
 
     await createGroceryItem(id, {
       name: trimmedName,
       qty,
       unit: itemUnit.trim() || null,
+      ratePaise,
     });
 
     setItemName('');
     setItemQty('1');
+    setItemRateText('');
+    bumpRefresh();
+    await loadData();
+  };
+
+  const handleBatchAddFromCatalog = async (
+    catalogItems: CreateGroceryItemInput[]
+  ) => {
+    if (!id || catalogItems.length === 0) return;
+    await createGroceryItemsBatch(id, catalogItems);
     bumpRefresh();
     await loadData();
   };
@@ -153,6 +184,7 @@ export default function GroceryDetailScreen() {
   const openEditItem = (item: GroceryItemRow) => {
     setEditingItem(item);
     setEditName(item.name);
+    setEditNameHi(item.nameHi ?? '');
     setEditQty(String(item.qty));
     setEditUnit(item.unit ?? '');
     setEditRateText(
@@ -191,6 +223,7 @@ export default function GroceryDetailScreen() {
     try {
       await updateGroceryItem(editingItem.id, {
         name: trimmedName,
+        nameHi: editNameHi.trim() || null,
         qty: parsedQty,
         unit: editUnit.trim() || null,
         ratePaise,
@@ -260,7 +293,8 @@ export default function GroceryDetailScreen() {
       lines.push('\nPending:');
       for (const it of pendingItems) {
         const qtyPart = [it.qty, it.unit].filter(Boolean).join(' ');
-        lines.push(`- [ ] ${it.name}${qtyPart ? ` (${qtyPart})` : ''}`);
+        const hiPart = it.nameHi ? ` (${it.nameHi})` : '';
+        lines.push(`- [ ] ${it.name}${hiPart}${qtyPart ? ` — ${qtyPart}` : ''}`);
       }
     }
 
@@ -268,7 +302,8 @@ export default function GroceryDetailScreen() {
       lines.push('\nBought:');
       for (const it of boughtItems) {
         const qtyPart = [it.qty, it.unit].filter(Boolean).join(' ');
-        lines.push(`- [x] ${it.name}${qtyPart ? ` (${qtyPart})` : ''}`);
+        const hiPart = it.nameHi ? ` (${it.nameHi})` : '';
+        lines.push(`- [x] ${it.name}${hiPart}${qtyPart ? ` — ${qtyPart}` : ''}`);
       }
     }
 
@@ -295,7 +330,7 @@ export default function GroceryDetailScreen() {
             <MaterialCommunityIcons
               name={isBought ? 'checkbox-marked' : 'checkbox-blank-outline'}
               size={24}
-              color={isBought ? Colors.success : Colors.textSecondary}
+              color={isBought ? palette.success : palette.textSecondary}
             />
           </Pressable>
 
@@ -305,6 +340,9 @@ export default function GroceryDetailScreen() {
           >
             <Text style={[styles.itemName, isBought && styles.itemNameBought]}>
               {item.name}
+              {item.nameHi ? (
+                <Text style={styles.itemNameHi}> ({item.nameHi})</Text>
+              ) : null}
             </Text>
             <Text style={styles.itemMeta}>
               {qtyLabel}
@@ -322,7 +360,7 @@ export default function GroceryDetailScreen() {
             <MaterialCommunityIcons
               name="close"
               size={18}
-              color={Colors.textMuted}
+              color={palette.textMuted}
             />
           </Pressable>
         </View>
@@ -354,13 +392,21 @@ export default function GroceryDetailScreen() {
               <MaterialCommunityIcons
                 name="share-variant"
                 size={18}
-                color={Colors.primary}
+                color={palette.primary}
               />
               <Text style={styles.shareText}>Share</Text>
             </Pressable>
           </View>
 
           <View style={styles.actionRow}>
+            <Button
+              title={t('grocery.quickSelect')}
+              icon="playlist-plus"
+              variant="outline"
+              compact
+              onPress={() => setCatalogVisible(true)}
+              style={styles.actionBtn}
+            />
             <Button
               title={t('grocery.scaleList')}
               icon="arrow-expand-all"
@@ -390,7 +436,9 @@ export default function GroceryDetailScreen() {
             <EmptyState
               icon="cart-plus"
               title="List is empty"
-              subtitle="Use the quick-add bar below to add items, quantities, and units."
+              subtitle="Tap Quick Select to pick from 110+ Hindi/English wedding grocery items, or use the quick-add bar below."
+              actionTitle={t('grocery.quickSelect')}
+              onAction={() => setCatalogVisible(true)}
             />
           ) : (
             <>
@@ -416,40 +464,88 @@ export default function GroceryDetailScreen() {
         </ScrollView>
 
         {/* Quick-Add Bar at Bottom */}
-        <View style={styles.quickAddBar}>
-          <TextInput
-            style={[styles.quickInput, styles.quickName]}
-            value={itemName}
-            onChangeText={setItemName}
-            placeholder="Item name..."
-            placeholderTextColor={Colors.textMuted}
-            returnKeyType="done"
-            onSubmitEditing={handleQuickAdd}
-          />
-          <TextInput
-            style={[styles.quickInput, styles.quickQty]}
-            value={itemQty}
-            onChangeText={setItemQty}
-            keyboardType="decimal-pad"
-            placeholder="Qty"
-            placeholderTextColor={Colors.textMuted}
-          />
-          <TextInput
-            style={[styles.quickInput, styles.quickUnit]}
-            value={itemUnit}
-            onChangeText={setItemUnit}
-            placeholder="Unit"
-            placeholderTextColor={Colors.textMuted}
-          />
-          <Pressable
-            onPress={handleQuickAdd}
-            style={({ pressed }) => [
-              styles.quickAddBtn,
-              pressed && { opacity: 0.85 },
-            ]}
+        <View style={styles.quickAddWrap}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.quickUnitsRow}
+            keyboardShouldPersistTaps="handled"
           >
-            <MaterialCommunityIcons name="plus" size={24} color={Colors.textInverse} />
-          </Pressable>
+            <Pressable
+              onPress={() => setCatalogVisible(true)}
+              style={styles.catalogChip}
+            >
+              <MaterialCommunityIcons
+                name="playlist-plus"
+                size={15}
+                color={palette.primary}
+              />
+              <Text style={styles.catalogChipText}>Catalog</Text>
+            </Pressable>
+            {GROCERY_UNITS.map((u) => {
+              const active = itemUnit === u;
+              return (
+                <Pressable
+                  key={u}
+                  onPress={() => setItemUnit(u)}
+                  style={[styles.quickUnitChip, active && styles.quickUnitChipActive]}
+                >
+                  <Text
+                    style={[
+                      styles.quickUnitChipText,
+                      active && styles.quickUnitChipTextActive,
+                    ]}
+                  >
+                    {u}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+
+          <View style={styles.quickAddBar}>
+            <TextInput
+              style={[styles.quickInput, styles.quickName]}
+              value={itemName}
+              onChangeText={setItemName}
+              placeholder="Item name..."
+              placeholderTextColor={palette.textMuted}
+              returnKeyType="done"
+              onSubmitEditing={handleQuickAdd}
+            />
+            <TextInput
+              style={[styles.quickInput, styles.quickQty]}
+              value={itemQty}
+              onChangeText={setItemQty}
+              keyboardType="decimal-pad"
+              placeholder="Qty"
+              placeholderTextColor={palette.textMuted}
+            />
+            <TextInput
+              style={[styles.quickInput, styles.quickUnit]}
+              value={itemUnit}
+              onChangeText={setItemUnit}
+              placeholder="Unit"
+              placeholderTextColor={palette.textMuted}
+            />
+            <TextInput
+              style={[styles.quickInput, styles.quickRate]}
+              value={itemRateText}
+              onChangeText={setItemRateText}
+              keyboardType="decimal-pad"
+              placeholder="₹/unit"
+              placeholderTextColor={palette.textMuted}
+            />
+            <Pressable
+              onPress={handleQuickAdd}
+              style={({ pressed }) => [
+                styles.quickAddBtn,
+                pressed && { opacity: 0.85 },
+              ]}
+            >
+              <MaterialCommunityIcons name="plus" size={24} color={palette.textInverse} />
+            </Pressable>
+          </View>
         </View>
       </KeyboardAvoidingView>
 
@@ -462,7 +558,7 @@ export default function GroceryDetailScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{t('grocery.scaleList')}</Text>
               <Pressable onPress={() => setScaleModalVisible(false)} hitSlop={8}>
-                <MaterialCommunityIcons name="close" size={24} color={Colors.textSecondary} />
+                <MaterialCommunityIcons name="close" size={24} color={palette.textSecondary} />
               </Pressable>
             </View>
 
@@ -526,13 +622,13 @@ export default function GroceryDetailScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{t('grocery.createExpense')}</Text>
               <Pressable onPress={() => setExpenseModalVisible(false)} hitSlop={8}>
-                <MaterialCommunityIcons name="close" size={24} color={Colors.textSecondary} />
+                <MaterialCommunityIcons name="close" size={24} color={palette.textSecondary} />
               </Pressable>
             </View>
 
             <Text style={styles.modalSub}>
               Create an expense of{' '}
-              <Text style={{ fontWeight: '800', color: Colors.primary }}>
+              <Text style={{ fontWeight: '800', color: palette.primary }}>
                 {formatRupees(totalEstimatedPaise)}
               </Text>{' '}
               for "{listInfo?.name}".
@@ -595,7 +691,7 @@ export default function GroceryDetailScreen() {
                 <MaterialCommunityIcons
                   name="close"
                   size={24}
-                  color={Colors.textSecondary}
+                  color={palette.textSecondary}
                 />
               </Pressable>
             </View>
@@ -612,6 +708,13 @@ export default function GroceryDetailScreen() {
                   if (editError) setEditError('');
                 }}
                 placeholder="e.g. Basmati Rice"
+              />
+
+              <FormField
+                label="Hindi Name (Optional)"
+                value={editNameHi}
+                onChangeText={setEditNameHi}
+                placeholder="e.g. बासमती चावल"
               />
 
               <View style={styles.editRowTwo}>
@@ -632,10 +735,37 @@ export default function GroceryDetailScreen() {
                     label="Unit"
                     value={editUnit}
                     onChangeText={setEditUnit}
-                    placeholder="kg, L, pcs"
+                    placeholder="kg, L, g, pkt"
                   />
                 </View>
               </View>
+
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.editUnitsRow}
+                style={styles.editUnitsScroll}
+              >
+                {GROCERY_UNITS.map((u) => {
+                  const active = editUnit.trim().toLowerCase() === u.toLowerCase();
+                  return (
+                    <Pressable
+                      key={u}
+                      onPress={() => setEditUnit(u)}
+                      style={[styles.quickUnitChip, active && styles.quickUnitChipActive]}
+                    >
+                      <Text
+                        style={[
+                          styles.quickUnitChipText,
+                          active && styles.quickUnitChipTextActive,
+                        ]}
+                      >
+                        {u}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
 
               <FormField
                 label={`Rate (₹ per ${editUnit.trim() || 'unit'})`}
@@ -674,11 +804,18 @@ export default function GroceryDetailScreen() {
             </ScrollView>
         </View>
       </KeyboardModal>
+
+      <GroceryCatalogModal
+        visible={catalogVisible}
+        onClose={() => setCatalogVisible(false)}
+        existingNames={existingItemNames}
+        onAddItems={handleBatchAddFromCatalog}
+      />
     </ScreenContainer>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   container: {
     paddingBottom: 0,
   },
@@ -697,19 +834,19 @@ const styles = StyleSheet.create({
   summaryCount: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   summaryTotal: {
     fontSize: 18,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
     marginTop: 2,
   },
   shareChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: palette.primarySoft,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.pill,
@@ -717,7 +854,7 @@ const styles = StyleSheet.create({
   shareText: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.primary,
+    color: palette.primary,
   },
   actionRow: {
     flexDirection: 'row',
@@ -750,47 +887,101 @@ const styles = StyleSheet.create({
   itemName: {
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
+  },
+  itemNameHi: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: palette.textSecondary,
   },
   itemNameBought: {
     textDecorationLine: 'line-through',
-    color: Colors.textMuted,
+    color: palette.textMuted,
   },
   itemMeta: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   deleteBtn: {
     padding: 4,
   },
+  quickAddWrap: {
+    borderTopWidth: 1,
+    borderTopColor: palette.border,
+    backgroundColor: palette.background,
+    paddingTop: Spacing.xs + 2,
+    paddingBottom: Spacing.sm,
+    gap: Spacing.xs,
+  },
+  quickUnitsRow: {
+    gap: 6,
+    paddingHorizontal: 2,
+    alignItems: 'center',
+  },
+  catalogChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: Radius.pill,
+    backgroundColor: palette.primarySoft,
+    borderWidth: 1,
+    borderColor: palette.primary,
+  },
+  catalogChipText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: palette.primary,
+  },
+  quickUnitChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: Radius.pill,
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.borderStrong,
+  },
+  quickUnitChipActive: {
+    backgroundColor: palette.primary,
+    borderColor: palette.primary,
+  },
+  quickUnitChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: palette.textSecondary,
+  },
+  quickUnitChipTextActive: {
+    color: palette.textInverse,
+  },
   quickAddBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
-    paddingVertical: Spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    backgroundColor: Colors.background,
   },
   quickInput: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1.2,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     borderRadius: Radius.md,
-    paddingHorizontal: Spacing.sm + 2,
+    paddingHorizontal: Spacing.sm,
     height: 44,
     fontSize: 14,
-    color: Colors.text,
+    color: palette.text,
   },
   quickName: {
-    flex: 2.2,
+    flex: 2,
   },
   quickQty: {
-    flex: 0.8,
+    flex: 0.7,
     textAlign: 'center',
   },
   quickUnit: {
+    flex: 0.75,
+    textAlign: 'center',
+  },
+  quickRate: {
     flex: 0.9,
     textAlign: 'center',
   },
@@ -798,12 +989,12 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: Radius.md,
-    backgroundColor: Colors.primary,
+    backgroundColor: palette.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalCard: {
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.xl,
@@ -818,11 +1009,11 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 19,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   modalSub: {
     fontSize: 14,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     lineHeight: 20,
     marginBottom: Spacing.md,
   },
@@ -835,27 +1026,27 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1.2,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     alignItems: 'center',
   },
   presetChipActive: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primarySoft,
+    borderColor: palette.primary,
   },
   presetText: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   presetTextActive: {
-    color: Colors.primary,
+    color: palette.primary,
   },
   catLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginBottom: 8,
   },
   catScroll: {
@@ -870,21 +1061,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1.2,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
   },
   catChipActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primary,
+    borderColor: palette.primary,
   },
   catChipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   catChipTextActive: {
-    color: Colors.textInverse,
+    color: palette.textInverse,
   },
   modalBtns: {
     flexDirection: 'row',
@@ -901,10 +1092,17 @@ const styles = StyleSheet.create({
   editHalfCol: {
     flex: 1,
   },
+  editUnitsScroll: {
+    flexGrow: 0,
+    marginBottom: Spacing.md,
+  },
+  editUnitsRow: {
+    gap: 6,
+  },
   editErrorText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.danger,
+    color: palette.danger,
     marginBottom: Spacing.sm,
   },
 });

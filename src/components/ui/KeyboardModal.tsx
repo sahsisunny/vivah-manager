@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { Spacing } from '@/theme/tokens';
+import { useThemePalette } from '@/stores/useAppStore';
 
 interface KeyboardModalProps extends Omit<ModalProps, 'children'> {
   children: React.ReactNode;
@@ -32,6 +33,7 @@ export function KeyboardModal({
   onRequestClose,
   ...rest
 }: KeyboardModalProps) {
+  const palette = useThemePalette();
   return (
     <Modal
       visible={visible}
@@ -47,6 +49,7 @@ export function KeyboardModal({
         <View
           style={[
             styles.overlay,
+            { backgroundColor: palette.overlay },
             align === 'center' ? styles.center : styles.bottom,
           ]}
         >

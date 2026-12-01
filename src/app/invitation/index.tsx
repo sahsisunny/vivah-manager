@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
-import { Colors, Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { FormField } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
@@ -19,7 +19,8 @@ import { buildVenueMapUrl, listVenues, SavedVenue } from '@/repositories/venueRe
 import { generateInvitationPdf } from '@/services/invitationService';
 import { shareFile } from '@/adapters/files';
 import { formatDateFull, formatDateShort, formatTime } from '@/utils/dates';
-import { MotifId } from '@/theme/palettes';
+import { MotifId, ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 
 const DEFAULT_MSG_HI =
   'ईश्वर की असीम कृपा से हमारे परिवार में आयोजित इस पावन शुभ विवाह समारोह में सपरिवार पधारकर वर-वधू को स्नेह एवं आशीर्वाद प्रदान करने की कृपा करें।';
@@ -134,6 +135,7 @@ export default function InvitationScreen() {
   const { activeWeddingId, activeWedding, lang: appLang, motifId, refreshTick } =
     useAppStore();
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
 
   const [cardLang, setCardLang] = useState<'hi' | 'en'>(appLang ?? 'hi');
   const [customMessage, setCustomMessage] = useState('');
@@ -276,7 +278,7 @@ export default function InvitationScreen() {
                 <Text
                   style={[
                     styles.langPillText,
-                    active && { color: Colors.textInverse },
+                    active && { color: palette.textInverse },
                   ]}
                 >
                   {code === 'hi' ? 'HI • हिन्दी' : 'EN • English'}
@@ -452,7 +454,7 @@ export default function InvitationScreen() {
                     <MaterialCommunityIcons
                       name={checked ? 'checkbox-marked' : 'checkbox-blank-outline'}
                       size={22}
-                      color={checked ? palette.primary : Colors.textMuted}
+                      color={checked ? palette.primary : palette.textMuted}
                     />
                     <View style={styles.checkboxMid}>
                       <Text style={styles.checkboxTitle}>
@@ -482,7 +484,7 @@ export default function InvitationScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -492,14 +494,14 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   langSwitch: {
     flexDirection: 'row',
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.pill,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     padding: 3,
     gap: 4,
   },
@@ -511,7 +513,7 @@ const styles = StyleSheet.create({
   langPillText: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   outerFrame: {
     borderWidth: 3,
@@ -523,7 +525,7 @@ const styles = StyleSheet.create({
   innerFrame: {
     borderWidth: 1.5,
     borderRadius: Radius.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     padding: Spacing.lg,
     alignItems: 'center',
   },
@@ -552,7 +554,7 @@ const styles = StyleSheet.create({
   blessingPreview: {
     fontSize: 12.5,
     lineHeight: 19,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     textAlign: 'center',
     marginBottom: Spacing.md,
   },
@@ -572,7 +574,7 @@ const styles = StyleSheet.create({
   },
   familyText: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   wedsBadge: {
@@ -593,14 +595,14 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   datePillText: {
-    color: Colors.textInverse,
+    color: palette.textInverse,
     fontSize: 12.5,
     fontWeight: '700',
   },
   previewRituals: {
     width: '100%',
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: Colors.border,
+    borderTopColor: palette.border,
     paddingTop: Spacing.sm,
     marginBottom: Spacing.sm,
     gap: 6,
@@ -621,11 +623,11 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12.5,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   previewRitualTime: {
     fontSize: 11.5,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   previewVenueBox: {
     width: '100%',
@@ -639,12 +641,12 @@ const styles = StyleSheet.create({
   previewVenueName: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
     textAlign: 'center',
   },
   previewVenueAddr: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     textAlign: 'center',
     marginTop: 2,
   },
@@ -662,10 +664,10 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   checkboxCard: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     overflow: 'hidden',
   },
   checkboxRow: {
@@ -681,16 +683,16 @@ const styles = StyleSheet.create({
   checkboxTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.text,
+    color: palette.text,
   },
   checkboxSub: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 1,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
     marginLeft: 48,
   },
   shareBtn: {

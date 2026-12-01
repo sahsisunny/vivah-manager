@@ -21,8 +21,10 @@ import { FormField } from '@/components/ui/FormField';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { Colors, Radius, Shadows, Spacing } from '@/theme/tokens';
-import { useAppStore } from '@/stores/useAppStore';
+import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import {
   addPayment,
   ExpenseDetail,
@@ -62,6 +64,8 @@ export default function ExpenseDetailScreen() {
   const activeWeddingId = useAppStore((s) => s.activeWeddingId);
   const refreshTick = useAppStore((s) => s.refreshTick);
   const bumpRefresh = useAppStore((s) => s.bumpRefresh);
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
 
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState<ExpenseDetail | null>(null);
@@ -215,7 +219,7 @@ export default function ExpenseDetailScreen() {
     return (
       <ScreenContainer>
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={Colors.primary} />
+          <ActivityIndicator size="large" color={palette.primary} />
         </View>
       </ScreenContainer>
     );
@@ -263,14 +267,14 @@ export default function ExpenseDetailScreen() {
           <View style={styles.metricDivider} />
           <View style={styles.metricCol}>
             <Text style={styles.metricLabel}>Paid</Text>
-            <Text style={[styles.metricVal, { color: Colors.success }]}>
+            <Text style={[styles.metricVal, { color: palette.success }]}>
               {formatRupees(detail.paidPaise)}
             </Text>
           </View>
           <View style={styles.metricDivider} />
           <View style={styles.metricCol}>
             <Text style={styles.metricLabel}>Balance</Text>
-            <Text style={[styles.metricVal, { color: Colors.primary }]}>
+            <Text style={[styles.metricVal, { color: palette.primary }]}>
               {formatRupees(detail.balancePaise)}
             </Text>
           </View>
@@ -336,7 +340,7 @@ export default function ExpenseDetailScreen() {
                     <MaterialCommunityIcons
                       name="trash-can-outline"
                       size={18}
-                      color={Colors.danger}
+                      color={palette.danger}
                     />
                   </Pressable>
                 </View>
@@ -544,7 +548,7 @@ export default function ExpenseDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   center: {
     flex: 1,
     alignItems: 'center',
@@ -563,23 +567,23 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 20,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   dueText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.warning,
+    color: palette.warning,
     marginTop: 4,
   },
   notes: {
     fontSize: 14,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: Spacing.xs,
   },
   metricsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     borderRadius: Radius.md,
     paddingVertical: Spacing.md,
     marginTop: Spacing.md,
@@ -591,17 +595,17 @@ const styles = StyleSheet.create({
   metricDivider: {
     width: 1,
     height: 28,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
   },
   metricLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   metricVal: {
     fontSize: 16,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
     marginTop: 2,
   },
   actionRow: {
@@ -627,11 +631,11 @@ const styles = StyleSheet.create({
   paymentAmount: {
     fontSize: 17,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   paymentDate: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   paymentRight: {
@@ -641,7 +645,7 @@ const styles = StyleSheet.create({
   },
   paymentMeta: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 6,
   },
   receiptThumbWrap: {
@@ -651,7 +655,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.sm,
     paddingTop: Spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: palette.border,
   },
   receiptThumb: {
     width: 44,
@@ -661,10 +665,10 @@ const styles = StyleSheet.create({
   receiptLabel: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.primary,
+    color: palette.primary,
   },
   modalCard: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.xl,
@@ -674,13 +678,13 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 19,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
     marginBottom: Spacing.md,
   },
   fieldLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginBottom: Spacing.xs,
   },
   chipWrap: {
@@ -700,21 +704,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: 8,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
     borderWidth: 1,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
   },
   chipActive: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primarySoft,
+    borderColor: palette.primary,
   },
   chipText: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   chipTextActive: {
-    color: Colors.primary,
+    color: palette.primary,
   },
   receiptBtnRow: {
     flexDirection: 'row',
@@ -738,7 +742,7 @@ const styles = StyleSheet.create({
   removeReceipt: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.danger,
+    color: palette.danger,
   },
   modalActions: {
     flexDirection: 'row',

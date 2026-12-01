@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Text, TextInput, View } from 'react-native';
+import { Radius, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
 import { formatIndianNumber } from '@/utils/money';
 import { amountInWords } from '@/utils/amountInWords';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 
 interface MoneyInputProps {
   label: string;
@@ -22,6 +24,7 @@ export function MoneyInput({
 }: MoneyInputProps) {
   const lang = useAppStore((s) => s.lang);
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
 
   const numericValue = useMemo(() => {
     const cleaned = valueRupeesText.replace(/[^0-9]/g, '');
@@ -37,22 +40,17 @@ export function MoneyInput({
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
       <View style={[styles.inputRow, error ? styles.inputError : null]}>
-        <Text style={[styles.currency, { color: palette.primary }]}>₹</Text>
+        <Text style={styles.currency}>₹</Text>
         <TextInput
           style={styles.input}
           value={valueRupeesText}
           onChangeText={handleChange}
           keyboardType="number-pad"
           placeholder={placeholder}
-          placeholderTextColor={Colors.textMuted}
+          placeholderTextColor={palette.textMuted}
         />
         {numericValue > 0 && (
-          <Text
-            style={[
-              styles.groupedPreview,
-              { color: palette.accent, backgroundColor: palette.accentSoft },
-            ]}
-          >
+          <Text style={styles.groupedPreview}>
             ₹{formatIndianNumber(numericValue)}
           </Text>
         )}
@@ -65,62 +63,61 @@ export function MoneyInput({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => ({
   container: {
     marginBottom: Spacing.md,
   },
   label: {
     fontSize: 14,
-    fontWeight: '600',
-    color: Colors.textSecondary,
+    fontWeight: '600' as const,
+    color: palette.textSecondary,
     marginBottom: 6,
   },
   inputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.surface,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    backgroundColor: palette.surface,
     borderWidth: 1.5,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     minHeight: 52,
   },
   inputError: {
-    borderColor: Colors.danger,
+    borderColor: palette.danger,
   },
   currency: {
     fontSize: 20,
-    fontWeight: '700',
-    color: Colors.primary,
+    fontWeight: '700' as const,
+    color: palette.primary,
     marginRight: Spacing.sm,
   },
   input: {
     flex: 1,
     fontSize: 20,
-    fontWeight: '700',
-    color: Colors.text,
+    fontWeight: '700' as const,
+    color: palette.text,
     paddingVertical: Spacing.sm,
   },
   groupedPreview: {
     fontSize: 13,
-    fontWeight: '600',
-    color: Colors.accent,
-    backgroundColor: Colors.accentSoft,
+    fontWeight: '600' as const,
+    color: palette.accent,
+    backgroundColor: palette.accentSoft,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: Radius.sm,
   },
   words: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 4,
-    fontStyle: 'italic',
+    fontStyle: 'italic' as const,
     minHeight: 16,
   },
   errorText: {
     fontSize: 12,
-    color: Colors.danger,
+    color: palette.danger,
     marginTop: 2,
   },
 });
-

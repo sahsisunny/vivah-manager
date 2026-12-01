@@ -11,7 +11,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -33,12 +34,16 @@ import {
   upsertVenue,
   VenueMode,
 } from '@/repositories/venueRepo';
-import { GuestSideMode, useAppStore } from '@/stores/useAppStore';
+import { GuestSideMode, useAppStore, useThemePalette } from '@/stores/useAppStore';
 import {
   MOTIF_OPTIONS,
   MotifId,
   PaletteId,
+  resolveThemePalette,
+  THEME_MODE_OPTIONS,
   THEME_PALETTES,
+  ThemeMode,
+  ThemePalette,
 } from '@/theme/palettes';
 import { clearPin, hasPin, setPin } from '@/adapters/auth';
 import {
@@ -65,11 +70,15 @@ export default function SettingsScreen() {
     bumpRefresh,
     paletteId,
     motifId,
+    themeMode,
     setPaletteId,
     setMotifId,
+    setThemeMode,
     guestSideMode,
     setGuestSideMode,
   } = useAppStore();
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
 
   const [pinEnabled, setPinEnabled] = useState(false);
   const [vyavharLock, setVyavharLock] = useState(false);
@@ -372,7 +381,7 @@ export default function SettingsScreen() {
           style={[
             styles.themePreviewBanner,
             {
-              backgroundColor: THEME_PALETTES[paletteId].primary,
+              backgroundColor: palette.primary,
             },
           ]}
         >
@@ -384,9 +393,11 @@ export default function SettingsScreen() {
               {activeWedding?.title ?? 'Shubh Vivah'}
             </Text>
             <Text style={styles.themePreviewSub}>
-              {lang === 'hi'
-                ? THEME_PALETTES[paletteId].nameHi
-                : THEME_PALETTES[paletteId].name}
+              {lang === 'hi' ? palette.nameHi : palette.name}
+              {' • '}
+              {THEME_MODE_OPTIONS.find((t) => t.id === themeMode)?.[
+                lang === 'hi' ? 'labelHi' : 'label'
+              ] ?? 'Default'}
               {' • '}
               {MOTIF_OPTIONS.find((m) => m.id === motifId)?.[
                 lang === 'hi' ? 'labelHi' : 'label'
@@ -407,11 +418,63 @@ export default function SettingsScreen() {
         </View>
 
         <Text style={[styles.itemTitle, { marginTop: Spacing.md }]}>
+          Appearance Mode
+        </Text>
+        <Text style={styles.itemSub}>
+          Choose Default (follow device), Light, or Dark mode
+        </Text>
+        <View style={styles.modeGrid}>
+          {THEME_MODE_OPTIONS.map((m) => {
+            const active = themeMode === m.id;
+            return (
+              <Pressable
+                key={m.id}
+                onPress={async () => {
+                  setThemeMode(m.id as ThemeMode);
+                  await setSetting('theme_mode', m.id);
+                }}
+                android_ripple={{ color: palette.primarySoft }}
+                style={[
+                  styles.modeCard,
+                  active && {
+                    borderColor: palette.primary,
+                    borderWidth: 2,
+                    backgroundColor: palette.primarySoft,
+                  },
+                ]}
+              >
+                <MaterialCommunityIcons
+                  name={m.icon}
+                  size={22}
+                  color={active ? palette.primary : palette.textSecondary}
+                />
+                <Text
+                  style={[
+                    styles.modeCardLabel,
+                    active && { color: palette.primary },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {lang === 'hi' ? m.labelHi : m.label}
+                </Text>
+                <Text style={styles.modeCardSub} numberOfLines={2}>
+                  {lang === 'hi' ? m.subHi : m.sub}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <Text style={[styles.itemTitle, { marginTop: Spacing.lg }]}>
           Color Palette
         </Text>
         <Text style={styles.itemSub}>Tap to switch app colors instantly</Text>
         <View style={styles.paletteGrid}>
-          {Object.values(THEME_PALETTES).map((p) => {
+          {Object.values(THEME_PALETTES).map((lightItem) => {
+            const p = resolveThemePalette(
+              lightItem.id,
+              palette.isDark ? 'dark' : 'light'
+            );
             const active = paletteId === p.id;
             return (
               <Pressable
@@ -468,7 +531,6 @@ export default function SettingsScreen() {
         <View style={styles.motifGrid}>
           {MOTIF_OPTIONS.map((m) => {
             const active = motifId === m.id;
-            const cur = THEME_PALETTES[paletteId];
             return (
               <Pressable
                 key={m.id}
@@ -476,13 +538,13 @@ export default function SettingsScreen() {
                   setMotifId(m.id as MotifId);
                   await setSetting('bg_motif', m.id);
                 }}
-                android_ripple={{ color: cur.primarySoft }}
+                android_ripple={{ color: palette.primarySoft }}
                 style={[
                   styles.motifCard,
                   active && {
-                    borderColor: cur.primary,
+                    borderColor: palette.primary,
                     borderWidth: 2,
-                    backgroundColor: cur.primarySoft,
+                    backgroundColor: palette.primarySoft,
                   },
                 ]}
               >
@@ -491,7 +553,7 @@ export default function SettingsScreen() {
                     <MaterialCommunityIcons
                       name="checkbox-blank-off-outline"
                       size={28}
-                      color={active ? cur.primary : Colors.textMuted}
+                      color={active ? palette.primary : palette.textMuted}
                     />
                   ) : (
                     <SacredMotifThumb motifId={m.id} size={52} />
@@ -500,7 +562,7 @@ export default function SettingsScreen() {
                 <Text
                   style={[
                     styles.motifCardTitle,
-                    active && { color: cur.primary },
+                    active && { color: palette.primary },
                   ]}
                   numberOfLines={1}
                 >
@@ -518,11 +580,11 @@ export default function SettingsScreen() {
       <SectionHeader title="Active Wedding" />
       <View style={styles.modernGroup}>
         <View style={styles.weddingProfileRow}>
-          <View style={[styles.weddingAvatar, { backgroundColor: THEME_PALETTES[paletteId].primarySoft }]}>
+          <View style={[styles.weddingAvatar, { backgroundColor: palette.primarySoft }]}>
             <MaterialCommunityIcons
               name="heart-multiple"
               size={24}
-              color={THEME_PALETTES[paletteId].primary}
+              color={palette.primary}
             />
           </View>
           <View style={styles.weddingProfileInfo}>
@@ -598,7 +660,7 @@ export default function SettingsScreen() {
                       <MaterialCommunityIcons
                         name="map-marker-radius"
                         size={20}
-                        color={THEME_PALETTES[paletteId].primary}
+                        color={palette.primary}
                       />
                     </View>
                     <View style={styles.venueMid}>
@@ -623,7 +685,7 @@ export default function SettingsScreen() {
                           <MaterialCommunityIcons
                             name="google-maps"
                             size={20}
-                            color={Colors.info}
+                            color={palette.info}
                           />
                         </Pressable>
                       ) : null}
@@ -631,7 +693,7 @@ export default function SettingsScreen() {
                         <MaterialCommunityIcons
                           name="pencil-outline"
                           size={20}
-                          color={Colors.textSecondary}
+                          color={palette.textSecondary}
                         />
                       </Pressable>
                       {venueMode === 'multiple' ? (
@@ -639,7 +701,7 @@ export default function SettingsScreen() {
                           <MaterialCommunityIcons
                             name="trash-can-outline"
                             size={20}
-                            color={Colors.danger}
+                            color={palette.danger}
                           />
                         </Pressable>
                       ) : null}
@@ -722,8 +784,8 @@ export default function SettingsScreen() {
           <Switch
             value={vyavharLock}
             onValueChange={handleToggleVyavharLock}
-            trackColor={{ false: Colors.borderStrong, true: Colors.primaryLight }}
-            thumbColor={Colors.surface}
+            trackColor={{ false: palette.borderStrong, true: palette.primaryLight }}
+            thumbColor={palette.surface}
           />
         </View>
       </Card>
@@ -735,11 +797,11 @@ export default function SettingsScreen() {
       >
         <View style={styles.linkRow}>
           <View style={styles.linkLeft}>
-            <View style={[styles.iconBox, { backgroundColor: Colors.dangerSoft }]}>
+            <View style={[styles.iconBox, { backgroundColor: palette.dangerSoft }]}>
               <MaterialCommunityIcons
                 name="trash-can-outline"
                 size={22}
-                color={Colors.danger}
+                color={palette.danger}
               />
             </View>
             <View>
@@ -752,7 +814,7 @@ export default function SettingsScreen() {
           <MaterialCommunityIcons
             name="chevron-right"
             size={22}
-            color={Colors.textMuted}
+            color={palette.textMuted}
           />
         </View>
       </Card>
@@ -763,14 +825,14 @@ export default function SettingsScreen() {
         <View
           style={[
             styles.devHeroBanner,
-            { backgroundColor: THEME_PALETTES[paletteId].primary },
+            { backgroundColor: palette.primary },
           ]}
         >
           <View style={styles.devAvatar}>
             <Text
               style={[
                 styles.devAvatarText,
-                { color: THEME_PALETTES[paletteId].primary },
+                { color: palette.primary },
               ]}
             >
               SS
@@ -812,13 +874,13 @@ export default function SettingsScreen() {
                 key={tech}
                 style={[
                   styles.devStackChip,
-                  { backgroundColor: THEME_PALETTES[paletteId].primarySoft },
+                  { backgroundColor: palette.primarySoft },
                 ]}
               >
                 <Text
                   style={[
                     styles.devStackText,
-                    { color: THEME_PALETTES[paletteId].primary },
+                    { color: palette.isDark ? palette.primaryLight : palette.primary },
                   ]}
                 >
                   {tech}
@@ -843,7 +905,7 @@ export default function SettingsScreen() {
               <MaterialCommunityIcons
                 name="heart-multiple"
                 size={18}
-                color={THEME_PALETTES[paletteId].primary}
+                color={palette.primary}
               />
               <View style={{ flex: 1 }}>
                 <Text style={styles.devProjectTitle}>Vivah Manager</Text>
@@ -854,7 +916,7 @@ export default function SettingsScreen() {
               <MaterialCommunityIcons
                 name="open-in-new"
                 size={16}
-                color={Colors.textMuted}
+                color={palette.textMuted}
               />
             </Pressable>
             <View style={styles.hairline} />
@@ -867,7 +929,7 @@ export default function SettingsScreen() {
               <MaterialCommunityIcons
                 name="shield-account-outline"
                 size={18}
-                color={THEME_PALETTES[paletteId].accent}
+                color={palette.accent}
               />
               <View style={{ flex: 1 }}>
                 <Text style={styles.devProjectTitle}>CareRing & AI Orchestrator</Text>
@@ -878,7 +940,7 @@ export default function SettingsScreen() {
               <MaterialCommunityIcons
                 name="open-in-new"
                 size={16}
-                color={Colors.textMuted}
+                color={palette.textMuted}
               />
             </Pressable>
           </View>
@@ -919,18 +981,18 @@ export default function SettingsScreen() {
               <Pressable
                 key={item.label}
                 onPress={() => Linking.openURL(item.url).catch(() => {})}
-                android_ripple={{ color: THEME_PALETTES[paletteId].primarySoft }}
+                android_ripple={{ color: palette.primarySoft }}
                 style={styles.devLinkPill}
               >
                 <MaterialCommunityIcons
                   name={item.icon}
                   size={15}
-                  color={THEME_PALETTES[paletteId].primary}
+                  color={palette.primary}
                 />
                 <Text
                   style={[
                     styles.devLinkText,
-                    { color: THEME_PALETTES[paletteId].primary },
+                    { color: palette.isDark ? palette.primaryLight : palette.primary },
                   ]}
                 >
                   {item.label}
@@ -942,7 +1004,7 @@ export default function SettingsScreen() {
       </Card>
 
       <Card style={styles.aboutCard}>
-        <Text style={styles.aboutTitle}>Vivah Manager v1.0.0</Text>
+        <Text style={styles.aboutTitle}>Vivah Manager v1.1.0</Text>
         <Text style={styles.aboutSub}>
           Offline-first Indian wedding planner for events, guests, budget & vyavhar.
         </Text>
@@ -1000,7 +1062,7 @@ export default function SettingsScreen() {
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Switch Wedding</Text>
             <Pressable onPress={() => setSwitchModalVisible(false)} hitSlop={8}>
-              <MaterialCommunityIcons name="close" size={22} color={Colors.textSecondary} />
+              <MaterialCommunityIcons name="close" size={22} color={palette.textSecondary} />
             </Pressable>
           </View>
           <ScrollView style={{ maxHeight: 320 }}>
@@ -1197,14 +1259,14 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => ({
   card: {
     gap: Spacing.md,
   },
   langRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
     gap: Spacing.md,
   },
   langTextWrap: {
@@ -1213,20 +1275,20 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     fontSize: 15,
-    fontWeight: '700',
-    color: Colors.text,
+    fontWeight: '700' as const,
+    color: palette.text,
   },
   itemSub: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   langToggle: {
-    flexDirection: 'row',
-    backgroundColor: Colors.surfaceAlt,
+    flexDirection: 'row' as const,
+    backgroundColor: palette.surfaceAlt,
     borderRadius: Radius.pill,
     padding: 3,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   langBtn: {
     paddingHorizontal: Spacing.md,
@@ -1234,27 +1296,55 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   langBtnActive: {
-    backgroundColor: Colors.primary,
+    backgroundColor: palette.primary,
   },
   langBtnText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textSecondary,
+    fontWeight: '700' as const,
+    color: palette.textSecondary,
   },
   langBtnTextActive: {
-    color: Colors.textInverse,
+    color: palette.textInverse,
+  },
+  modeGrid: {
+    flexDirection: 'row' as const,
+    gap: Spacing.sm,
+    marginTop: Spacing.sm,
+  },
+  modeCard: {
+    flex: 1,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: palette.border,
+    backgroundColor: palette.surfaceAlt,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.sm,
+    alignItems: 'center' as const,
+    gap: 4,
+  },
+  modeCardLabel: {
+    fontSize: 13,
+    fontWeight: '800' as const,
+    color: palette.text,
+    marginTop: 2,
+  },
+  modeCardSub: {
+    fontSize: 10,
+    color: palette.textSecondary,
+    textAlign: 'center' as const,
+    lineHeight: 13,
   },
   weddingTitle: {
     fontSize: 18,
-    fontWeight: '800',
-    color: Colors.text,
+    fontWeight: '800' as const,
+    color: palette.text,
   },
   weddingMeta: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   weddingBtns: {
-    flexDirection: 'row',
+    flexDirection: 'row' as const,
     gap: Spacing.sm,
     marginTop: Spacing.xs,
   },
@@ -1262,27 +1352,27 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   settingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
     gap: Spacing.md,
   },
   pinBtns: {
-    flexDirection: 'row',
+    flexDirection: 'row' as const,
     gap: Spacing.sm,
   },
   divider: {
     height: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
   },
   linkRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
   },
   linkLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: Spacing.md,
     flex: 1,
   },
@@ -1290,84 +1380,72 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: Radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
   aboutCard: {
     marginTop: Spacing.lg,
-    alignItems: 'center',
-    backgroundColor: Colors.surfaceAlt,
+    alignItems: 'center' as const,
+    backgroundColor: palette.surfaceAlt,
     gap: 4,
   },
   aboutTitle: {
     fontSize: 15,
-    fontWeight: '800',
-    color: Colors.primary,
+    fontWeight: '800' as const,
+    color: palette.primary,
   },
   aboutSub: {
     fontSize: 12,
-    color: Colors.textMuted,
-    textAlign: 'center',
+    color: palette.textMuted,
+    textAlign: 'center' as const,
   },
   modalCard: {
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.lg,
     ...Shadows.elevated,
   },
   modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'center' as const,
     marginBottom: Spacing.md,
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: '800',
-    color: Colors.text,
+    fontWeight: '800' as const,
+    color: palette.text,
     marginBottom: Spacing.md,
   },
   modalFooter: {
-    flexDirection: 'row',
+    flexDirection: 'row' as const,
     gap: Spacing.md,
     marginTop: Spacing.sm,
   },
   weddingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     padding: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     marginBottom: Spacing.sm,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
   },
   weddingRowActive: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.primarySoft,
+    borderColor: palette.primary,
+    backgroundColor: palette.primarySoft,
   },
   paletteGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
     gap: Spacing.sm,
     marginTop: Spacing.sm,
   },
-  palettePill: {
-    width: '48%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 10,
-    borderRadius: Radius.md,
-    borderWidth: 1.2,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surfaceAlt,
-  },
   swatchPair: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
   },
   swatchDot: {
     width: 14,
@@ -1376,45 +1454,20 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#FFFFFF',
   },
-  paletteName: {
-    flex: 1,
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.text,
-  },
-  motifRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
-    marginTop: Spacing.sm,
-  },
-  motifChip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 8,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    borderColor: Colors.borderStrong,
-    backgroundColor: Colors.surfaceAlt,
-  },
-  motifText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: Colors.textSecondary,
-  },
   themePreviewBanner: {
     borderRadius: Radius.lg,
     padding: Spacing.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    overflow: 'hidden',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    overflow: 'hidden' as const,
   },
   themePreviewText: {
     flex: 1,
     gap: 3,
   },
   themePreviewPill: {
-    alignSelf: 'flex-start',
+    alignSelf: 'flex-start' as const,
     backgroundColor: 'rgba(255,255,255,0.2)',
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -1423,128 +1476,128 @@ const styles = StyleSheet.create({
   },
   themePreviewPillText: {
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '800' as const,
     color: '#FFFFFF',
     letterSpacing: 0.8,
   },
   themePreviewTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '800' as const,
     color: '#FFFFFF',
   },
   themePreviewSub: {
     fontSize: 12,
     color: 'rgba(255,255,255,0.85)',
-    fontWeight: '600',
+    fontWeight: '600' as const,
   },
   themePreviewArt: {
     width: 72,
     height: 72,
     borderRadius: 36,
     backgroundColor: 'rgba(255,255,255,0.14)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     marginLeft: Spacing.sm,
   },
   paletteCard: {
-    width: '48%',
+    width: '48%' as const,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     padding: Spacing.md,
     gap: 4,
   },
   paletteCardTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
     marginBottom: 4,
   },
   paletteCardName: {
     fontSize: 13,
-    fontWeight: '800',
-    color: Colors.text,
+    fontWeight: '800' as const,
+    color: palette.text,
   },
   paletteCardHi: {
     fontSize: 11,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   motifGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
     gap: Spacing.sm,
     marginTop: Spacing.sm,
   },
   motifCard: {
-    width: '48%',
+    width: '48%' as const,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surfaceAlt,
+    borderColor: palette.border,
+    backgroundColor: palette.surfaceAlt,
     padding: Spacing.md,
-    alignItems: 'center',
+    alignItems: 'center' as const,
     gap: 3,
   },
   motifThumbWrap: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: Colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: palette.surface,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     marginBottom: 4,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   motifCardTitle: {
     fontSize: 13,
-    fontWeight: '800',
-    color: Colors.text,
-    textAlign: 'center',
+    fontWeight: '800' as const,
+    color: palette.text,
+    textAlign: 'center' as const,
   },
   motifCardSub: {
     fontSize: 11,
-    color: Colors.textSecondary,
-    textAlign: 'center',
+    color: palette.textSecondary,
+    textAlign: 'center' as const,
   },
   modernGroup: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     padding: Spacing.lg,
     marginBottom: Spacing.sm,
   },
   weddingProfileRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: Spacing.md,
   },
   weddingAvatar: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
   weddingProfileInfo: {
     flex: 1,
     gap: 2,
   },
   weddingActionBar: {
-    flexDirection: 'row',
+    flexDirection: 'row' as const,
     gap: Spacing.sm,
     marginTop: Spacing.md,
     paddingTop: Spacing.md,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: Colors.border,
+    borderTopColor: palette.border,
   },
   venueList: {
     marginTop: Spacing.xs,
   },
   venueRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     paddingVertical: Spacing.sm,
     gap: Spacing.md,
   },
@@ -1552,9 +1605,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.surfaceAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: palette.surfaceAlt,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
   venueMid: {
     flex: 1,
@@ -1562,29 +1615,29 @@ const styles = StyleSheet.create({
   },
   coordText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: Colors.info,
+    fontWeight: '700' as const,
+    color: palette.info,
   },
   venueActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 12,
   },
   hairline: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
   },
   coordInputsRow: {
-    flexDirection: 'row',
+    flexDirection: 'row' as const,
     gap: Spacing.md,
   },
   devCard: {
-    overflow: 'hidden',
+    overflow: 'hidden' as const,
     marginBottom: Spacing.sm,
   },
   devHeroBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: Spacing.md,
     padding: Spacing.lg,
   },
@@ -1593,30 +1646,30 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 28,
     backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
   devAvatarText: {
     fontSize: 20,
-    fontWeight: '900',
+    fontWeight: '900' as const,
   },
   devInfo: {
     flex: 1,
     gap: 2,
   },
   devNameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 6,
   },
   devHeroName: {
     fontSize: 19,
-    fontWeight: '900',
+    fontWeight: '900' as const,
     color: '#FFFFFF',
   },
   devHeroRole: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '700' as const,
     color: '#FEF3C7',
   },
   devHeroMeta: {
@@ -1628,20 +1681,20 @@ const styles = StyleSheet.create({
   },
   devBio: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     lineHeight: 19,
     marginBottom: Spacing.md,
   },
   devSubHeading: {
     fontSize: 11,
-    fontWeight: '800',
-    color: Colors.textMuted,
+    fontWeight: '800' as const,
+    color: palette.textMuted,
     letterSpacing: 0.7,
     marginBottom: 6,
   },
   devStackRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
     gap: 6,
   },
   devStackChip: {
@@ -1651,49 +1704,49 @@ const styles = StyleSheet.create({
   },
   devStackText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '700' as const,
   },
   devProjectsBox: {
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     borderRadius: Radius.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     paddingHorizontal: Spacing.md,
   },
   devProjectRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: Spacing.sm,
     paddingVertical: 10,
   },
   devProjectTitle: {
     fontSize: 13,
-    fontWeight: '700',
-    color: Colors.text,
+    fontWeight: '700' as const,
+    color: palette.text,
   },
   devProjectSub: {
     fontSize: 11,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   devLinksRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
     gap: Spacing.sm,
   },
   devLinkPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 6,
     paddingHorizontal: Spacing.md,
     paddingVertical: 7,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   devLinkText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '700' as const,
   },
 });
 

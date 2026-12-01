@@ -11,11 +11,13 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
 import { Button } from '@/components/ui/Button';
 import { fetchPhoneContacts, PhoneContactItem } from '@/adapters/contacts';
 import { formatPhoneDisplay } from '@/utils/phone';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 
 interface ContactPickerModalProps {
   visible: boolean;
@@ -33,6 +35,8 @@ export function ContactPickerModal({
   onSelectMultiple,
 }: ContactPickerModalProps) {
   const guestSideMode = useAppStore((s) => s.guestSideMode);
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const [loading, setLoading] = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
   const [contacts, setContacts] = useState<PhoneContactItem[]>([]);
@@ -98,22 +102,22 @@ export function ContactPickerModal({
             {multiSelect ? 'Add Guests from Contacts' : 'Pick a Contact'}
           </Text>
           <Pressable onPress={onClose} hitSlop={10}>
-            <MaterialCommunityIcons name="close" size={24} color={Colors.text} />
+            <MaterialCommunityIcons name="close" size={24} color={palette.text} />
           </Pressable>
         </View>
 
         <View style={styles.searchBox}>
-          <MaterialCommunityIcons name="magnify" size={20} color={Colors.textMuted} />
+          <MaterialCommunityIcons name="magnify" size={20} color={palette.textMuted} />
           <TextInput
             style={styles.searchInput}
             value={search}
             onChangeText={setSearch}
             placeholder="Search contacts by name or phone..."
-            placeholderTextColor={Colors.textMuted}
+            placeholderTextColor={palette.textMuted}
           />
           {search.length > 0 ? (
             <Pressable onPress={() => setSearch('')} hitSlop={8}>
-              <MaterialCommunityIcons name="close-circle" size={18} color={Colors.textMuted} />
+              <MaterialCommunityIcons name="close-circle" size={18} color={palette.textMuted} />
             </Pressable>
           ) : null}
         </View>
@@ -137,12 +141,12 @@ export function ContactPickerModal({
 
         {loading ? (
           <View style={styles.center}>
-            <ActivityIndicator size="large" color={Colors.primary} />
+            <ActivityIndicator size="large" color={palette.primary} />
             <Text style={styles.infoText}>Loading phone contacts...</Text>
           </View>
         ) : permissionDenied ? (
           <View style={styles.center}>
-            <MaterialCommunityIcons name="account-lock-outline" size={44} color={Colors.textMuted} />
+            <MaterialCommunityIcons name="account-lock-outline" size={44} color={palette.textMuted} />
             <Text style={styles.infoTitle}>Contacts Permission Needed</Text>
             <Text style={styles.infoText}>
               Allow Contacts access in Android/iOS Settings to pick guests from your phonebook.
@@ -172,7 +176,7 @@ export function ContactPickerModal({
                       onClose();
                     }
                   }}
-                  android_ripple={{ color: Colors.primarySoft }}
+                  android_ripple={{ color: palette.primarySoft }}
                   style={styles.row}
                 >
                   <View style={styles.avatar}>
@@ -190,13 +194,13 @@ export function ContactPickerModal({
                     <MaterialCommunityIcons
                       name={checked ? 'checkbox-marked' : 'checkbox-blank-outline'}
                       size={24}
-                      color={checked ? Colors.primary : Colors.textMuted}
+                      color={checked ? palette.primary : palette.textMuted}
                     />
                   ) : (
                     <MaterialCommunityIcons
                       name="chevron-right"
                       size={20}
-                      color={Colors.textMuted}
+                      color={palette.textMuted}
                     />
                   )}
                 </Pressable>
@@ -219,29 +223,29 @@ export function ContactPickerModal({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => ({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
   },
   title: {
     fontSize: 20,
-    fontWeight: '800',
-    color: Colors.text,
+    fontWeight: '800' as const,
+    color: palette.text,
   },
   searchBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.surface,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     marginHorizontal: Spacing.lg,
     marginBottom: Spacing.sm,
@@ -252,100 +256,100 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: Colors.text,
+    color: palette.text,
   },
   sideBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: Spacing.sm,
     paddingHorizontal: Spacing.lg,
     marginBottom: Spacing.sm,
   },
   sideLabel: {
     fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textSecondary,
+    fontWeight: '700' as const,
+    color: palette.textSecondary,
   },
   sideChip: {
     paddingHorizontal: Spacing.md,
     paddingVertical: 6,
     borderRadius: Radius.pill,
     borderWidth: 1,
-    borderColor: Colors.borderStrong,
-    backgroundColor: Colors.surface,
+    borderColor: palette.borderStrong,
+    backgroundColor: palette.surface,
   },
   sideChipActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primary,
+    borderColor: palette.primary,
   },
   sideChipText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: Colors.textSecondary,
+    fontWeight: '700' as const,
+    color: palette.textSecondary,
   },
   sideChipTextActive: {
-    color: Colors.textInverse,
+    color: palette.textInverse,
   },
   center: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     padding: Spacing.xl,
     gap: Spacing.sm,
   },
   infoTitle: {
     fontSize: 17,
-    fontWeight: '700',
-    color: Colors.text,
+    fontWeight: '700' as const,
+    color: palette.text,
   },
   infoText: {
     fontSize: 14,
-    color: Colors.textSecondary,
-    textAlign: 'center',
+    color: palette.textSecondary,
+    textAlign: 'center' as const,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     paddingHorizontal: Spacing.lg,
     paddingVertical: 12,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
   },
   avatar: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: Colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: palette.primarySoft,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     marginRight: Spacing.md,
   },
   avatarText: {
     fontSize: 17,
-    fontWeight: '800',
-    color: Colors.primary,
+    fontWeight: '800' as const,
+    color: palette.primary,
   },
   mid: {
     flex: 1,
   },
   name: {
     fontSize: 15,
-    fontWeight: '700',
-    color: Colors.text,
+    fontWeight: '700' as const,
+    color: palette.text,
   },
   phone: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
     marginLeft: 70,
   },
   footer: {
     padding: Spacing.lg,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: Colors.border,
+    borderTopColor: palette.border,
   },
 });

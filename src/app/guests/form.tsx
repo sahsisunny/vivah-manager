@@ -11,11 +11,13 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { FormField } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import {
   RsvpStatus,
   StayUnitWithStats,
@@ -37,6 +39,8 @@ export default function GuestFormScreen() {
   const activeWeddingId = useAppStore((s) => s.activeWeddingId);
   const guestSideMode = useAppStore((s) => s.guestSideMode);
   const bumpRefresh = useAppStore((s) => s.bumpRefresh);
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -195,12 +199,12 @@ export default function GuestFormScreen() {
             <MaterialCommunityIcons
               name={phoneCheck.isValid ? 'check-circle' : 'alert-circle'}
               size={16}
-              color={phoneCheck.isValid ? Colors.success : Colors.warning}
+              color={phoneCheck.isValid ? palette.success : palette.warning}
             />
             <Text
               style={[
                 styles.phoneStatusText,
-                { color: phoneCheck.isValid ? Colors.success : Colors.warning },
+                { color: phoneCheck.isValid ? palette.success : palette.warning },
               ]}
             >
               {phoneCheck.isValid
@@ -260,7 +264,7 @@ export default function GuestFormScreen() {
           onPress={() => setPartySize((p) => Math.max(1, p - 1))}
           style={styles.stepperBtn}
         >
-          <MaterialCommunityIcons name="minus" size={22} color={Colors.text} />
+          <MaterialCommunityIcons name="minus" size={22} color={palette.text} />
         </Pressable>
         <View style={styles.stepperValueWrap}>
           <Text style={styles.stepperValue}>{partySize}</Text>
@@ -270,7 +274,7 @@ export default function GuestFormScreen() {
           onPress={() => setPartySize((p) => p + 1)}
           style={styles.stepperBtn}
         >
-          <MaterialCommunityIcons name="plus" size={22} color={Colors.text} />
+          <MaterialCommunityIcons name="plus" size={22} color={palette.text} />
         </Pressable>
       </View>
 
@@ -378,7 +382,7 @@ export default function GuestFormScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   phoneSection: {
     marginBottom: Spacing.xs,
   },
@@ -403,7 +407,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginBottom: 6,
   },
   segmentRow: {
@@ -415,30 +419,30 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: Spacing.sm + 2,
     borderRadius: Radius.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1.2,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     alignItems: 'center',
   },
   segmentBtnActive: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primarySoft,
+    borderColor: palette.primary,
   },
   segmentText: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   segmentTextActive: {
-    color: Colors.primary,
+    color: palette.primary,
     fontWeight: '700',
   },
   stepperRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1.2,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     marginBottom: Spacing.md,
     overflow: 'hidden',
@@ -448,7 +452,7 @@ const styles = StyleSheet.create({
     height: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
   },
   stepperValueWrap: {
     flex: 1,
@@ -460,12 +464,12 @@ const styles = StyleSheet.create({
   stepperValue: {
     fontSize: 20,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   stepperUnit: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   stayHeaderRow: {
     flexDirection: 'row',
@@ -475,7 +479,7 @@ const styles = StyleSheet.create({
   manageRoomsLink: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.primary,
+    color: palette.primary,
     marginBottom: 6,
   },
   stayChipsScroll: {
@@ -490,21 +494,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1.2,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
   },
   stayChipActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primary,
+    borderColor: palette.primary,
   },
   stayChipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   stayChipTextActive: {
-    color: Colors.textInverse,
+    color: palette.textInverse,
   },
   notesInput: {
     minHeight: 88,

@@ -11,7 +11,9 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Colors, Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -59,6 +61,7 @@ export default function TodayDashboardScreen() {
   const activeWedding = useAppStore((s) => s.activeWedding);
   const activeWeddingId = useAppStore((s) => s.activeWeddingId);
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const lang = useAppStore((s) => s.lang);
   const refreshTick = useAppStore((s) => s.refreshTick);
 
@@ -175,32 +178,32 @@ export default function TodayDashboardScreen() {
       key: 'expense',
       label: t('today.addExpense'),
       icon: 'cash-plus' as const,
-      bg: Colors.primarySoft,
-      color: Colors.primary,
+      bg: palette.primarySoft,
+      color: palette.primary,
       route: '/expenses/form' as const,
     },
     {
       key: 'vyavhar',
       label: t('today.quickVyavhar'),
       icon: 'notebook-edit-outline' as const,
-      bg: Colors.accentSoft,
-      color: Colors.gold,
+      bg: palette.accentSoft,
+      color: palette.gold,
       route: '/vyavhar' as const,
     },
     {
       key: 'guest',
       label: t('today.addGuest'),
       icon: 'account-plus-outline' as const,
-      bg: Colors.successSoft,
-      color: Colors.success,
+      bg: palette.successSoft,
+      color: palette.success,
       route: '/guests/form' as const,
     },
     {
       key: 'sms',
       label: t('today.sendSms'),
       icon: 'message-text-outline' as const,
-      bg: Colors.infoSoft,
-      color: Colors.info,
+      bg: palette.infoSoft,
+      color: palette.info,
       route: '/sms' as const,
     },
   ];
@@ -219,8 +222,8 @@ export default function TodayDashboardScreen() {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={handleRefresh}
-          tintColor={Colors.primary}
-          colors={[Colors.primary]}
+          tintColor={palette.primary}
+          colors={[palette.primary]}
         />
       }
     >
@@ -231,7 +234,7 @@ export default function TodayDashboardScreen() {
             <MaterialCommunityIcons
               name="flower-tulip"
               size={14}
-              color={Colors.accentSoft}
+              color={palette.accentSoft}
             />
             <Text style={styles.heroBadgeText}>{t('onboarding.welcome')}</Text>
           </View>
@@ -277,7 +280,7 @@ export default function TodayDashboardScreen() {
               <MaterialCommunityIcons
                 name="timer-sand"
                 size={15}
-                color={Colors.primary}
+                color={palette.primary}
               />
               <Text style={styles.countdownText}>
                 {vivahDate && vivahDate > now
@@ -302,13 +305,13 @@ export default function TodayDashboardScreen() {
             <MaterialCommunityIcons
               name="cloud-upload-outline"
               size={20}
-              color={Colors.warning}
+              color={palette.warning}
             />
             <Text style={styles.backupNudgeText}>{t('today.backupNudge')}</Text>
             <MaterialCommunityIcons
               name="chevron-right"
               size={18}
-              color={Colors.warning}
+              color={palette.warning}
             />
           </Pressable>
           <Pressable
@@ -320,7 +323,7 @@ export default function TodayDashboardScreen() {
             <MaterialCommunityIcons
               name="close"
               size={16}
-              color={Colors.warning}
+              color={palette.warning}
             />
           </Pressable>
         </View>
@@ -350,7 +353,7 @@ export default function TodayDashboardScreen() {
                 styles.dateTile,
                 {
                   backgroundColor: isRunning
-                    ? Colors.successSoft
+                    ? palette.successSoft
                     : palette.primarySoft,
                 },
               ]}
@@ -358,7 +361,7 @@ export default function TodayDashboardScreen() {
               <Text
                 style={[
                   styles.dateTileDay,
-                  { color: isRunning ? Colors.success : palette.primary },
+                  { color: isRunning ? palette.success : palette.primary },
                 ]}
               >
                 {format(new Date(featuredEvent.startAt), 'dd')}
@@ -366,7 +369,7 @@ export default function TodayDashboardScreen() {
               <Text
                 style={[
                   styles.dateTileMonth,
-                  { color: isRunning ? Colors.success : palette.primary },
+                  { color: isRunning ? palette.success : palette.primary },
                 ]}
               >
                 {format(new Date(featuredEvent.startAt), 'MMM').toUpperCase()}
@@ -388,7 +391,7 @@ export default function TodayDashboardScreen() {
                     <MaterialCommunityIcons
                       name="star-four-points"
                       size={11}
-                      color={Colors.gold}
+                      color={palette.gold}
                     />
                     <Text style={styles.muhuratText} numberOfLines={1}>
                       {featuredEvent.muhuratNote ||
@@ -408,7 +411,7 @@ export default function TodayDashboardScreen() {
                 <MaterialCommunityIcons
                   name="clock-outline"
                   size={14}
-                  color={Colors.textSecondary}
+                  color={palette.textSecondary}
                 />
                 <Text style={styles.eventMetaText}>
                   {featuredEvent.allDay === 1
@@ -421,7 +424,7 @@ export default function TodayDashboardScreen() {
             <MaterialCommunityIcons
               name="chevron-right"
               size={22}
-              color={Colors.textMuted}
+              color={palette.textMuted}
             />
           </View>
 
@@ -460,13 +463,13 @@ export default function TodayDashboardScreen() {
             <MaterialCommunityIcons
               name="calendar-check-outline"
               size={24}
-              color={Colors.textMuted}
+              color={palette.textMuted}
             />
             <Text style={styles.emptyRitualText}>{t('today.noRunning')}</Text>
             <MaterialCommunityIcons
               name="chevron-right"
               size={20}
-              color={Colors.textMuted}
+              color={palette.textMuted}
             />
           </View>
         </Card>
@@ -535,7 +538,7 @@ export default function TodayDashboardScreen() {
 
           <View style={styles.budgetStat}>
             <Text style={styles.budgetStatLabel}>{t('today.paid')}</Text>
-            <Text style={[styles.budgetStatValue, { color: Colors.success }]}>
+            <Text style={[styles.budgetStatValue, { color: palette.success }]}>
               {formatRupees(data.budget.totalPaid)}
             </Text>
           </View>
@@ -550,8 +553,8 @@ export default function TodayDashboardScreen() {
                 {
                   color:
                     data.budget.totalBalance > 0
-                      ? Colors.primary
-                      : Colors.text,
+                      ? palette.primary
+                      : palette.text,
                 },
               ]}
             >
@@ -592,12 +595,12 @@ export default function TodayDashboardScreen() {
           >
             <View style={styles.summaryIconRow}>
               <View
-                style={[styles.summaryIconBox, { backgroundColor: Colors.successSoft }]}
+                style={[styles.summaryIconBox, { backgroundColor: palette.successSoft }]}
               >
                 <MaterialCommunityIcons
                   name="account-group"
                   size={20}
-                  color={Colors.success}
+                  color={palette.success}
                 />
               </View>
               <Text style={styles.summaryTitle}>{t('today.guestsSummary')}</Text>
@@ -627,8 +630,8 @@ export default function TodayDashboardScreen() {
                   {
                     backgroundColor:
                       data.overdueTasks.length > 0
-                        ? Colors.dangerSoft
-                        : Colors.accentSoft,
+                        ? palette.dangerSoft
+                        : palette.accentSoft,
                   },
                 ]}
               >
@@ -637,8 +640,8 @@ export default function TodayDashboardScreen() {
                   size={20}
                   color={
                     data.overdueTasks.length > 0
-                      ? Colors.danger
-                      : Colors.gold
+                      ? palette.danger
+                      : palette.gold
                   }
                 />
               </View>
@@ -652,8 +655,8 @@ export default function TodayDashboardScreen() {
                 {
                   color:
                     data.overdueTasks.length > 0
-                      ? Colors.danger
-                      : Colors.success,
+                      ? palette.danger
+                      : palette.success,
                 },
               ]}
             >
@@ -708,7 +711,7 @@ export default function TodayDashboardScreen() {
             <MaterialCommunityIcons
               name="check-circle-outline"
               size={22}
-              color={Colors.success}
+              color={palette.success}
             />
             <Text style={styles.emptyRitualText}>
               {lang === 'hi'
@@ -725,7 +728,7 @@ export default function TodayDashboardScreen() {
               <Card
                 key={exp.id}
                 onPress={() => router.push(`/expenses/${exp.id}`)}
-                accentColor={isOverdue ? Colors.danger : Colors.accent}
+                accentColor={isOverdue ? palette.danger : palette.accent}
                 style={styles.dueCard}
               >
                 <View style={styles.dueRow}>
@@ -761,10 +764,10 @@ export default function TodayDashboardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
   },
   content: {
     paddingHorizontal: Spacing.lg,
@@ -772,7 +775,7 @@ const styles = StyleSheet.create({
     paddingBottom: 120,
   },
   heroCard: {
-    backgroundColor: Colors.primary,
+    backgroundColor: palette.primary,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     ...Shadows.elevated,
@@ -795,7 +798,7 @@ const styles = StyleSheet.create({
   heroBadgeText: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.accentSoft,
+    color: palette.accentSoft,
   },
   langPill: {
     flexDirection: 'row',
@@ -812,7 +815,7 @@ const styles = StyleSheet.create({
     color: '#FECDD3',
   },
   langPillTextActive: {
-    color: Colors.textInverse,
+    color: palette.textInverse,
     textDecorationLine: 'underline',
   },
   langPillDivider: {
@@ -822,7 +825,7 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontSize: 24,
     fontWeight: '800',
-    color: Colors.textInverse,
+    color: palette.textInverse,
   },
   heroCouple: {
     fontSize: 15,
@@ -841,7 +844,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: Colors.accentSoft,
+    backgroundColor: palette.accentSoft,
     paddingHorizontal: Spacing.md,
     paddingVertical: 6,
     borderRadius: Radius.pill,
@@ -849,7 +852,7 @@ const styles = StyleSheet.create({
   countdownText: {
     fontSize: 13,
     fontWeight: '800',
-    color: Colors.primary,
+    color: palette.primary,
   },
   ritualRow: {
     flexDirection: 'row',
@@ -875,12 +878,12 @@ const styles = StyleSheet.create({
   eventDateText: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.textMuted,
+    color: palette.textMuted,
   },
   eventTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   ritualTimeRow: {
     flexDirection: 'row',
@@ -889,7 +892,7 @@ const styles = StyleSheet.create({
   },
   eventMetaText: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     fontWeight: '500',
   },
   muhuratPill: {
@@ -897,7 +900,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 4,
-    backgroundColor: Colors.accentSoft,
+    backgroundColor: palette.accentSoft,
     paddingHorizontal: Spacing.sm,
     paddingVertical: 3,
     borderRadius: Radius.pill,
@@ -906,7 +909,7 @@ const styles = StyleSheet.create({
   muhuratText: {
     fontSize: 11,
     fontWeight: '700',
-    color: Colors.gold,
+    color: palette.gold,
   },
   emptyRitualRow: {
     flexDirection: 'row',
@@ -916,7 +919,7 @@ const styles = StyleSheet.create({
   emptyRitualText: {
     flex: 1,
     fontSize: 14,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     fontWeight: '600',
   },
   budgetStatsRow: {
@@ -929,18 +932,18 @@ const styles = StyleSheet.create({
   budgetStatLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.textMuted,
+    color: palette.textMuted,
     marginBottom: 4,
   },
   budgetStatValue: {
     fontSize: 16,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   budgetDivider: {
     width: 1,
     height: 32,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
     marginHorizontal: Spacing.sm,
   },
   progressWrap: {
@@ -953,18 +956,18 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 8,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    backgroundColor: Colors.success,
+    backgroundColor: palette.success,
     borderRadius: Radius.pill,
   },
   progressLabel: {
     fontSize: 12,
     fontWeight: '800',
-    color: Colors.success,
+    color: palette.success,
     minWidth: 36,
     textAlign: 'right',
   },
@@ -996,21 +999,21 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   summaryBigNumber: {
     fontSize: 24,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   summaryDenominator: {
     fontSize: 15,
     fontWeight: '600',
-    color: Colors.textMuted,
+    color: palette.textMuted,
   },
   summarySubtext: {
     fontSize: 12,
-    color: Colors.textMuted,
+    color: palette.textMuted,
     marginTop: 4,
   },
   quickGrid: {
@@ -1020,10 +1023,10 @@ const styles = StyleSheet.create({
   },
   quickCard: {
     width: '47.5%',
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     padding: Spacing.md,
     alignItems: 'center',
     gap: Spacing.sm,
@@ -1043,7 +1046,7 @@ const styles = StyleSheet.create({
   quickLabel: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
     textAlign: 'center',
   },
   dueList: {
@@ -1064,11 +1067,11 @@ const styles = StyleSheet.create({
   dueTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   dueMeta: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   dueAmountCol: {
@@ -1078,7 +1081,7 @@ const styles = StyleSheet.create({
   dueAmount: {
     fontSize: 15,
     fontWeight: '800',
-    color: Colors.primary,
+    color: palette.primary,
   },
   spotlightCard: {
     gap: Spacing.md,
@@ -1105,7 +1108,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     paddingTop: Spacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: Colors.border,
+    borderTopColor: palette.border,
   },
   ritualActionBtn: {
     flex: 1,
@@ -1129,10 +1132,10 @@ const styles = StyleSheet.create({
   },
   upcomingChipCard: {
     width: 148,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     padding: Spacing.md,
     gap: 4,
     ...Shadows.card,
@@ -1150,12 +1153,12 @@ const styles = StyleSheet.create({
   upcomingDate: {
     fontSize: 11,
     fontWeight: '600',
-    color: Colors.textMuted,
+    color: palette.textMuted,
   },
   upcomingTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   upcomingCountdown: {
     fontSize: 11,
@@ -1164,7 +1167,7 @@ const styles = StyleSheet.create({
   backupNudgeBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.warningSoft,
+    backgroundColor: palette.warningSoft,
     borderWidth: 1,
     borderColor: '#FDE68A',
     borderRadius: Radius.lg,

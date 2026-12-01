@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
-import { Colors, Spacing } from '@/theme/tokens';
+import { Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import {
   listDeletedItems,
   purgeItem,
@@ -28,6 +30,8 @@ const TABLE_LABELS: Record<TrashTable, string> = {
 
 export default function TrashScreen() {
   const { activeWeddingId, refreshTick, bumpRefresh } = useAppStore();
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const [items, setItems] = useState<TrashItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -124,10 +128,10 @@ export default function TrashScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   hint: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginBottom: Spacing.md,
   },
   listContent: {
@@ -144,17 +148,17 @@ const styles = StyleSheet.create({
   },
   dateText: {
     fontSize: 12,
-    color: Colors.textMuted,
+    color: palette.textMuted,
   },
   title: {
     fontSize: 16,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
     marginTop: 4,
   },
   subtitle: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   actionsRow: {
     flexDirection: 'row',

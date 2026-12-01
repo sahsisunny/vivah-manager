@@ -10,7 +10,9 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -20,7 +22,7 @@ import { FormField } from '@/components/ui/FormField';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
 import { NativeDateTimeField } from '@/components/ui/NativeDateTimeField';
 import { NativeSegmentedControl } from '@/components/ui/NativeSegmentedControl';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import {
   createTask,
   listTasks,
@@ -44,17 +46,19 @@ const NEXT_STATUS: Record<TaskStatus, TaskStatus> = {
   done: 'todo',
 };
 
-const STATUS_META: Record<
-  TaskStatus,
-  { label: string; bg: string; fg: string }
-> = {
-  todo: { label: 'To Do', bg: Colors.surfaceAlt, fg: Colors.textSecondary },
-  doing: { label: 'Doing', bg: Colors.warningSoft, fg: Colors.warning },
-  done: { label: 'Done', bg: Colors.successSoft, fg: Colors.success },
-};
+const getStatusMeta = (
+  palette: ThemePalette
+): Record<TaskStatus, { label: string; bg: string; fg: string }> => ({
+  todo: { label: 'To Do', bg: palette.surfaceAlt, fg: palette.textSecondary },
+  doing: { label: 'Doing', bg: palette.warningSoft, fg: palette.warning },
+  done: { label: 'Done', bg: palette.successSoft, fg: palette.success },
+});
 
 export default function TasksScreen() {
   const { activeWeddingId, refreshTick, bumpRefresh } = useAppStore();
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
+  const statusMeta = getStatusMeta(palette);
   const [tasks, setTasks] = useState<TaskRow[]>([]);
   const [activeTab, setActiveTab] = useState<TaskStatus>('todo');
   const [quickTitle, setQuickTitle] = useState('');
@@ -182,7 +186,7 @@ export default function TasksScreen() {
           <TextInput
             style={styles.quickInput}
             placeholder="Quick add a task..."
-            placeholderTextColor={Colors.textMuted}
+            placeholderTextColor={palette.textMuted}
             value={quickTitle}
             onChangeText={setQuickTitle}
             onSubmitEditing={handleQuickAdd}
@@ -240,18 +244,18 @@ export default function TasksScreen() {
         ListEmptyComponent={
           <EmptyState
             icon="checkbox-marked-circle-outline"
-            title={`No ${STATUS_META[activeTab].label} Tasks`}
+            title={`No ${statusMeta[activeTab].label} Tasks`}
             subtitle="Use the quick-add bar above to create wedding tasks."
           />
         }
         renderItem={({ item }) => {
           const isOverdue =
             item.status !== 'done' && item.dueAt !== null && item.dueAt < now;
-          const meta = STATUS_META[item.status];
+          const meta = statusMeta[item.status];
           return (
             <Pressable
               onPress={() => openEditTask(item)}
-              android_ripple={{ color: Colors.primarySoft }}
+              android_ripple={{ color: palette.primarySoft }}
               style={({ pressed }) => [
                 styles.taskRow,
                 isOverdue && styles.taskRowOverdue,
@@ -289,13 +293,13 @@ export default function TasksScreen() {
               <Pressable
                 onPress={() => handleDelete(item)}
                 hitSlop={10}
-                android_ripple={{ color: Colors.dangerSoft, borderless: true }}
+                android_ripple={{ color: palette.dangerSoft, borderless: true }}
                 style={styles.deleteBtn}
               >
                 <MaterialCommunityIcons
                   name="trash-can-outline"
                   size={20}
-                  color={Colors.danger}
+                  color={palette.danger}
                 />
               </Pressable>
             </Pressable>
@@ -315,7 +319,7 @@ export default function TasksScreen() {
                 <MaterialCommunityIcons
                   name="close"
                   size={24}
-                  color={Colors.textSecondary}
+                  color={palette.textSecondary}
                 />
               </Pressable>
             </View>
@@ -387,7 +391,7 @@ export default function TasksScreen() {
                     <MaterialCommunityIcons
                       name="close-circle-outline"
                       size={16}
-                      color={Colors.danger}
+                      color={palette.danger}
                     />
                     <Text style={styles.clearDueText}>Remove Due Date</Text>
                   </Pressable>
@@ -402,7 +406,7 @@ export default function TasksScreen() {
                     <MaterialCommunityIcons
                       name="calendar-plus"
                       size={18}
-                      color={Colors.primary}
+                      color={palette.primary}
                     />
                     <Text style={styles.addDueText}>Set Due Date</Text>
                   </Pressable>
@@ -432,7 +436,7 @@ export default function TasksScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   quickCard: {
     marginBottom: Spacing.md,
     gap: Spacing.sm,
@@ -444,14 +448,14 @@ const styles = StyleSheet.create({
   },
   quickInput: {
     flex: 1,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     paddingHorizontal: Spacing.md,
     height: 44,
     fontSize: 15,
-    color: Colors.text,
+    color: palette.text,
   },
   dueChipsRow: {
     flexDirection: 'row',
@@ -461,35 +465,35 @@ const styles = StyleSheet.create({
   dueLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.textMuted,
+    color: palette.textMuted,
     marginRight: 4,
   },
   dueChip: {
     paddingHorizontal: Spacing.sm,
     paddingVertical: 4,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   dueChipActive: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primarySoft,
+    borderColor: palette.primary,
   },
   dueChipText: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   dueChipTextActive: {
-    color: Colors.primary,
+    color: palette.primary,
   },
   listGroup: {
     flexGrow: 0,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     overflow: 'hidden',
   },
   listContent: {
@@ -497,7 +501,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
     marginLeft: Spacing.lg,
   },
   taskRow: {
@@ -506,14 +510,14 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
   },
   taskRowOverdue: {
     borderLeftWidth: 3,
-    borderLeftColor: Colors.danger,
+    borderLeftColor: palette.danger,
   },
   taskRowPressed: {
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
   },
   taskInfo: {
     flex: 1,
@@ -522,11 +526,11 @@ const styles = StyleSheet.create({
   taskTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: Colors.text,
+    color: palette.text,
   },
   taskTitleDone: {
     textDecorationLine: 'line-through',
-    color: Colors.textMuted,
+    color: palette.textMuted,
   },
   badgesRow: {
     flexDirection: 'row',
@@ -545,13 +549,13 @@ const styles = StyleSheet.create({
   },
   dueText: {
     fontSize: 12,
-    color: Colors.textMuted,
+    color: palette.textMuted,
   },
   deleteBtn: {
     padding: Spacing.xs,
   },
   modalCard: {
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.xl,
@@ -567,12 +571,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 19,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   fieldLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginBottom: 6,
   },
   priorityRow: {
@@ -584,22 +588,22 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1.2,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     alignItems: 'center',
   },
   priorityChipActive: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primarySoft,
+    borderColor: palette.primary,
   },
   priorityChipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   priorityChipTextActive: {
-    color: Colors.primary,
+    color: palette.primary,
     fontWeight: '700',
   },
   noDueWrap: {
@@ -609,9 +613,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     minHeight: 48,
@@ -619,7 +623,7 @@ const styles = StyleSheet.create({
   addDueText: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.primary,
+    color: palette.primary,
   },
   clearDueBtn: {
     flexDirection: 'row',
@@ -632,12 +636,12 @@ const styles = StyleSheet.create({
   clearDueText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.danger,
+    color: palette.danger,
   },
   errorText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.danger,
+    color: palette.danger,
     marginBottom: Spacing.sm,
   },
   modalBtns: {

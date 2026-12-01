@@ -81,6 +81,26 @@ export async function initDatabase(): Promise<void> {
       deleted_at INTEGER
     );
 
+    CREATE TABLE IF NOT EXISTS sub_event (
+      id TEXT PRIMARY KEY,
+      event_id TEXT NOT NULL REFERENCES event(id),
+      wedding_id TEXT NOT NULL REFERENCES wedding(id),
+      title TEXT NOT NULL,
+      title_hi TEXT,
+      start_at INTEGER NOT NULL,
+      end_at INTEGER NOT NULL,
+      venue_name TEXT,
+      venue_address TEXT,
+      muhurat_at INTEGER,
+      muhurat_note TEXT,
+      status TEXT NOT NULL DEFAULT 'planned' CHECK (status IN ('planned','cancelled','done')),
+      notes TEXT,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL,
+      deleted_at INTEGER
+    );
+
     CREATE TABLE IF NOT EXISTS reminder (
       id TEXT PRIMARY KEY,
       event_id TEXT NOT NULL REFERENCES event(id),

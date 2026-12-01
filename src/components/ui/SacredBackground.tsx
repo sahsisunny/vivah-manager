@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, ImageSourcePropType, StyleSheet, View } from 'react-native';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { MotifId } from '@/theme/palettes';
 
 const MOTIF_IMAGES: Record<Exclude<MotifId, 'none'>, ImageSourcePropType> = {
@@ -35,6 +35,7 @@ export function SacredMotifThumb({ motifId, size = 56 }: SacredMotifThumbProps) 
  */
 export function SacredBackground() {
   const motifId = useAppStore((s) => s.motifId);
+  const palette = useThemePalette();
 
   if (motifId === 'none') return null;
 
@@ -42,7 +43,7 @@ export function SacredBackground() {
     <View style={styles.container} pointerEvents="none">
       <Image
         source={MOTIF_IMAGES[motifId]}
-        style={styles.bgImage}
+        style={[styles.bgImage, { opacity: palette.isDark ? 0.09 : 0.14 }]}
         resizeMode="cover"
       />
     </View>

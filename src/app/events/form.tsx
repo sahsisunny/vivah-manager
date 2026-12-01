@@ -15,8 +15,10 @@ import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { FormField } from '@/components/ui/FormField';
 import { NativeDateTimeField } from '@/components/ui/NativeDateTimeField';
 import { Button } from '@/components/ui/Button';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
-import { useAppStore } from '@/stores/useAppStore';
+import { Radius, Spacing } from '@/theme/tokens';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { EventRow, getEvent } from '@/repositories/eventRepo';
 import { buildVenueMapUrl, listVenues, SavedVenue } from '@/repositories/venueRepo';
 import { checkOverlap, saveEventWithReminders } from '@/services/eventService';
@@ -62,6 +64,8 @@ export default function EventFormScreen() {
   const activeWeddingId = useAppStore((s) => s.activeWeddingId);
   const activeWedding = useAppStore((s) => s.activeWedding);
   const bumpRefresh = useAppStore((s) => s.bumpRefresh);
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
 
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
@@ -243,7 +247,7 @@ export default function EventFormScreen() {
     return (
       <ScreenContainer>
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={Colors.primary} />
+          <ActivityIndicator size="large" color={palette.primary} />
         </View>
       </ScreenContainer>
     );
@@ -256,7 +260,7 @@ export default function EventFormScreen() {
           <MaterialCommunityIcons
             name="alert-outline"
             size={20}
-            color={Colors.warning}
+            color={palette.warning}
           />
           <View style={styles.overlapTextWrap}>
             <Text style={styles.overlapTitle}>Schedule Overlap Detected</Text>
@@ -298,8 +302,8 @@ export default function EventFormScreen() {
         <Switch
           value={allDay}
           onValueChange={setAllDay}
-          trackColor={{ false: Colors.borderStrong, true: Colors.primarySoft }}
-          thumbColor={allDay ? Colors.primary : Colors.surface}
+          trackColor={{ false: palette.borderStrong, true: palette.primarySoft }}
+          thumbColor={allDay ? palette.primary : palette.surface}
         />
       </View>
 
@@ -370,7 +374,7 @@ export default function EventFormScreen() {
                   <MaterialCommunityIcons
                     name="map-marker-outline"
                     size={15}
-                    color={selected ? Colors.primary : Colors.textSecondary}
+                    color={selected ? palette.primary : palette.textSecondary}
                   />
                   <Text
                     style={[
@@ -439,7 +443,7 @@ export default function EventFormScreen() {
                   <MaterialCommunityIcons
                     name="check"
                     size={18}
-                    color={Colors.textInverse}
+                    color={palette.textInverse}
                   />
                 ) : null}
               </Pressable>
@@ -470,7 +474,7 @@ export default function EventFormScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   center: {
     flex: 1,
     alignItems: 'center',
@@ -480,9 +484,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: Spacing.sm,
-    backgroundColor: Colors.warningSoft,
+    backgroundColor: palette.warningSoft,
     borderWidth: 1,
-    borderColor: Colors.warning,
+    borderColor: palette.warning,
     borderRadius: Radius.md,
     padding: Spacing.md,
     marginBottom: Spacing.md,
@@ -493,20 +497,20 @@ const styles = StyleSheet.create({
   overlapTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.warning,
+    color: palette.warning,
   },
   overlapBody: {
     fontSize: 13,
-    color: Colors.text,
+    color: palette.text,
     marginTop: 2,
   },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
@@ -515,7 +519,7 @@ const styles = StyleSheet.create({
   switchLabel: {
     fontSize: 15,
     fontWeight: '600',
-    color: Colors.text,
+    color: palette.text,
   },
   timeRow: {
     flexDirection: 'row',
@@ -527,7 +531,7 @@ const styles = StyleSheet.create({
   timeError: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.danger,
+    color: palette.danger,
     marginTop: -Spacing.xs,
     marginBottom: Spacing.md,
   },
@@ -537,7 +541,7 @@ const styles = StyleSheet.create({
   savedVenuesLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginBottom: Spacing.xs,
   },
   savedVenuesRow: {
@@ -552,21 +556,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: 7,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   venueChipSelected: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primarySoft,
+    borderColor: palette.primary,
   },
   venueChipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   venueChipTextSelected: {
-    color: Colors.primary,
+    color: palette.primary,
     fontWeight: '700',
   },
   swatchSection: {
@@ -575,7 +579,7 @@ const styles = StyleSheet.create({
   swatchLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginBottom: Spacing.sm,
   },
   swatchRow: {
@@ -592,7 +596,7 @@ const styles = StyleSheet.create({
   },
   swatchSelected: {
     borderWidth: 2.5,
-    borderColor: Colors.text,
+    borderColor: palette.text,
   },
   multilineInput: {
     minHeight: 88,

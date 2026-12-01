@@ -9,12 +9,15 @@ import {
   reminder,
   expenseCategory,
   smsTemplate,
+  groceryList,
+  groceryItem,
 } from '@/db/schema';
 import {
   BIHAR_EVENT_TEMPLATES,
   DEFAULT_EXPENSE_CATEGORIES,
   DEFAULT_SMS_TEMPLATES,
 } from '@/db/seed/templates';
+import { DEFAULT_GROCERY_ITEMS } from '@/db/seed/groceryCatalog';
 import { ulid } from '@/utils/ids';
 import { addDaysMs, getStartOfDayMs } from '@/utils/dates';
 
@@ -235,6 +238,43 @@ export async function createWeddingWithSeeds(
         deletedAt: null,
       }));
     await tx.insert(smsTemplate).values(smsRows);
+
+    const defaultListId = ulid(now);
+    await tx.insert(groceryList).values({
+      id: defaultListId,
+      weddingId,
+      name: 'Wedding Ration & Kirana (राशन सूची)',
+      eventId: null,
+      kind: 'catering',
+      createdAt: now,
+      updatedAt: now,
+      deletedAt: null,
+    });
+
+    const rationItems = DEFAULT_GROCERY_ITEMS.filter(
+      (item) => item.category !== 'Pooja & Samagri'
+    );
+    if (rationItems.length > 0) {
+      await tx.insert(groceryItem).values(
+        rationItems.map((item, idx) => ({
+          id: ulid(now + idx + 1),
+          listId: defaultListId,
+          name: item.name,
+          nameHi: item.nameHi,
+          qty: item.defaultQty,
+          unit: item.defaultUnit,
+          ratePaise: 0,
+          status: 'pending' as const,
+          assigneeMemberId: null,
+          vendorId: null,
+          notes: item.category,
+          importBatchId: null,
+          createdAt: now + idx + 1,
+          updatedAt: now + idx + 1,
+          deletedAt: null,
+        }))
+      );
+    }
 
     await tx
       .insert(appSetting)

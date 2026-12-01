@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { pickDocument, shareFile } from '@/adapters/files';
 import {
   exportSchedulePdf,
@@ -28,6 +30,8 @@ import { paiseToRupeesNumber } from '@/utils/money';
 export default function ExportBackupScreen() {
   const { activeWeddingId, activeWedding, setActiveWedding, bumpRefresh } =
     useAppStore();
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const [busyAction, setBusyAction] = useState<string | null>(null);
 
   const handleExportExcel = async () => {
@@ -250,7 +254,7 @@ export default function ExportBackupScreen() {
 
   return (
     <ScreenContainer scroll>
-      <Card style={styles.bannerCard} accentColor={Colors.primary}>
+      <Card style={styles.bannerCard} accentColor={palette.primary}>
         <Text style={styles.bannerTitle}>
           {activeWedding?.title ?? 'Active Wedding'}
         </Text>
@@ -263,11 +267,11 @@ export default function ExportBackupScreen() {
 
       <Card style={styles.actionCard}>
         <View style={styles.rowHeader}>
-          <View style={[styles.iconBox, { backgroundColor: Colors.successSoft }]}>
+          <View style={[styles.iconBox, { backgroundColor: palette.successSoft }]}>
             <MaterialCommunityIcons
               name="file-excel-outline"
               size={24}
-              color={Colors.success}
+              color={palette.success}
             />
           </View>
           <View style={styles.rowText}>
@@ -288,11 +292,11 @@ export default function ExportBackupScreen() {
 
       <Card style={styles.actionCard}>
         <View style={styles.rowHeader}>
-          <View style={[styles.iconBox, { backgroundColor: Colors.primarySoft }]}>
+          <View style={[styles.iconBox, { backgroundColor: palette.primarySoft }]}>
             <MaterialCommunityIcons
               name="file-pdf-box"
               size={24}
-              color={Colors.primary}
+              color={palette.primary}
             />
           </View>
           <View style={styles.rowText}>
@@ -316,11 +320,11 @@ export default function ExportBackupScreen() {
 
       <Card style={styles.actionCard}>
         <View style={styles.rowHeader}>
-          <View style={[styles.iconBox, { backgroundColor: Colors.infoSoft }]}>
+          <View style={[styles.iconBox, { backgroundColor: palette.infoSoft }]}>
             <MaterialCommunityIcons
               name="archive-arrow-down-outline"
               size={24}
-              color={Colors.info}
+              color={palette.info}
             />
           </View>
           <View style={styles.rowText}>
@@ -341,11 +345,11 @@ export default function ExportBackupScreen() {
 
       <Card style={styles.actionCard}>
         <View style={styles.rowHeader}>
-          <View style={[styles.iconBox, { backgroundColor: Colors.warningSoft }]}>
+          <View style={[styles.iconBox, { backgroundColor: palette.warningSoft }]}>
             <MaterialCommunityIcons
               name="archive-arrow-up-outline"
               size={24}
-              color={Colors.warning}
+              color={palette.warning}
             />
           </View>
           <View style={styles.rowText}>
@@ -368,7 +372,7 @@ export default function ExportBackupScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   bannerCard: {
     marginBottom: Spacing.sm,
     gap: 4,
@@ -376,11 +380,11 @@ const styles = StyleSheet.create({
   bannerTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   bannerSub: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   actionCard: {
     marginBottom: Spacing.md,
@@ -405,11 +409,11 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   cardSub: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     lineHeight: 18,
   },
 });

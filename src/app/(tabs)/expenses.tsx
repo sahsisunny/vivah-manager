@@ -20,8 +20,10 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
 import { MoneyInput } from '@/components/ui/MoneyInput';
-import { Colors, Radius, Shadows, Spacing } from '@/theme/tokens';
-import { useAppStore } from '@/stores/useAppStore';
+import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import {
   BudgetSummary,
   CategoryBreakdownItem,
@@ -62,6 +64,8 @@ const STATUS_BADGE: Record<ExpenseStatus, { label: string; tone: BadgeTone }> = 
 
 export default function ExpensesScreen() {
   const router = useRouter();
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const activeWeddingId = useAppStore((s) => s.activeWeddingId);
   const activeWedding = useAppStore((s) => s.activeWedding);
   const refreshTick = useAppStore((s) => s.refreshTick);
@@ -288,14 +292,14 @@ export default function ExpensesScreen() {
               <View style={styles.summaryDivider} />
               <View style={styles.summaryCol}>
                 <Text style={styles.summaryLabel}>Paid</Text>
-                <Text style={[styles.summaryVal, { color: Colors.success }]}>
+                <Text style={[styles.summaryVal, { color: palette.success }]}>
                   {formatRupees(budgetSummary?.totalPaid ?? 0)}
                 </Text>
               </View>
               <View style={styles.summaryDivider} />
               <View style={styles.summaryCol}>
                 <Text style={styles.summaryLabel}>Balance</Text>
-                <Text style={[styles.summaryVal, { color: Colors.primary }]}>
+                <Text style={[styles.summaryVal, { color: palette.primary }]}>
                   {formatRupees(budgetSummary?.totalBalance ?? 0)}
                 </Text>
               </View>
@@ -308,21 +312,21 @@ export default function ExpensesScreen() {
               <MaterialCommunityIcons
                 name="magnify"
                 size={20}
-                color={Colors.textMuted}
+                color={palette.textMuted}
               />
               <TextInput
                 style={styles.searchInput}
                 value={search}
                 onChangeText={setSearch}
                 placeholder="Search expenses, vendor..."
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={palette.textMuted}
               />
               {search.length > 0 ? (
                 <Pressable onPress={() => setSearch('')} hitSlop={8}>
                   <MaterialCommunityIcons
                     name="close-circle"
                     size={18}
-                    color={Colors.textMuted}
+                    color={palette.textMuted}
                   />
                 </Pressable>
               ) : null}
@@ -379,7 +383,7 @@ export default function ExpensesScreen() {
                 <RefreshControl
                   refreshing={refreshing}
                   onRefresh={onRefresh}
-                  tintColor={Colors.primary}
+                  tintColor={palette.primary}
                 />
               }
             />
@@ -393,7 +397,7 @@ export default function ExpensesScreen() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              tintColor={Colors.primary}
+              tintColor={palette.primary}
             />
           }
         >
@@ -422,7 +426,7 @@ export default function ExpensesScreen() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              tintColor={Colors.primary}
+              tintColor={palette.primary}
             />
           }
         >
@@ -431,7 +435,7 @@ export default function ExpensesScreen() {
               <MaterialCommunityIcons
                 name="alert-circle-outline"
                 size={20}
-                color={Colors.danger}
+                color={palette.danger}
               />
               <View style={styles.warningTextWrap}>
                 <Text style={styles.warningTitle}>
@@ -468,8 +472,8 @@ export default function ExpensesScreen() {
                       )}%`,
                       backgroundColor:
                         (budgetSummary?.totalCommitted ?? 0) > totalWeddingBudget
-                          ? Colors.danger
-                          : Colors.primary,
+                          ? palette.danger
+                          : palette.primary,
                     },
                   ]}
                 />
@@ -482,7 +486,7 @@ export default function ExpensesScreen() {
           ) : null}
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm }}>
-            <Text style={{ fontSize: 16, fontWeight: '800', color: Colors.text }}>
+            <Text style={{ fontSize: 16, fontWeight: '800', color: palette.text }}>
               Categories
             </Text>
             <Button
@@ -516,7 +520,7 @@ export default function ExpensesScreen() {
                         'tag-outline'
                       }
                       size={20}
-                      color={Colors.primary}
+                      color={palette.primary}
                     />
                     <View>
                       <Text style={styles.catName}>{cat.name}</Text>
@@ -536,7 +540,7 @@ export default function ExpensesScreen() {
                         <MaterialCommunityIcons
                           name="pencil-outline"
                           size={18}
-                          color={Colors.textSecondary}
+                          color={palette.textSecondary}
                         />
                       </Pressable>
                     ) : null}
@@ -549,7 +553,7 @@ export default function ExpensesScreen() {
                       styles.progressFill,
                       {
                         width: `${pct}%`,
-                        backgroundColor: isOver ? Colors.danger : Colors.success,
+                        backgroundColor: isOver ? palette.danger : palette.success,
                       },
                     ]}
                   />
@@ -632,17 +636,17 @@ export default function ExpensesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   flex: {
     flex: 1,
   },
   segmentWrap: {
     flexDirection: 'row',
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     borderRadius: Radius.md,
     padding: 4,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     marginBottom: Spacing.md,
   },
   segmentBtn: {
@@ -655,15 +659,15 @@ const styles = StyleSheet.create({
     borderRadius: Radius.sm,
   },
   segmentBtnActive: {
-    backgroundColor: Colors.primary,
+    backgroundColor: palette.primary,
   },
   segmentText: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   segmentTextActive: {
-    color: Colors.textInverse,
+    color: palette.textInverse,
   },
   summaryCard: {
     marginBottom: Spacing.md,
@@ -680,17 +684,17 @@ const styles = StyleSheet.create({
   summaryDivider: {
     width: 1,
     height: 28,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
   },
   summaryLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   summaryVal: {
     fontSize: 15,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
     marginTop: 2,
   },
   searchRow: {
@@ -704,9 +708,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     height: 42,
@@ -714,7 +718,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: Colors.text,
+    color: palette.text,
   },
   chipRow: {
     flexDirection: 'row',
@@ -725,21 +729,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: 6,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   chipActive: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primarySoft,
+    borderColor: palette.primary,
   },
   chipText: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   chipTextActive: {
-    color: Colors.primary,
+    color: palette.primary,
   },
   listContent: {
     paddingBottom: 150,
@@ -759,11 +763,11 @@ const styles = StyleSheet.create({
   expenseTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   expenseMeta: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   expenseRight: {
@@ -773,7 +777,7 @@ const styles = StyleSheet.create({
   expenseAmount: {
     fontSize: 16,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   expenseBottom: {
     flexDirection: 'row',
@@ -782,17 +786,17 @@ const styles = StyleSheet.create({
     marginTop: Spacing.sm,
     paddingTop: Spacing.xs,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: palette.border,
   },
   expenseSubMeta: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   dueText: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.warning,
+    color: palette.warning,
   },
   budgetScroll: {
     paddingBottom: 150,
@@ -801,9 +805,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: Spacing.sm,
-    backgroundColor: Colors.dangerSoft,
+    backgroundColor: palette.dangerSoft,
     borderWidth: 1,
-    borderColor: Colors.danger,
+    borderColor: palette.danger,
     borderRadius: Radius.md,
     padding: Spacing.md,
     marginBottom: Spacing.md,
@@ -814,26 +818,26 @@ const styles = StyleSheet.create({
   warningTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.danger,
+    color: palette.danger,
   },
   warningSub: {
     fontSize: 13,
-    color: Colors.text,
+    color: palette.text,
     marginTop: 2,
   },
   totalBudgetCard: {
     marginBottom: Spacing.md,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
   },
   totalBudgetTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   totalBudgetAmount: {
     fontSize: 16,
     fontWeight: '800',
-    color: Colors.primary,
+    color: palette.primary,
   },
   catCard: {
     marginBottom: Spacing.sm,
@@ -853,11 +857,11 @@ const styles = StyleSheet.create({
   catName: {
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   catNameHi: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   catRight: {
     flexDirection: 'row',
@@ -867,7 +871,7 @@ const styles = StyleSheet.create({
   progressTrack: {
     height: 8,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     overflow: 'hidden',
     marginBottom: Spacing.sm,
   },
@@ -882,10 +886,10 @@ const styles = StyleSheet.create({
   catSub: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   modalCard: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     padding: Spacing.xl,
     ...Shadows.elevated,
@@ -893,7 +897,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
     marginBottom: Spacing.md,
   },
   modalActions: {

@@ -30,8 +30,10 @@ import { KeyboardModal } from '@/components/ui/KeyboardModal';
 import { NativeSegmentedControl } from '@/components/ui/NativeSegmentedControl';
 import { NativeFab } from '@/components/ui/NativeFab';
 import { RitualPatternBg } from '@/components/ui/RitualPatternBg';
-import { Colors, Radius, Shadows, Spacing } from '@/theme/tokens';
-import { useAppStore } from '@/stores/useAppStore';
+import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { EventRow, listEvents, shiftAllEvents, updateEvent } from '@/repositories/eventRepo';
 import { DayCalendarGrid } from '@/components/events/DayCalendarGrid';
 import { eventPhase, EventPhase } from '@/services/eventService';
@@ -52,6 +54,8 @@ const SHIFT_PRESETS = [-7, -2, -1, 1, 2, 7];
 
 export default function EventsScreen() {
   const router = useRouter();
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const activeWeddingId = useAppStore((s) => s.activeWeddingId);
   const refreshTick = useAppStore((s) => s.refreshTick);
   const bumpRefresh = useAppStore((s) => s.bumpRefresh);
@@ -176,7 +180,7 @@ export default function EventsScreen() {
   const renderEventRow = (ev: EventRow, showDivider: boolean) => {
     const phase = eventPhase(ev);
     const phaseMeta = PHASE_BADGE[phase];
-    const accent = ev.color ?? Colors.primary;
+    const accent = ev.color ?? palette.primary;
     const timeLabel =
       ev.allDay === 1 ? 'All Day' : `${formatTime(ev.startAt)} - ${formatTime(ev.endAt)}`;
 
@@ -184,7 +188,7 @@ export default function EventsScreen() {
       <Pressable
         key={ev.id}
         onPress={() => router.push(`/events/${ev.id}`)}
-        android_ripple={{ color: Colors.surfaceAlt }}
+        android_ripple={{ color: palette.surfaceAlt }}
         style={({ pressed }) => [
           styles.eventRow,
           pressed && styles.eventRowPressed,
@@ -219,7 +223,7 @@ export default function EventsScreen() {
             <MaterialCommunityIcons
               name="clock-outline"
               size={13}
-              color={Colors.textSecondary}
+              color={palette.textSecondary}
             />
             <Text style={styles.metaText}>{timeLabel}</Text>
             {ev.muhuratNote || ev.muhuratAt ? (
@@ -236,7 +240,7 @@ export default function EventsScreen() {
           <MaterialCommunityIcons
             name="chevron-right"
             size={18}
-            color={Colors.textMuted}
+            color={palette.textMuted}
           />
         </View>
       </Pressable>
@@ -307,7 +311,7 @@ export default function EventsScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={Colors.primary}
+            tintColor={palette.primary}
           />
         }
       >
@@ -354,7 +358,7 @@ export default function EventsScreen() {
                   <MaterialCommunityIcons
                     name="chevron-left"
                     size={24}
-                    color={Colors.text}
+                    color={palette.text}
                   />
                 </Pressable>
                 <Text style={styles.monthTitle}>
@@ -368,7 +372,7 @@ export default function EventsScreen() {
                   <MaterialCommunityIcons
                     name="chevron-right"
                     size={24}
-                    color={Colors.text}
+                    color={palette.text}
                   />
                 </Pressable>
               </View>
@@ -420,8 +424,8 @@ export default function EventsScreen() {
                               styles.dot,
                               {
                                 backgroundColor: isSelected
-                                  ? Colors.textInverse
-                                  : ev.color ?? Colors.primary,
+                                  ? palette.textInverse
+                                  : ev.color ?? palette.primary,
                               },
                             ]}
                           />
@@ -502,7 +506,7 @@ export default function EventsScreen() {
             onChangeText={setShiftInput}
             keyboardType="numbers-and-punctuation"
             placeholder="e.g. 2 or -1"
-            placeholderTextColor={Colors.textMuted}
+            placeholderTextColor={palette.textMuted}
           />
 
           <View style={styles.modalActions}>
@@ -527,14 +531,14 @@ export default function EventsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   segmentWrap: {
     flexDirection: 'row',
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     borderRadius: Radius.md,
     padding: 4,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   segmentBtn: {
     flex: 1,
@@ -546,15 +550,15 @@ const styles = StyleSheet.create({
     borderRadius: Radius.sm,
   },
   segmentBtnActive: {
-    backgroundColor: Colors.primary,
+    backgroundColor: palette.primary,
   },
   segmentText: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   segmentTextActive: {
-    color: Colors.textInverse,
+    color: palette.textInverse,
   },
   actionBar: {
     flexDirection: 'row',
@@ -569,7 +573,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: palette.primarySoft,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.sm,
@@ -578,12 +582,12 @@ const styles = StyleSheet.create({
   filterBannerText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.primary,
+    color: palette.primary,
   },
   filterClear: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.primary,
+    color: palette.primary,
     textDecorationLine: 'underline',
   },
   scrollContent: {
@@ -601,13 +605,13 @@ const styles = StyleSheet.create({
   dateHeaderText: {
     fontSize: 15,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   groupedCard: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     overflow: 'hidden',
   },
   eventRow: {
@@ -616,14 +620,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.md,
     gap: Spacing.sm,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
   },
   eventRowPressed: {
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
   },
   eventRowDivider: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: Colors.border,
+    borderBottomColor: palette.border,
   },
   colorBar: {
     width: 4,
@@ -642,15 +646,15 @@ const styles = StyleSheet.create({
   eventTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   cancelledText: {
     textDecorationLine: 'line-through',
-    color: Colors.textMuted,
+    color: palette.textMuted,
   },
   eventTitleHi: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 1,
   },
   metaRow: {
@@ -662,7 +666,7 @@ const styles = StyleSheet.create({
   },
   metaText: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     fontWeight: '500',
   },
   calendarCard: {
@@ -680,7 +684,7 @@ const styles = StyleSheet.create({
   monthTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   weekdayRow: {
     flexDirection: 'row',
@@ -691,7 +695,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.textMuted,
+    color: palette.textMuted,
   },
   daysGrid: {
     flexDirection: 'row',
@@ -707,22 +711,22 @@ const styles = StyleSheet.create({
   },
   dayCellToday: {
     borderWidth: 1.5,
-    borderColor: Colors.accent,
+    borderColor: palette.accent,
   },
   dayCellSelected: {
-    backgroundColor: Colors.primary,
+    backgroundColor: palette.primary,
   },
   dayNumber: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.text,
+    color: palette.text,
   },
   dayNumberToday: {
-    color: Colors.accent,
+    color: palette.accent,
     fontWeight: '800',
   },
   dayNumberSelected: {
-    color: Colors.textInverse,
+    color: palette.textInverse,
     fontWeight: '800',
   },
   dotsRow: {
@@ -742,17 +746,17 @@ const styles = StyleSheet.create({
   calendarSubheading: {
     fontSize: 15,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
     marginBottom: Spacing.sm,
   },
   noDayEvents: {
     fontSize: 14,
-    color: Colors.textMuted,
+    color: palette.textMuted,
     fontStyle: 'italic',
     paddingVertical: Spacing.md,
   },
   modalCard: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     padding: Spacing.xl,
     ...Shadows.elevated,
@@ -760,11 +764,11 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   modalSub: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 4,
     marginBottom: Spacing.md,
   },
@@ -778,32 +782,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: 6,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   presetChipActive: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primarySoft,
+    borderColor: palette.primary,
   },
   presetChipText: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   presetChipTextActive: {
-    color: Colors.primary,
+    color: palette.primary,
   },
   shiftInput: {
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
     borderWidth: 1.2,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     fontSize: 16,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
     marginBottom: Spacing.lg,
   },
   modalActions: {

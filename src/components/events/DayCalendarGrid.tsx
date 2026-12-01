@@ -9,8 +9,10 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { addDays, format, isSameDay, startOfDay } from 'date-fns';
-import { Colors, Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
 import { useThemePalette } from '@/stores/useAppStore';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { EventRow } from '@/repositories/eventRepo';
 import { formatDayKey, formatTime } from '@/utils/dates';
 import { RitualPatternBg } from '@/components/ui/RitualPatternBg';
@@ -55,6 +57,7 @@ function DraggableEventBlock({
   onDragStateChange,
 }: DraggableEventBlockProps) {
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const baseStartMin = minutesFromMidnight(event.startAt);
   const durationMin = Math.max(30, Math.round((event.endAt - event.startAt) / 60000));
 
@@ -145,7 +148,7 @@ function DraggableEventBlock({
           <MaterialCommunityIcons
             name="drag-horizontal-variant"
             size={16}
-            color={Colors.textMuted}
+            color={palette.textMuted}
           />
         </View>
         <Text style={[styles.eventBlockTime, { color: accent }]} numberOfLines={1}>
@@ -178,6 +181,7 @@ export function DayCalendarGrid({
   onRescheduleEvent,
 }: DayCalendarGridProps) {
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const [scrollEnabled, setScrollEnabled] = useState(true);
 
   const dayStartMs = startOfDay(selectedDate).getTime();
@@ -216,7 +220,7 @@ export function DayCalendarGrid({
           hitSlop={8}
           style={styles.navBtn}
         >
-          <MaterialCommunityIcons name="chevron-left" size={22} color={Colors.text} />
+          <MaterialCommunityIcons name="chevron-left" size={22} color={palette.text} />
         </Pressable>
         <View style={styles.dayTitleWrap}>
           <Text style={styles.dayTitle}>{format(selectedDate, 'EEE, dd MMM yyyy')}</Text>
@@ -227,7 +231,7 @@ export function DayCalendarGrid({
           hitSlop={8}
           style={styles.navBtn}
         >
-          <MaterialCommunityIcons name="chevron-right" size={22} color={Colors.text} />
+          <MaterialCommunityIcons name="chevron-right" size={22} color={palette.text} />
         </Pressable>
       </View>
 
@@ -256,7 +260,7 @@ export function DayCalendarGrid({
                 <Text
                   style={[
                     styles.dayChipText,
-                    active && { color: Colors.textInverse },
+                    active && { color: palette.textInverse },
                   ]}
                 >
                   {format(new Date(d.ms), 'dd MMM')}
@@ -336,18 +340,18 @@ export function DayCalendarGrid({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => ({
   container: {
     flex: 1,
   },
   dayHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: Colors.surface,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    backgroundColor: palette.surface,
     borderRadius: Radius.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.sm,
     marginBottom: Spacing.sm,
@@ -356,21 +360,21 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.surfaceAlt,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    backgroundColor: palette.surfaceAlt,
   },
   dayTitleWrap: {
-    alignItems: 'center',
+    alignItems: 'center' as const,
   },
   dayTitle: {
     fontSize: 15,
-    fontWeight: '800',
-    color: Colors.text,
+    fontWeight: '800' as const,
+    color: palette.text,
   },
   dragHint: {
     fontSize: 11,
-    color: Colors.textMuted,
+    color: palette.textMuted,
     marginTop: 1,
   },
   dayStrip: {
@@ -385,34 +389,34 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: Radius.pill,
     borderWidth: 1,
-    borderColor: Colors.borderStrong,
-    backgroundColor: Colors.surface,
+    borderColor: palette.borderStrong,
+    backgroundColor: palette.surface,
   },
   dayChipText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: Colors.textSecondary,
+    fontWeight: '700' as const,
+    color: palette.textSecondary,
   },
   allDayBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.surface,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    backgroundColor: palette.surface,
     borderRadius: Radius.md,
     padding: Spacing.sm,
     marginBottom: Spacing.sm,
     gap: Spacing.sm,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   allDayLabel: {
     fontSize: 10,
-    fontWeight: '800',
-    color: Colors.textMuted,
+    fontWeight: '800' as const,
+    color: palette.textMuted,
   },
   allDayChips: {
     flex: 1,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
     gap: 6,
   },
   allDayPill: {
@@ -422,78 +426,78 @@ const styles = StyleSheet.create({
   },
   allDayPillText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '700' as const,
     color: '#FFFFFF',
   },
   gridScroll: {
     flex: 1,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   gridCanvas: {
-    position: 'relative',
+    position: 'relative' as const,
   },
   hourRow: {
-    position: 'absolute',
+    position: 'absolute' as const,
     left: 0,
     right: 0,
     height: HOUR_HEIGHT,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: 'row' as const,
+    alignItems: 'flex-start' as const,
   },
   hourLabel: {
     width: 54,
     fontSize: 11,
-    fontWeight: '600',
-    color: Colors.textMuted,
-    textAlign: 'right',
+    fontWeight: '600' as const,
+    color: palette.textMuted,
+    textAlign: 'right' as const,
     paddingRight: 8,
     marginTop: -6,
   },
   hourLine: {
     flex: 1,
     height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
   },
   nowLineWrap: {
-    position: 'absolute',
+    position: 'absolute' as const,
     left: 50,
     right: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     zIndex: 5,
   },
   nowDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: Colors.danger,
+    backgroundColor: palette.danger,
     marginLeft: -4,
   },
   nowLine: {
     flex: 1,
     height: 1.5,
-    backgroundColor: Colors.danger,
+    backgroundColor: palette.danger,
   },
   eventsLayer: {
-    position: 'absolute',
+    position: 'absolute' as const,
     top: 0,
     bottom: 0,
     left: 58,
     right: 10,
   },
   eventBlock: {
-    position: 'absolute',
+    position: 'absolute' as const,
     left: 0,
     right: 0,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.md,
     borderLeftWidth: 4,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.borderStrong,
-    overflow: 'hidden',
+    borderColor: palette.borderStrong,
+    overflow: 'hidden' as const,
     ...Shadows.card,
   },
   eventBlockDragging: {
@@ -504,23 +508,23 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: Spacing.sm,
     paddingVertical: 6,
-    justifyContent: 'center',
+    justifyContent: 'center' as const,
   },
   eventBlockHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
     gap: 6,
   },
   eventBlockTitle: {
     flex: 1,
     fontSize: 13,
-    fontWeight: '800',
-    color: Colors.text,
+    fontWeight: '800' as const,
+    color: palette.text,
   },
   eventBlockTime: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '700' as const,
     marginTop: 2,
   },
 });

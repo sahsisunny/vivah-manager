@@ -7,13 +7,15 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { pickDocument } from '@/adapters/files';
 import {
   autoMapColumns,
@@ -42,6 +44,8 @@ const TARGETS: Array<{ key: ImportTarget; label: string }> = [
 
 export default function ImportScreen() {
   const { activeWeddingId, bumpRefresh } = useAppStore();
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const [target, setTarget] = useState<ImportTarget>('guest');
   const [fileName, setFileName] = useState<string | null>(null);
   const [parsed, setParsed] = useState<ParsedSpreadsheet | null>(null);
@@ -347,11 +351,11 @@ export default function ImportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginBottom: Spacing.sm,
   },
   targetsRow: {
@@ -363,28 +367,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   targetChipActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primary,
+    borderColor: palette.primary,
   },
   targetText: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   targetTextActive: {
-    color: Colors.textInverse,
+    color: palette.textInverse,
   },
   pickCard: {
     gap: Spacing.sm,
   },
   fileMeta: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     textAlign: 'center',
   },
   mapCard: {
@@ -396,41 +400,41 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 4,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: palette.border,
   },
   mapField: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.text,
+    color: palette.text,
   },
   tableCard: {
     overflow: 'hidden',
   },
   tableHeader: {
     flexDirection: 'row',
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: palette.primarySoft,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: palette.border,
   },
   tableRow: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: palette.border,
   },
   cell: {
     width: 120,
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.sm,
     fontSize: 13,
-    color: Colors.text,
+    color: palette.text,
   },
   headerCell: {
     fontWeight: '700',
-    color: Colors.primary,
+    color: palette.primary,
   },
   emptyText: {
     fontSize: 14,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   actions: {
     marginTop: Spacing.lg,

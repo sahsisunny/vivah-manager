@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { groceryItem, groceryList } from '@/db/schema';
+import { DEFAULT_GROCERY_ITEMS } from '@/db/seed/groceryCatalog';
 import { ulid } from '@/utils/ids';
 
 export type GroceryListRow = typeof groceryList.$inferSelect;
@@ -170,6 +171,88 @@ export async function createGroceryItem(
     })
     .returning()
     .get();
+}
+
+export async function createGroceryItemsBatch(
+  listId: string,
+  items: CreateGroceryItemInput[]
+): Promise<GroceryItemRow[]> {
+  if (items.length === 0) return [];
+  const now = Date.now();
+  return db.transaction((tx) => {
+    const rows = items.map((data, idx) => ({
+      id: ulid(now + idx),
+      listId,
+      name: data.name,
+      nameHi: data.nameHi ?? null,
+      qty: data.qty ?? 1,
+      unit: data.unit ?? null,
+      ratePaise: data.ratePaise ?? 0,
+      status: data.status ?? ('pending' as const),
+      assigneeMemberId: data.assigneeMemberId ?? null,
+      vendorId: data.vendorId ?? null,
+      notes: data.notes ?? null,
+      importBatchId: data.importBatchId ?? null,
+      createdAt: now + idx,
+      updatedAt: now + idx,
+    }));
+    tx.insert(groceryItem).values(rows).run();
+    return rows as GroceryItemRow[];
+  });
+}
+
+export async function createDefaultGroceryList(
+  weddingId: string,
+  name = 'Wedding Ration & Kirana (राशन सूची)',
+  kind: GroceryListKind = 'catering'
+): Promise<GroceryListRow> {
+  const now = Date.now();
+  const listId = ulid(now);
+  return db.transaction((tx) => {
+    const createdList = tx
+      .insert(groceryList)
+      .values({
+        id: listId,
+        weddingId,
+        name,
+        eventId: null,
+        kind,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .returning()
+      .get();
+
+    const itemsToSeed =
+      kind === 'samagri'
+        ? DEFAULT_GROCERY_ITEMS.filter((i) => i.category === 'Pooja & Samagri')
+        : DEFAULT_GROCERY_ITEMS.filter((i) => i.category !== 'Pooja & Samagri');
+
+    if (itemsToSeed.length > 0) {
+      tx.insert(groceryItem)
+        .values(
+          itemsToSeed.map((item, idx) => ({
+            id: ulid(now + idx + 1),
+            listId,
+            name: item.name,
+            nameHi: item.nameHi,
+            qty: item.defaultQty,
+            unit: item.defaultUnit,
+            ratePaise: 0,
+            status: 'pending' as const,
+            assigneeMemberId: null,
+            vendorId: null,
+            notes: item.category,
+            importBatchId: null,
+            createdAt: now + idx + 1,
+            updatedAt: now + idx + 1,
+          }))
+        )
+        .run();
+    }
+
+    return createdList;
+  });
 }
 
 export async function updateGroceryItem(

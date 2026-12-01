@@ -15,8 +15,10 @@ import { FormField } from '@/components/ui/FormField';
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import { Button } from '@/components/ui/Button';
 import { NativeDateTimeField } from '@/components/ui/NativeDateTimeField';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
-import { useAppStore } from '@/stores/useAppStore';
+import { Radius, Spacing } from '@/theme/tokens';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import {
   createExpense,
   ExpenseCategoryRow,
@@ -65,6 +67,8 @@ export default function ExpenseFormScreen() {
   const navigation = useNavigation();
   const activeWeddingId = useAppStore((s) => s.activeWeddingId);
   const bumpRefresh = useAppStore((s) => s.bumpRefresh);
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -260,7 +264,7 @@ export default function ExpenseFormScreen() {
     return (
       <ScreenContainer>
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={Colors.primary} />
+          <ActivityIndicator size="large" color={palette.primary} />
         </View>
       </ScreenContainer>
     );
@@ -393,8 +397,8 @@ export default function ExpenseFormScreen() {
           <Switch
             value={dueDateMs !== null}
             onValueChange={(on) => setDueDateMs(on ? Date.now() + 7 * 86400000 : null)}
-            trackColor={{ false: Colors.borderStrong, true: Colors.primarySoft }}
-            thumbColor={dueDateMs !== null ? Colors.primary : Colors.surface}
+            trackColor={{ false: palette.borderStrong, true: palette.primarySoft }}
+            thumbColor={dueDateMs !== null ? palette.primary : palette.surface}
           />
         </View>
         {dueDateMs !== null ? (
@@ -431,8 +435,8 @@ export default function ExpenseFormScreen() {
             <Switch
               value={hasAdvance}
               onValueChange={setHasAdvance}
-              trackColor={{ false: Colors.borderStrong, true: Colors.primarySoft }}
-              thumbColor={hasAdvance ? Colors.primary : Colors.surface}
+              trackColor={{ false: palette.borderStrong, true: palette.primarySoft }}
+              thumbColor={hasAdvance ? palette.primary : palette.surface}
             />
           </View>
 
@@ -479,7 +483,7 @@ export default function ExpenseFormScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   center: {
     flex: 1,
     alignItems: 'center',
@@ -491,7 +495,7 @@ const styles = StyleSheet.create({
   pickerLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginBottom: Spacing.xs,
   },
   chipRow: {
@@ -507,25 +511,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: 8,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
   },
   chipActive: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primarySoft,
+    borderColor: palette.primary,
   },
   chipText: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   chipTextActive: {
-    color: Colors.primary,
+    color: palette.primary,
   },
   errorText: {
     fontSize: 12,
-    color: Colors.danger,
+    color: palette.danger,
     marginTop: 4,
   },
   multilineInput: {
@@ -533,10 +537,10 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   advanceBox: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     padding: Spacing.md,
     marginBottom: Spacing.lg,
   },
@@ -552,18 +556,18 @@ const styles = StyleSheet.create({
   switchLabel: {
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   switchSub: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   advanceFields: {
     marginTop: Spacing.md,
     paddingTop: Spacing.md,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: palette.border,
   },
   saveBtn: {
     marginBottom: Spacing.xl,

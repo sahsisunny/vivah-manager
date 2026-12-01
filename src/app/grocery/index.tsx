@@ -10,7 +10,9 @@ import {
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Badge, BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -18,10 +20,11 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { NativeFab } from '@/components/ui/NativeFab';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import {
   GroceryListKind,
   GroceryListWithSummary,
+  createDefaultGroceryList,
   createGroceryList,
   listGroceryLists,
   softDeleteGroceryList,
@@ -37,6 +40,8 @@ const KIND_BADGE: Record<GroceryListKind, { label: string; tone: BadgeTone }> = 
 export default function GroceryOverviewScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const activeWeddingId = useAppStore((s) => s.activeWeddingId);
   const refreshTick = useAppStore((s) => s.refreshTick);
   const bumpRefresh = useAppStore((s) => s.bumpRefresh);
@@ -44,7 +49,8 @@ export default function GroceryOverviewScreen() {
   const [lists, setLists] = useState<GroceryListWithSummary[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
   const [name, setName] = useState('');
-  const [kind, setKind] = useState<GroceryListKind>('general');
+  const [kind, setKind] = useState<GroceryListKind>('catering');
+  const [prefillDefaults, setPrefillDefaults] = useState(true);
   const [nameError, setNameError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -69,14 +75,31 @@ export default function GroceryOverviewScreen() {
     }
     setSaving(true);
     try {
-      const created = await createGroceryList(activeWeddingId, {
-        name: trimmed,
-        kind,
-      });
+      const created =
+        prefillDefaults && kind !== 'general'
+          ? await createDefaultGroceryList(activeWeddingId, trimmed, kind)
+          : await createGroceryList(activeWeddingId, {
+              name: trimmed,
+              kind,
+            });
       setName('');
-      setKind('general');
+      setKind('catering');
+      setPrefillDefaults(true);
       setNameError('');
       setModalVisible(false);
+      bumpRefresh();
+      await loadLists();
+      router.push(`/grocery/${created.id}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCreateDefaultList = async () => {
+    if (!activeWeddingId) return;
+    setSaving(true);
+    try {
+      const created = await createDefaultGroceryList(activeWeddingId);
       bumpRefresh();
       await loadLists();
       router.push(`/grocery/${created.id}`);
@@ -115,9 +138,9 @@ export default function GroceryOverviewScreen() {
           <EmptyState
             icon="basket-outline"
             title="No grocery or samagri lists"
-            subtitle="Create lists for Catering Ration, Pooja Samagri, or Haldi & Mandap items."
-            actionTitle={t('grocery.addList')}
-            onAction={() => setModalVisible(true)}
+            subtitle="Start with the default Wedding Ration & Kirana list (110+ Hindi/English items) or create a custom list."
+            actionTitle="Create Default Ration List"
+            onAction={handleCreateDefaultList}
           />
         }
         renderItem={({ item }) => {
@@ -128,7 +151,7 @@ export default function GroceryOverviewScreen() {
           return (
             <Pressable
               onPress={() => router.push(`/grocery/${item.id}`)}
-              android_ripple={{ color: Colors.primarySoft }}
+              android_ripple={{ color: palette.primarySoft }}
               style={({ pressed }) => [styles.listRow, pressed && styles.listRowPressed]}
             >
               <View style={styles.cardTop}>
@@ -140,12 +163,12 @@ export default function GroceryOverviewScreen() {
                 <Pressable
                   onPress={() => handleDelete(item)}
                   hitSlop={8}
-                  android_ripple={{ color: Colors.dangerSoft, borderless: true }}
+                  android_ripple={{ color: palette.dangerSoft, borderless: true }}
                 >
                   <MaterialCommunityIcons
                     name="trash-can-outline"
                     size={20}
-                    color={Colors.textMuted}
+                    color={palette.textMuted}
                   />
                 </Pressable>
               </View>
@@ -189,7 +212,7 @@ export default function GroceryOverviewScreen() {
                 <MaterialCommunityIcons
                   name="close"
                   size={24}
-                  color={Colors.textSecondary}
+                  color={palette.textSecondary}
                 />
               </Pressable>
             </View>
@@ -228,6 +251,24 @@ export default function GroceryOverviewScreen() {
               })}
             </View>
 
+            {kind !== 'general' ? (
+              <Pressable
+                onPress={() => setPrefillDefaults((v) => !v)}
+                style={styles.prefillRow}
+              >
+                <MaterialCommunityIcons
+                  name={prefillDefaults ? 'checkbox-marked' : 'checkbox-blank-outline'}
+                  size={22}
+                  color={prefillDefaults ? palette.primary : palette.textSecondary}
+                />
+                <Text style={styles.prefillText}>
+                  {kind === 'samagri'
+                    ? 'Pre-fill default Pooja Samagri items'
+                    : 'Pre-fill default Wedding Ration & Kirana items'}
+                </Text>
+              </Pressable>
+            ) : null}
+
             <View style={styles.modalBtns}>
               <Button
                 title={t('common.cancel')}
@@ -248,16 +289,16 @@ export default function GroceryOverviewScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   container: {
     paddingBottom: 0,
   },
   listGroup: {
     flexGrow: 0,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     overflow: 'hidden',
   },
   listContent: {
@@ -265,17 +306,17 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
     marginLeft: Spacing.lg,
   },
   listRow: {
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     gap: Spacing.sm,
   },
   listRowPressed: {
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
   },
   cardTop: {
     flexDirection: 'row',
@@ -293,7 +334,7 @@ const styles = StyleSheet.create({
   listTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   statsRow: {
     flexDirection: 'row',
@@ -303,26 +344,26 @@ const styles = StyleSheet.create({
   statsText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   costText: {
     fontSize: 14,
     fontWeight: '800',
-    color: Colors.primary,
+    color: palette.primary,
   },
   progressTrack: {
     height: 7,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
     borderRadius: Radius.pill,
-    backgroundColor: Colors.success,
+    backgroundColor: palette.success,
   },
   modalCard: {
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.xl,
@@ -337,12 +378,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 19,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   kindLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginBottom: 6,
   },
   kindRow: {
@@ -354,23 +395,36 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: Spacing.sm + 2,
     borderRadius: Radius.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1.2,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     alignItems: 'center',
   },
   kindBtnActive: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primarySoft,
+    borderColor: palette.primary,
   },
   kindBtnText: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   kindBtnTextActive: {
-    color: Colors.primary,
+    color: palette.primary,
     fontWeight: '700',
+  },
+  prefillRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    marginBottom: Spacing.lg,
+    paddingVertical: Spacing.xs,
+  },
+  prefillText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '600',
+    color: palette.text,
   },
   modalBtns: {
     flexDirection: 'row',

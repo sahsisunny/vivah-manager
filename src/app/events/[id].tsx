@@ -22,8 +22,10 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { format } from 'date-fns';
 import { RitualPatternBg } from '@/components/ui/RitualPatternBg';
-import { Colors, Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Radius, Shadows, Spacing } from '@/theme/tokens';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import {
   addChecklistItem,
   ChecklistItemRow,
@@ -70,6 +72,7 @@ export default function EventDetailScreen() {
   const refreshTick = useAppStore((s) => s.refreshTick);
   const bumpRefresh = useAppStore((s) => s.bumpRefresh);
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
 
   const [activeTab, setActiveTab] = useState<DetailTab>('info');
   const [loading, setLoading] = useState(true);
@@ -212,7 +215,7 @@ export default function EventDetailScreen() {
     return (
       <ScreenContainer>
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={Colors.primary} />
+          <ActivityIndicator size="large" color={palette.primary} />
         </View>
       </ScreenContainer>
     );
@@ -281,7 +284,7 @@ export default function EventDetailScreen() {
             <MaterialCommunityIcons
               name="calendar"
               size={15}
-              color={Colors.textSecondary}
+              color={palette.textSecondary}
             />
             <Text style={styles.metaText}>{formatDateFull(eventData.startAt)}</Text>
           </View>
@@ -289,7 +292,7 @@ export default function EventDetailScreen() {
             <MaterialCommunityIcons
               name="clock-outline"
               size={15}
-              color={Colors.textSecondary}
+              color={palette.textSecondary}
             />
             <Text style={styles.metaText}>
               {eventData.allDay === 1
@@ -325,7 +328,7 @@ export default function EventDetailScreen() {
             onPress={() => setActiveTab('guests')}
             style={styles.metricCell}
           >
-            <Text style={[styles.metricVal, { color: Colors.success }]}>
+            <Text style={[styles.metricVal, { color: palette.success }]}>
               {guestTotals.expectedHeads}
             </Text>
             <Text style={styles.metricLabel}>Heads</Text>
@@ -337,10 +340,10 @@ export default function EventDetailScreen() {
           {eventData.status !== 'done' && eventData.status !== 'cancelled' ? (
             <Pressable
               onPress={handleMarkDone}
-              style={[styles.pillAction, { backgroundColor: Colors.successSoft }]}
+              style={[styles.pillAction, { backgroundColor: palette.successSoft }]}
             >
-              <MaterialCommunityIcons name="check-circle-outline" size={16} color={Colors.success} />
-              <Text style={[styles.pillActionText, { color: Colors.success }]}>Done</Text>
+              <MaterialCommunityIcons name="check-circle-outline" size={16} color={palette.success} />
+              <Text style={[styles.pillActionText, { color: palette.success }]}>Done</Text>
             </Pressable>
           ) : null}
           <Pressable
@@ -353,18 +356,18 @@ export default function EventDetailScreen() {
           {eventData.status !== 'cancelled' ? (
             <Pressable
               onPress={handleCancelEvent}
-              style={[styles.pillAction, { backgroundColor: Colors.warningSoft }]}
+              style={[styles.pillAction, { backgroundColor: palette.warningSoft }]}
             >
-              <MaterialCommunityIcons name="close-circle-outline" size={16} color={Colors.warning} />
-              <Text style={[styles.pillActionText, { color: Colors.warning }]}>Cancel</Text>
+              <MaterialCommunityIcons name="close-circle-outline" size={16} color={palette.warning} />
+              <Text style={[styles.pillActionText, { color: palette.warning }]}>Cancel</Text>
             </Pressable>
           ) : null}
           <Pressable
             onPress={handleDeleteEvent}
-            style={[styles.pillAction, { backgroundColor: Colors.dangerSoft }]}
+            style={[styles.pillAction, { backgroundColor: palette.dangerSoft }]}
           >
-            <MaterialCommunityIcons name="trash-can-outline" size={16} color={Colors.danger} />
-            <Text style={[styles.pillActionText, { color: Colors.danger }]}>Delete</Text>
+            <MaterialCommunityIcons name="trash-can-outline" size={16} color={palette.danger} />
+            <Text style={[styles.pillActionText, { color: palette.danger }]}>Delete</Text>
           </Pressable>
         </View>
       </View>
@@ -424,7 +427,7 @@ export default function EventDetailScreen() {
               <MaterialCommunityIcons
                 name="map-marker-radius"
                 size={16}
-                color={Colors.primary}
+                color={palette.primary}
               />
               <Text style={styles.mapLinkText}>Open Map Link</Text>
             </Pressable>
@@ -447,7 +450,7 @@ export default function EventDetailScreen() {
               value={newItemTitle}
               onChangeText={setNewItemTitle}
               placeholder="Add checklist item..."
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={palette.textMuted}
               onSubmitEditing={handleAddChecklist}
             />
             <Button
@@ -477,7 +480,7 @@ export default function EventDetailScreen() {
                       <MaterialCommunityIcons
                         name={done ? 'checkbox-marked' : 'checkbox-blank-outline'}
                         size={24}
-                        color={done ? Colors.success : Colors.textSecondary}
+                        color={done ? palette.success : palette.textSecondary}
                       />
                       <Text
                         style={[
@@ -495,7 +498,7 @@ export default function EventDetailScreen() {
                       <MaterialCommunityIcons
                         name="trash-can-outline"
                         size={20}
-                        color={Colors.danger}
+                        color={palette.danger}
                       />
                     </Pressable>
                   </View>
@@ -518,13 +521,13 @@ export default function EventDetailScreen() {
               </View>
               <View style={styles.summaryCol}>
                 <Text style={styles.summaryLabel}>Paid</Text>
-                <Text style={[styles.summaryVal, { color: Colors.success }]}>
+                <Text style={[styles.summaryVal, { color: palette.success }]}>
                   {formatRupees(expenseTotals.paid)}
                 </Text>
               </View>
               <View style={styles.summaryCol}>
                 <Text style={styles.summaryLabel}>Balance</Text>
-                <Text style={[styles.summaryVal, { color: Colors.primary }]}>
+                <Text style={[styles.summaryVal, { color: palette.primary }]}>
                   {formatRupees(expenseTotals.balance)}
                 </Text>
               </View>
@@ -592,13 +595,13 @@ export default function EventDetailScreen() {
               </View>
               <View style={styles.summaryCol}>
                 <Text style={styles.summaryLabel}>Expected Heads</Text>
-                <Text style={[styles.summaryVal, { color: Colors.primary }]}>
+                <Text style={[styles.summaryVal, { color: palette.primary }]}>
                   {guestTotals.expectedHeads}
                 </Text>
               </View>
               <View style={styles.summaryCol}>
                 <Text style={styles.summaryLabel}>Confirmed</Text>
-                <Text style={[styles.summaryVal, { color: Colors.success }]}>
+                <Text style={[styles.summaryVal, { color: palette.success }]}>
                   {guestTotals.confirmedHeads}
                 </Text>
               </View>
@@ -646,7 +649,7 @@ export default function EventDetailScreen() {
               <MaterialCommunityIcons
                 name="message-text-outline"
                 size={32}
-                color={Colors.primary}
+                color={palette.primary}
               />
             </View>
             <Text style={styles.smsTitle}>Send Event Invites & Updates</Text>
@@ -666,7 +669,7 @@ export default function EventDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   center: {
     flex: 1,
     alignItems: 'center',
@@ -687,11 +690,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   titleHi: {
     fontSize: 15,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   metaRow: {
@@ -702,7 +705,7 @@ const styles = StyleSheet.create({
   },
   metaText: {
     fontSize: 14,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   badgeWrap: {
     marginTop: Spacing.sm,
@@ -724,21 +727,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   tabPillActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primary,
+    borderColor: palette.primary,
   },
   tabText: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   tabTextActive: {
-    color: Colors.textInverse,
+    color: palette.textInverse,
   },
   tabCard: {
     marginBottom: Spacing.lg,
@@ -746,19 +749,19 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.textMuted,
+    color: palette.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   sectionValue: {
     fontSize: 15,
     fontWeight: '600',
-    color: Colors.text,
+    color: palette.text,
     marginTop: 4,
   },
   sectionSub: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   mapLinkBtn: {
@@ -770,11 +773,11 @@ const styles = StyleSheet.create({
   mapLinkText: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.primary,
+    color: palette.primary,
   },
   divider: {
     height: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
     marginVertical: Spacing.md,
   },
   addChecklistRow: {
@@ -784,13 +787,13 @@ const styles = StyleSheet.create({
   },
   checklistInput: {
     flex: 1,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1.2,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     fontSize: 15,
-    color: Colors.text,
+    color: palette.text,
   },
   listItemCard: {
     marginBottom: Spacing.sm,
@@ -811,11 +814,11 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '600',
-    color: Colors.text,
+    color: palette.text,
   },
   checklistTitleDone: {
     textDecorationLine: 'line-through',
-    color: Colors.textMuted,
+    color: palette.textMuted,
   },
   summaryCard: {
     marginBottom: Spacing.md,
@@ -831,12 +834,12 @@ const styles = StyleSheet.create({
   summaryLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   summaryVal: {
     fontSize: 16,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
     marginTop: 2,
   },
   inlineBtn: {
@@ -854,11 +857,11 @@ const styles = StyleSheet.create({
   expenseTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   expenseSub: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   expenseRight: {
@@ -868,7 +871,7 @@ const styles = StyleSheet.create({
   expenseAmount: {
     fontSize: 15,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   guestRow: {
     flexDirection: 'row',
@@ -882,11 +885,11 @@ const styles = StyleSheet.create({
   guestName: {
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   guestSub: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   smsCenter: {
@@ -897,7 +900,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: palette.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.md,
@@ -905,11 +908,11 @@ const styles = StyleSheet.create({
   smsTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   smsSub: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     textAlign: 'center',
     marginTop: 4,
     marginBottom: Spacing.lg,
@@ -918,10 +921,10 @@ const styles = StyleSheet.create({
     minWidth: 200,
   },
   heroCard: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.xl,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     borderTopWidth: 4,
     padding: Spacing.lg,
     marginBottom: Spacing.md,
@@ -963,12 +966,12 @@ const styles = StyleSheet.create({
     marginTop: Spacing.md,
     paddingTop: Spacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: Colors.border,
+    borderTopColor: palette.border,
   },
   metricsStrip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     borderRadius: Radius.md,
     paddingVertical: Spacing.sm,
     marginTop: Spacing.md,
@@ -980,18 +983,18 @@ const styles = StyleSheet.create({
   metricVal: {
     fontSize: 15,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   metricLabel: {
     fontSize: 11,
     fontWeight: '600',
-    color: Colors.textMuted,
+    color: palette.textMuted,
     marginTop: 1,
   },
   metricDivider: {
     width: StyleSheet.hairlineWidth,
     height: 24,
-    backgroundColor: Colors.borderStrong,
+    backgroundColor: palette.borderStrong,
   },
   pillAction: {
     flexDirection: 'row',

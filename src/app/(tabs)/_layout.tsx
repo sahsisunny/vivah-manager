@@ -1,7 +1,6 @@
 import React from 'react';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useTranslation } from 'react-i18next';
-import { Colors } from '@/theme/tokens';
 import { useThemePalette } from '@/stores/useAppStore';
 
 export default function TabsLayout() {
@@ -11,8 +10,8 @@ export default function TabsLayout() {
   return (
     <NativeTabs
       tintColor={palette.primary}
-      iconColor={{ default: Colors.textMuted, selected: palette.primary }}
-      backgroundColor={Colors.surface}
+      iconColor={{ default: palette.textMuted, selected: palette.primary }}
+      backgroundColor={palette.surface}
     >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Icon

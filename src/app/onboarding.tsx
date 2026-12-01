@@ -13,12 +13,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Colors, Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { FormField } from '@/components/ui/FormField';
 import { MoneyInput } from '@/components/ui/MoneyInput';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import {
   createWeddingWithSeeds,
   type CreateWeddingMemberInput,
@@ -63,6 +65,8 @@ function parseYyyyMmDd(value: string): number | null {
 export default function OnboardingScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const lang = useAppStore((s) => s.lang);
   const setActiveWedding = useAppStore((s) => s.setActiveWedding);
 
@@ -239,7 +243,7 @@ export default function OnboardingScreen() {
               <MaterialCommunityIcons
                 name="flower-tulip"
                 size={16}
-                color={Colors.primary}
+                color={palette.primary}
               />
               <Text style={styles.brandPillText}>{t('onboarding.welcome')}</Text>
             </View>
@@ -266,7 +270,7 @@ export default function OnboardingScreen() {
                   <MaterialCommunityIcons
                     name="heart-multiple"
                     size={36}
-                    color={Colors.primary}
+                    color={palette.primary}
                   />
                 </View>
                 <Text style={styles.heroTitle}>{t('onboarding.welcome')}</Text>
@@ -289,7 +293,7 @@ export default function OnboardingScreen() {
                       <MaterialCommunityIcons
                         name="check-circle"
                         size={22}
-                        color={Colors.primary}
+                        color={palette.primary}
                       />
                     )}
                   </View>
@@ -311,7 +315,7 @@ export default function OnboardingScreen() {
                       <MaterialCommunityIcons
                         name="check-circle"
                         size={22}
-                        color={Colors.primary}
+                        color={palette.primary}
                       />
                     )}
                   </View>
@@ -390,7 +394,7 @@ export default function OnboardingScreen() {
                     <MaterialCommunityIcons
                       name="account-heart"
                       size={18}
-                      color={mySide === 'ladki' ? Colors.primary : Colors.textMuted}
+                      color={mySide === 'ladki' ? palette.primary : palette.textMuted}
                     />
                     <Text
                       style={[
@@ -412,7 +416,7 @@ export default function OnboardingScreen() {
                     <MaterialCommunityIcons
                       name="account-tie"
                       size={18}
-                      color={mySide === 'ladka' ? Colors.primary : Colors.textMuted}
+                      color={mySide === 'ladka' ? palette.primary : palette.textMuted}
                     />
                     <Text
                       style={[
@@ -498,7 +502,7 @@ export default function OnboardingScreen() {
                           <MaterialCommunityIcons
                             name="calendar-clock"
                             size={14}
-                            color={Colors.textMuted}
+                            color={palette.textMuted}
                           />
                           <Text style={styles.ritualDateText}>
                             {dateLabel} •{' '}
@@ -523,7 +527,7 @@ export default function OnboardingScreen() {
                           <MaterialCommunityIcons
                             name="check"
                             size={16}
-                            color={Colors.textInverse}
+                            color={palette.textInverse}
                           />
                         )}
                       </View>
@@ -549,14 +553,14 @@ export default function OnboardingScreen() {
                   <Card
                     key={helper.key}
                     style={styles.helperCard}
-                    accentColor={isOwner ? Colors.primary : Colors.accent}
+                    accentColor={isOwner ? palette.primary : palette.accent}
                   >
                     <View style={styles.helperCardHeader}>
                       <View style={styles.helperTitleRow}>
                         <MaterialCommunityIcons
                           name={isOwner ? 'crown' : 'account-plus'}
                           size={18}
-                          color={isOwner ? Colors.primary : Colors.accent}
+                          color={isOwner ? palette.primary : palette.accent}
                         />
                         <Text style={styles.helperIndex}>
                           {isOwner
@@ -577,7 +581,7 @@ export default function OnboardingScreen() {
                           <MaterialCommunityIcons
                             name="close-circle-outline"
                             size={22}
-                            color={Colors.danger}
+                            color={palette.danger}
                           />
                         </Pressable>
                       )}
@@ -660,10 +664,10 @@ export default function OnboardingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
   },
   flex: {
     flex: 1,
@@ -672,9 +676,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.sm,
     paddingBottom: Spacing.md,
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: palette.border,
   },
   topRow: {
     flexDirection: 'row',
@@ -686,7 +690,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: palette.primarySoft,
     paddingHorizontal: Spacing.md,
     paddingVertical: 4,
     borderRadius: Radius.pill,
@@ -694,22 +698,22 @@ const styles = StyleSheet.create({
   brandPillText: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.primary,
+    color: palette.primary,
   },
   stepLabel: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   progressTrack: {
     height: 6,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
     borderRadius: Radius.pill,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    backgroundColor: Colors.primary,
+    backgroundColor: palette.primary,
     borderRadius: Radius.pill,
   },
   scrollContent: {
@@ -721,7 +725,7 @@ const styles = StyleSheet.create({
   },
   heroBanner: {
     alignItems: 'center',
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: palette.primarySoft,
     borderRadius: Radius.xl,
     paddingVertical: Spacing.xxl,
     paddingHorizontal: Spacing.lg,
@@ -733,7 +737,7 @@ const styles = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.md,
@@ -742,12 +746,12 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontSize: 26,
     fontWeight: '800',
-    color: Colors.primary,
+    color: palette.primary,
     textAlign: 'center',
   },
   heroSubtitle: {
     fontSize: 14,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     textAlign: 'center',
     marginTop: 6,
     lineHeight: 20,
@@ -755,23 +759,23 @@ const styles = StyleSheet.create({
   sectionPrompt: {
     fontSize: 16,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
     marginTop: Spacing.xs,
   },
   langGrid: {
     gap: Spacing.md,
   },
   langCard: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     padding: Spacing.lg,
     borderWidth: 1.5,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     ...Shadows.card,
   },
   langCardActive: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.primarySoft,
+    borderColor: palette.primary,
+    backgroundColor: palette.primarySoft,
   },
   langCardTop: {
     flexDirection: 'row',
@@ -782,20 +786,20 @@ const styles = StyleSheet.create({
   langNative: {
     fontSize: 22,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   langDesc: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   stepHeading: {
     fontSize: 21,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   stepSub: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     lineHeight: 19,
   },
   formCard: {
@@ -811,7 +815,7 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginBottom: 6,
   },
   sideToggleRow: {
@@ -829,20 +833,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1.5,
-    borderColor: Colors.borderStrong,
-    backgroundColor: Colors.surface,
+    borderColor: palette.borderStrong,
+    backgroundColor: palette.surface,
   },
   sideOptionActive: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.primarySoft,
+    borderColor: palette.primary,
+    backgroundColor: palette.primarySoft,
   },
   sideOptionText: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   sideOptionTextActive: {
-    color: Colors.primary,
+    color: palette.primary,
   },
   ritualHeaderRow: {
     flexDirection: 'row',
@@ -851,7 +855,7 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   countBadge: {
-    backgroundColor: Colors.accentSoft,
+    backgroundColor: palette.accentSoft,
     paddingHorizontal: Spacing.md,
     paddingVertical: 6,
     borderRadius: Radius.pill,
@@ -859,7 +863,7 @@ const styles = StyleSheet.create({
   countBadgeText: {
     fontSize: 13,
     fontWeight: '800',
-    color: Colors.gold,
+    color: palette.gold,
   },
   ritualList: {
     gap: Spacing.sm,
@@ -868,16 +872,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.md,
     padding: Spacing.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     borderLeftWidth: 4,
     ...Shadows.card,
   },
   ritualCardSelected: {
-    borderColor: Colors.primary,
+    borderColor: palette.primary,
     backgroundColor: '#FFF9FA',
   },
   ritualInfo: {
@@ -887,11 +891,11 @@ const styles = StyleSheet.create({
   ritualTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   ritualSecondary: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   ritualDateRow: {
@@ -903,21 +907,21 @@ const styles = StyleSheet.create({
   ritualDateText: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.textMuted,
+    color: palette.textMuted,
   },
   checkbox: {
     width: 24,
     height: 24,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
   },
   checkboxChecked: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primary,
+    borderColor: palette.primary,
   },
   helperCard: {
     marginBottom: Spacing.xs,
@@ -936,7 +940,7 @@ const styles = StyleSheet.create({
   helperIndex: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   addHelperBtn: {
     marginTop: Spacing.xs,
@@ -946,9 +950,9 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: palette.border,
   },
   backBtn: {
     minWidth: 100,

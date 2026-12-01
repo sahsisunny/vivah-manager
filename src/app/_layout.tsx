@@ -7,8 +7,15 @@ import '@/i18n';
 import { initDatabase } from '@/db/client';
 import { getActiveWeddingId, getSetting, getWedding, listWeddings } from '@/repositories/weddingRepo';
 import { GuestSideMode, useAppStore, useThemePalette } from '@/stores/useAppStore';
-import { MotifId, PaletteId, THEME_PALETTES } from '@/theme/palettes';
-import { Colors } from '@/theme/tokens';
+import {
+  MotifId,
+  PaletteId,
+  THEME_PALETTES,
+  ThemeMode,
+  ThemePalette,
+} from '@/theme/palettes';
+import { Spacing } from '@/theme/tokens';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { authenticateBiometric, hasPin, verifyPin } from '@/adapters/auth';
 import { PinLockModal } from '@/components/ui/PinLockModal';
 import { AnimatedSplash } from '@/components/ui/AnimatedSplash';
@@ -30,9 +37,11 @@ export default function RootLayout() {
     setLocked,
     setPaletteId,
     setMotifId,
+    setThemeMode,
     setGuestSideMode,
   } = useAppStore();
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
 
   useEffect(() => {
     let mounted = true;
@@ -55,9 +64,10 @@ export default function RootLayout() {
           }
         }
 
-        const [savedPalette, savedMotif] = await Promise.all([
+        const [savedPalette, savedMotif, savedThemeMode] = await Promise.all([
           getSetting('theme_palette'),
           getSetting('bg_motif'),
+          getSetting('theme_mode'),
         ]);
         if (mounted && savedPalette && savedPalette in THEME_PALETTES) {
           setPaletteId(savedPalette as PaletteId);
@@ -68,6 +78,13 @@ export default function RootLayout() {
           ['ganesh', 'radha_krishna', 'mandala', 'none'].includes(savedMotif)
         ) {
           setMotifId(savedMotif as MotifId);
+        }
+        if (
+          mounted &&
+          savedThemeMode &&
+          ['default', 'light', 'dark'].includes(savedThemeMode)
+        ) {
+          setThemeMode(savedThemeMode as ThemeMode);
         }
 
         if (mounted) {
@@ -127,7 +144,7 @@ export default function RootLayout() {
   if (!isReady) {
     return (
       <View style={styles.splash}>
-        <ActivityIndicator size="large" color={Colors.primary} />
+        <ActivityIndicator size="large" color={palette.primary} />
         <Text style={styles.splashText}>Vivah Manager</Text>
       </View>
     );
@@ -135,11 +152,11 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
+      <StatusBar style={palette.isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: palette.background },
-          headerTintColor: Colors.text,
+          headerTintColor: palette.text,
           headerTitleStyle: { fontWeight: '700' },
           headerShadowVisible: false,
           headerBackButtonDisplayMode: 'minimal',
@@ -175,7 +192,6 @@ export default function RootLayout() {
         <Stack.Screen name="settings/trash" options={{ title: 'Trash' }} />
         <Stack.Screen name="invitation/index" options={{ title: 'Nimantran Patrika' }} />
         <Stack.Screen name="vehicles/index" options={{ title: 'Vehicles & Drivers' }} />
-        <Stack.Screen name="cashbook/index" options={{ title: 'Cash & Per-Plate' }} />
         <Stack.Screen name="sync/index" options={{ title: 'Bluetooth & Nearby Sync' }} />
       </Stack>
 
@@ -190,18 +206,18 @@ export default function RootLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => ({
   splash: {
     flex: 1,
-    backgroundColor: Colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
+    backgroundColor: palette.background,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    gap: Spacing.md,
   },
   splashText: {
     fontSize: 20,
-    fontWeight: '800',
-    color: Colors.primary,
+    fontWeight: '800' as const,
+    color: palette.primary,
   },
 });
 

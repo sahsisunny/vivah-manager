@@ -14,7 +14,9 @@ import {
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -24,7 +26,7 @@ import { MoneyInput } from '@/components/ui/MoneyInput';
 import { NativeSegmentedControl } from '@/components/ui/NativeSegmentedControl';
 import { PinLockModal } from '@/components/ui/PinLockModal';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { authenticateBiometric, hasPin, verifyPin } from '@/adapters/auth';
 import { getSetting } from '@/repositories/weddingRepo';
 import {
@@ -56,6 +58,8 @@ function getInitials(name: string): string {
 export default function VyavharScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const activeWeddingId = useAppStore((s) => s.activeWeddingId);
   const vyavharUnlocked = useAppStore((s) => s.vyavharUnlocked);
   const setVyavharUnlocked = useAppStore((s) => s.setVyavharUnlocked);
@@ -305,7 +309,7 @@ export default function VyavharScreen() {
                 <MaterialCommunityIcons
                   name="check-circle"
                   size={18}
-                  color={Colors.success}
+                  color={palette.success}
                 />
                 <Text style={styles.savedBannerText}>{savedBanner}</Text>
               </View>
@@ -325,9 +329,9 @@ export default function VyavharScreen() {
                         styles.toggleBtn,
                         active && {
                           backgroundColor:
-                            dir === 'received' ? Colors.successSoft : Colors.warningSoft,
+                            dir === 'received' ? palette.successSoft : palette.warningSoft,
                           borderColor:
-                            dir === 'received' ? Colors.success : Colors.warning,
+                            dir === 'received' ? palette.success : palette.warning,
                         },
                       ]}
                     >
@@ -337,16 +341,16 @@ export default function VyavharScreen() {
                         color={
                           active
                             ? dir === 'received'
-                              ? Colors.success
-                              : Colors.warning
-                            : Colors.textSecondary
+                              ? palette.success
+                              : palette.warning
+                            : palette.textSecondary
                         }
                       />
                       <Text
                         style={[
                           styles.toggleText,
                           active && {
-                            color: dir === 'received' ? Colors.success : Colors.warning,
+                            color: dir === 'received' ? palette.success : palette.warning,
                             fontWeight: '700',
                           },
                         ]}
@@ -372,12 +376,12 @@ export default function VyavharScreen() {
                       <MaterialCommunityIcons
                         name={k === 'cash' ? 'cash' : 'gift-outline'}
                         size={18}
-                        color={active ? Colors.primary : Colors.textSecondary}
+                        color={active ? palette.primary : palette.textSecondary}
                       />
                       <Text
                         style={[
                           styles.toggleText,
-                          active && { color: Colors.primary, fontWeight: '700' },
+                          active && { color: palette.primary, fontWeight: '700' },
                         ]}
                       >
                         {k === 'cash' ? t('vyavhar.cash') : t('vyavhar.gift')}
@@ -466,14 +470,14 @@ export default function VyavharScreen() {
             <View style={styles.summaryRow}>
               <View style={styles.summaryItem}>
                 <Text style={styles.summaryLabel}>Received</Text>
-                <Text style={[styles.summaryVal, { color: Colors.success }]}>
+                <Text style={[styles.summaryVal, { color: palette.success }]}>
                   {formatRupees(summary.totalReceivedPaise)}
                 </Text>
               </View>
               <View style={styles.summaryDivider} />
               <View style={styles.summaryItem}>
                 <Text style={styles.summaryLabel}>Given</Text>
-                <Text style={[styles.summaryVal, { color: Colors.warning }]}>
+                <Text style={[styles.summaryVal, { color: palette.warning }]}>
                   {formatRupees(summary.totalGivenPaise)}
                 </Text>
               </View>
@@ -483,7 +487,7 @@ export default function VyavharScreen() {
                 <Text
                   style={[
                     styles.summaryVal,
-                    { color: summary.netPaise >= 0 ? Colors.primary : Colors.danger },
+                    { color: summary.netPaise >= 0 ? palette.primary : palette.danger },
                   ]}
                 >
                   {formatRupees(summary.netPaise)}
@@ -493,20 +497,20 @@ export default function VyavharScreen() {
           </Card>
 
           <View style={styles.searchWrap}>
-            <MaterialCommunityIcons name="magnify" size={20} color={Colors.textMuted} />
+            <MaterialCommunityIcons name="magnify" size={20} color={palette.textMuted} />
             <TextInput
               style={styles.searchInput}
               value={search}
               onChangeText={setSearch}
               placeholder="Search person, village, gift..."
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={palette.textMuted}
             />
             {search ? (
               <Pressable onPress={() => setSearch('')} hitSlop={8}>
                 <MaterialCommunityIcons
                   name="close-circle"
                   size={18}
-                  color={Colors.textMuted}
+                  color={palette.textMuted}
                 />
               </Pressable>
             ) : null}
@@ -543,10 +547,10 @@ export default function VyavharScreen() {
               return (
                 <Pressable
                   onPress={() => openEditModal(item)}
-                  android_ripple={{ color: Colors.primarySoft }}
+                  android_ripple={{ color: palette.primarySoft }}
                   style={({ pressed }) => [
                     styles.waRow,
-                    pressed && { backgroundColor: Colors.surfaceAlt },
+                    pressed && { backgroundColor: palette.surfaceAlt },
                   ]}
                 >
                   <View
@@ -554,15 +558,15 @@ export default function VyavharScreen() {
                       styles.avatarCircle,
                       {
                         backgroundColor: isReceived
-                          ? Colors.successSoft
-                          : Colors.warningSoft,
+                          ? palette.successSoft
+                          : palette.warningSoft,
                       },
                     ]}
                   >
                     <Text
                       style={[
                         styles.avatarInitials,
-                        { color: isReceived ? Colors.success : Colors.warning },
+                        { color: isReceived ? palette.success : palette.warning },
                       ]}
                     >
                       {getInitials(item.personName)}
@@ -583,7 +587,7 @@ export default function VyavharScreen() {
                       <Text
                         style={[
                           styles.waAmount,
-                          { color: isReceived ? Colors.success : Colors.warning },
+                          { color: isReceived ? palette.success : palette.warning },
                         ]}
                       >
                         {isReceived ? '+' : '-'}
@@ -594,7 +598,7 @@ export default function VyavharScreen() {
                         <MaterialCommunityIcons
                           name="gift-outline"
                           size={13}
-                          color={Colors.info}
+                          color={palette.info}
                         />
                         <Text style={styles.giftPillText} numberOfLines={1}>
                           {item.giftDesc || 'Gift'}
@@ -605,7 +609,7 @@ export default function VyavharScreen() {
                       <MaterialCommunityIcons
                         name="trash-can-outline"
                         size={18}
-                        color={Colors.textMuted}
+                        color={palette.textMuted}
                       />
                     </Pressable>
                   </View>
@@ -643,15 +647,15 @@ export default function VyavharScreen() {
                     styles.avatarCircle,
                     {
                       backgroundColor: netPositive
-                        ? Colors.primarySoft
-                        : Colors.successSoft,
+                        ? palette.primarySoft
+                        : palette.successSoft,
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.avatarInitials,
-                      { color: netPositive ? Colors.primary : Colors.success },
+                      { color: netPositive ? palette.primary : palette.success },
                     ]}
                   >
                     {getInitials(item.personName)}
@@ -681,7 +685,7 @@ export default function VyavharScreen() {
                   <Text
                     style={[
                       styles.waAmount,
-                      { color: netPositive ? Colors.primary : Colors.success },
+                      { color: netPositive ? palette.primary : palette.success },
                     ]}
                   >
                     {formatRupees(item.netPaise)}
@@ -706,7 +710,7 @@ export default function VyavharScreen() {
                 <MaterialCommunityIcons
                   name="close"
                   size={24}
-                  color={Colors.textSecondary}
+                  color={palette.textSecondary}
                 />
               </Pressable>
             </View>
@@ -727,9 +731,9 @@ export default function VyavharScreen() {
                         styles.toggleBtn,
                         active && {
                           backgroundColor:
-                            dir === 'received' ? Colors.successSoft : Colors.warningSoft,
+                            dir === 'received' ? palette.successSoft : palette.warningSoft,
                           borderColor:
-                            dir === 'received' ? Colors.success : Colors.warning,
+                            dir === 'received' ? palette.success : palette.warning,
                         },
                       ]}
                     >
@@ -739,16 +743,16 @@ export default function VyavharScreen() {
                         color={
                           active
                             ? dir === 'received'
-                              ? Colors.success
-                              : Colors.warning
-                            : Colors.textSecondary
+                              ? palette.success
+                              : palette.warning
+                            : palette.textSecondary
                         }
                       />
                       <Text
                         style={[
                           styles.toggleText,
                           active && {
-                            color: dir === 'received' ? Colors.success : Colors.warning,
+                            color: dir === 'received' ? palette.success : palette.warning,
                             fontWeight: '700',
                           },
                         ]}
@@ -773,12 +777,12 @@ export default function VyavharScreen() {
                       <MaterialCommunityIcons
                         name={k === 'cash' ? 'cash' : 'gift-outline'}
                         size={18}
-                        color={active ? Colors.primary : Colors.textSecondary}
+                        color={active ? palette.primary : palette.textSecondary}
                       />
                       <Text
                         style={[
                           styles.toggleText,
-                          active && { color: Colors.primary, fontWeight: '700' },
+                          active && { color: palette.primary, fontWeight: '700' },
                         ]}
                       >
                         {k === 'cash' ? t('vyavhar.cash') : t('vyavhar.gift')}
@@ -869,7 +873,7 @@ export default function VyavharScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   container: {
     paddingBottom: 0,
   },
@@ -883,7 +887,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: Colors.successSoft,
+    backgroundColor: palette.successSoft,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
@@ -892,7 +896,7 @@ const styles = StyleSheet.create({
   savedBannerText: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.success,
+    color: palette.success,
   },
   entryCard: {
     gap: Spacing.xs,
@@ -900,7 +904,7 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginBottom: 6,
   },
   toggleRow: {
@@ -916,18 +920,18 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: Spacing.sm + 2,
     borderRadius: Radius.md,
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
     borderWidth: 1.2,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
   },
   toggleBtnPrimary: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primarySoft,
+    borderColor: palette.primary,
   },
   toggleText: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   rowTwo: {
     flexDirection: 'row',
@@ -939,7 +943,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.danger,
+    color: palette.danger,
     marginBottom: Spacing.sm,
   },
   saveBtn: {
@@ -961,7 +965,7 @@ const styles = StyleSheet.create({
   summaryLabel: {
     fontSize: 11,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   summaryVal: {
     fontSize: 16,
@@ -971,14 +975,14 @@ const styles = StyleSheet.create({
   summaryDivider: {
     width: 1,
     height: 28,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
   },
   searchWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     height: 44,
@@ -988,15 +992,15 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: Colors.text,
+    color: palette.text,
     paddingVertical: 0,
   },
   groupedList: {
     flexGrow: 0,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     overflow: 'hidden',
   },
   groupedListContent: {
@@ -1007,7 +1011,7 @@ const styles = StyleSheet.create({
   },
   hairlineDivider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
     marginLeft: Spacing.lg + 42 + Spacing.md,
   },
   waRow: {
@@ -1016,7 +1020,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
     gap: Spacing.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
   },
   avatarCircle: {
     width: 42,
@@ -1036,15 +1040,15 @@ const styles = StyleSheet.create({
   waName: {
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   waMeta: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   waSubMeta: {
     fontSize: 11,
-    color: Colors.textMuted,
+    color: palette.textMuted,
     marginTop: 1,
   },
   waRight: {
@@ -1060,7 +1064,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: Colors.infoSoft,
+    backgroundColor: palette.infoSoft,
     paddingHorizontal: Spacing.sm,
     paddingVertical: 4,
     borderRadius: Radius.pill,
@@ -1069,18 +1073,18 @@ const styles = StyleSheet.create({
   giftPillText: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.info,
+    color: palette.info,
   },
   returnBalanceWrap: {
     alignItems: 'flex-end',
   },
   returnBalanceLabel: {
     fontSize: 11,
-    color: Colors.textMuted,
+    color: palette.textMuted,
     fontWeight: '600',
   },
   modalCard: {
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.xl,
@@ -1096,7 +1100,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 19,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   modalBtns: {
     flexDirection: 'row',

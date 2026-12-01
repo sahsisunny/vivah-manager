@@ -1,6 +1,9 @@
 import React from 'react';
-import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Text, TextInput, TextInputProps, View } from 'react-native';
+import { Radius, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemePalette } from '@/stores/useAppStore';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 
 interface FormFieldProps extends TextInputProps {
   label: string;
@@ -8,12 +11,14 @@ interface FormFieldProps extends TextInputProps {
 }
 
 export function FormField({ label, error, style, ...rest }: FormFieldProps) {
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
         style={[styles.input, error ? styles.inputError : null, style]}
-        placeholderTextColor={Colors.textMuted}
+        placeholderTextColor={palette.textMuted}
         {...rest}
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -21,34 +26,33 @@ export function FormField({ label, error, style, ...rest }: FormFieldProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => ({
   container: {
     marginBottom: Spacing.md,
   },
   label: {
     fontSize: 14,
-    fontWeight: '600',
-    color: Colors.textSecondary,
+    fontWeight: '600' as const,
+    color: palette.textSecondary,
     marginBottom: 6,
   },
   input: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1.2,
-    borderColor: Colors.borderStrong,
+    borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.md,
     fontSize: 16,
-    color: Colors.text,
+    color: palette.text,
     minHeight: 48,
   },
   inputError: {
-    borderColor: Colors.danger,
+    borderColor: palette.danger,
   },
   error: {
     fontSize: 12,
-    color: Colors.danger,
+    color: palette.danger,
     marginTop: 4,
   },
 });
-

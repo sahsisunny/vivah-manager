@@ -1,6 +1,9 @@
 import React from 'react';
 import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
-import { Colors, Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemePalette } from '@/stores/useAppStore';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 
 interface CardProps {
   children: React.ReactNode;
@@ -11,6 +14,9 @@ interface CardProps {
 }
 
 export function Card({ children, onPress, style, accentColor, padded = true }: CardProps) {
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
+
   const content = (
     <View
       style={[
@@ -29,7 +35,7 @@ export function Card({ children, onPress, style, accentColor, padded = true }: C
       <Pressable
         onPress={onPress}
         style={({ pressed }) => [pressed && styles.pressed]}
-        android_ripple={{ color: Colors.primarySoft }}
+        android_ripple={{ color: palette.primarySoft }}
       >
         {content}
       </Pressable>
@@ -39,12 +45,12 @@ export function Card({ children, onPress, style, accentColor, padded = true }: C
   return content;
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => ({
   card: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     ...Shadows.card,
   },
   padded: {
@@ -55,4 +61,3 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.99 }],
   },
 });
-

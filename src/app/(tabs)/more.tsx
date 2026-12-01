@@ -3,10 +3,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { NativeListRow } from '@/components/ui/NativeListRow';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 
 interface MenuItem {
   title: string;
@@ -19,7 +21,6 @@ interface MenuItem {
     | '/sms'
     | '/invitation'
     | '/vehicles'
-    | '/cashbook'
     | '/export'
     | '/import'
     | '/sync'
@@ -32,6 +33,8 @@ interface MenuItem {
 export default function MoreScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const activeWedding = useAppStore((s) => s.activeWedding);
 
   const primaryGroup: MenuItem[] = [
@@ -40,64 +43,56 @@ export default function MoreScreen() {
       subtitle: 'Shagun, gifts & return ledger',
       route: '/vyavhar',
       icon: 'notebook-outline',
-      iconColor: Colors.primary,
-      iconBg: Colors.primarySoft,
+      iconColor: palette.primary,
+      iconBg: palette.primarySoft,
     },
     {
       title: t('more.grocery'),
       subtitle: 'Catering, pooja samagri & scaling',
       route: '/grocery',
       icon: 'basket-outline',
-      iconColor: Colors.accent,
-      iconBg: Colors.accentSoft,
+      iconColor: palette.accent,
+      iconBg: palette.accentSoft,
     },
     {
       title: t('more.vendors'),
       subtitle: 'Caterer, tent, pandit & quick call',
       route: '/vendors',
       icon: 'storefront-outline',
-      iconColor: Colors.info,
-      iconBg: Colors.infoSoft,
+      iconColor: palette.info,
+      iconBg: palette.infoSoft,
     },
     {
       title: t('more.tasks'),
       subtitle: 'Family responsibilities & due dates',
       route: '/tasks',
       icon: 'checkbox-marked-circle-outline',
-      iconColor: Colors.success,
-      iconBg: Colors.successSoft,
+      iconColor: palette.success,
+      iconBg: palette.successSoft,
     },
     {
       title: t('more.sms'),
       subtitle: 'Bulk invitations & ritual reminders',
       route: '/sms',
       icon: 'message-text-outline',
-      iconColor: Colors.gold,
-      iconBg: Colors.warningSoft,
+      iconColor: palette.gold,
+      iconBg: palette.warningSoft,
     },
     {
       title: 'Nimantran Patrika',
       subtitle: 'Digital wedding card PDF & WhatsApp share',
       route: '/invitation',
       icon: 'card-text-outline',
-      iconColor: Colors.primary,
-      iconBg: Colors.primarySoft,
+      iconColor: palette.primary,
+      iconBg: palette.primarySoft,
     },
     {
       title: 'Vehicles & Drivers',
       subtitle: 'Baraat, Vidai & station pickup cars',
       route: '/vehicles',
       icon: 'car-multiple',
-      iconColor: Colors.info,
-      iconBg: Colors.infoSoft,
-    },
-    {
-      title: 'Cash & Per-Plate',
-      subtitle: 'Cash-in-hand wallet & catering cost/head',
-      route: '/cashbook',
-      icon: 'cash-register',
-      iconColor: Colors.success,
-      iconBg: Colors.successSoft,
+      iconColor: palette.info,
+      iconBg: palette.infoSoft,
     },
   ];
 
@@ -107,32 +102,32 @@ export default function MoreScreen() {
       subtitle: 'Sync wedding data to another phone offline',
       route: '/sync',
       icon: 'bluetooth-transfer',
-      iconColor: Colors.info,
-      iconBg: Colors.infoSoft,
+      iconColor: palette.info,
+      iconBg: palette.infoSoft,
     },
     {
       title: t('more.exportBackup'),
       subtitle: 'Excel/CSV reports & offline backups',
       route: '/export',
       icon: 'cloud-download-outline',
-      iconColor: Colors.info,
-      iconBg: Colors.infoSoft,
+      iconColor: palette.info,
+      iconBg: palette.infoSoft,
     },
     {
       title: t('more.importExcel'),
       subtitle: 'Import guests, vyavhar & grocery sheets',
       route: '/import',
       icon: 'file-excel-outline',
-      iconColor: Colors.success,
-      iconBg: Colors.successSoft,
+      iconColor: palette.success,
+      iconBg: palette.successSoft,
     },
     {
       title: t('more.settings'),
       subtitle: 'Language, PIN lock, switch wedding & trash',
       route: '/settings',
       icon: 'cog-outline',
-      iconColor: Colors.textSecondary,
-      iconBg: Colors.surfaceAlt,
+      iconColor: palette.textSecondary,
+      iconBg: palette.surfaceAlt,
     },
   ];
 
@@ -145,7 +140,7 @@ export default function MoreScreen() {
               <MaterialCommunityIcons
                 name="heart-multiple"
                 size={26}
-                color={Colors.primary}
+                color={palette.primary}
               />
             </View>
             <View style={styles.profileText}>
@@ -194,17 +189,17 @@ export default function MoreScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   scrollContent: {
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.sm,
     paddingBottom: Spacing.xxl * 2,
   },
   profileGroup: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     marginBottom: Spacing.lg,
     overflow: 'hidden',
   },
@@ -218,7 +213,7 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 27,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: palette.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -228,26 +223,26 @@ const styles = StyleSheet.create({
   weddingTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   weddingMeta: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   sectionLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.textMuted,
+    color: palette.textMuted,
     letterSpacing: 0.6,
     marginBottom: 6,
     marginLeft: 4,
   },
   groupCard: {
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     marginBottom: Spacing.lg,
     overflow: 'hidden',
   },

@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Shadows } from '@/theme/tokens';
+import { Shadows } from '@/theme/tokens';
 import { useThemePalette } from '@/stores/useAppStore';
 
 interface NativeFabProps {
@@ -35,7 +35,7 @@ export function NativeFab({
         pressed && styles.pressed,
       ]}
     >
-      <MaterialCommunityIcons name={icon} size={26} color={Colors.textInverse} />
+      <MaterialCommunityIcons name={icon} size={26} color={palette.textInverse} />
     </Pressable>
   );
 }
@@ -47,7 +47,6 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 18,
-    backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 100,

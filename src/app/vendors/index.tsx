@@ -11,7 +11,9 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -19,7 +21,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
 import { NativeFab } from '@/components/ui/NativeFab';
-import { useAppStore } from '@/stores/useAppStore';
+import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import {
   createVendor,
   DEFAULT_SERVICE_TYPES,
@@ -38,6 +40,8 @@ type ServiceTypeKey = string;
 
 export default function VendorsScreen() {
   const { activeWeddingId, refreshTick, bumpRefresh } = useAppStore();
+  const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const [vendors, setVendors] = useState<VendorRow[]>([]);
   const [serviceTypes, setServiceTypes] = useState<ServiceTypeOption[]>(DEFAULT_SERVICE_TYPES);
   const [typesModalVisible, setTypesModalVisible] = useState(false);
@@ -197,7 +201,7 @@ export default function VendorsScreen() {
             key={idx}
             name={idx <= val ? 'star' : 'star-outline'}
             size={16}
-            color={idx <= val ? Colors.accent : Colors.borderStrong}
+            color={idx <= val ? palette.accent : palette.borderStrong}
           />
         ))}
       </View>
@@ -208,17 +212,17 @@ export default function VendorsScreen() {
     <ScreenContainer>
       <View style={styles.topBar}>
         <View style={styles.searchWrap}>
-          <MaterialCommunityIcons name="magnify" size={20} color={Colors.textMuted} />
+          <MaterialCommunityIcons name="magnify" size={20} color={palette.textMuted} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search vendors, service, city..."
-            placeholderTextColor={Colors.textMuted}
+            placeholderTextColor={palette.textMuted}
             value={search}
             onChangeText={setSearch}
           />
           {search ? (
             <Pressable onPress={() => setSearch('')} hitSlop={8}>
-              <MaterialCommunityIcons name="close-circle" size={18} color={Colors.textMuted} />
+              <MaterialCommunityIcons name="close-circle" size={18} color={palette.textMuted} />
             </Pressable>
           ) : null}
         </View>
@@ -248,8 +252,8 @@ export default function VendorsScreen() {
           onPress={() => setTypesModalVisible(true)}
           style={[styles.chip, { borderStyle: 'dashed', flexDirection: 'row', alignItems: 'center', gap: 4 }]}
         >
-          <MaterialCommunityIcons name="pencil-outline" size={14} color={Colors.primary} />
-          <Text style={[styles.chipText, { color: Colors.primary }]}>Edit Types</Text>
+          <MaterialCommunityIcons name="pencil-outline" size={14} color={palette.primary} />
+          <Text style={[styles.chipText, { color: palette.primary }]}>Edit Types</Text>
         </Pressable>
       </ScrollView>
 
@@ -274,7 +278,7 @@ export default function VendorsScreen() {
         renderItem={({ item }) => (
           <Pressable
             onPress={() => openEditModal(item)}
-            android_ripple={{ color: Colors.primarySoft }}
+            android_ripple={{ color: palette.primarySoft }}
             style={({ pressed }) => [styles.vendorRow, pressed && styles.vendorRowPressed]}
           >
             <View style={styles.cardHeader}>
@@ -293,14 +297,14 @@ export default function VendorsScreen() {
                   <MaterialCommunityIcons
                     name="pencil-outline"
                     size={20}
-                    color={Colors.textSecondary}
+                    color={palette.textSecondary}
                   />
                 </Pressable>
                 <Pressable onPress={() => handleDelete(item)} hitSlop={8}>
                   <MaterialCommunityIcons
                     name="trash-can-outline"
                     size={20}
-                    color={Colors.danger}
+                    color={palette.danger}
                   />
                 </Pressable>
               </View>
@@ -323,18 +327,18 @@ export default function VendorsScreen() {
               <View style={styles.contactRow}>
                 <Pressable
                   style={[styles.contactBtn, styles.callBtn]}
-                  android_ripple={{ color: Colors.primarySoft }}
+                  android_ripple={{ color: palette.primarySoft }}
                   onPress={() => handleCall(item.phone)}
                 >
-                  <MaterialCommunityIcons name="phone" size={16} color={Colors.primary} />
+                  <MaterialCommunityIcons name="phone" size={16} color={palette.primary} />
                   <Text style={styles.callBtnText}>Call</Text>
                 </Pressable>
                 <Pressable
                   style={[styles.contactBtn, styles.waBtn]}
-                  android_ripple={{ color: Colors.successSoft }}
+                  android_ripple={{ color: palette.successSoft }}
                   onPress={() => handleWhatsApp(item.phone)}
                 >
-                  <MaterialCommunityIcons name="whatsapp" size={16} color={Colors.success} />
+                  <MaterialCommunityIcons name="whatsapp" size={16} color={palette.success} />
                   <Text style={styles.waBtnText}>WhatsApp</Text>
                 </Pressable>
               </View>
@@ -356,7 +360,7 @@ export default function VendorsScreen() {
               {editingVendor ? 'Edit Vendor' : 'Add Vendor'}
             </Text>
             <Pressable onPress={() => setModalVisible(false)} hitSlop={8}>
-              <MaterialCommunityIcons name="close" size={24} color={Colors.textSecondary} />
+              <MaterialCommunityIcons name="close" size={24} color={palette.textSecondary} />
             </Pressable>
           </View>
 
@@ -432,7 +436,7 @@ export default function VendorsScreen() {
                   <MaterialCommunityIcons
                     name={star <= rating ? 'star' : 'star-outline'}
                     size={30}
-                    color={star <= rating ? Colors.accent : Colors.borderStrong}
+                    color={star <= rating ? palette.accent : palette.borderStrong}
                   />
                 </Pressable>
               ))}
@@ -486,7 +490,7 @@ export default function VendorsScreen() {
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Edit Service Types</Text>
             <Pressable onPress={() => setTypesModalVisible(false)} hitSlop={8}>
-              <MaterialCommunityIcons name="close" size={24} color={Colors.textSecondary} />
+              <MaterialCommunityIcons name="close" size={24} color={palette.textSecondary} />
             </Pressable>
           </View>
 
@@ -494,9 +498,9 @@ export default function VendorsScreen() {
             <TextInput
               style={[styles.searchInput, {
                 flex: 1,
-                backgroundColor: Colors.background,
+                backgroundColor: palette.background,
                 borderWidth: 1,
-                borderColor: Colors.borderStrong,
+                borderColor: palette.borderStrong,
                 borderRadius: Radius.md,
                 paddingHorizontal: 12,
                 minHeight: 44,
@@ -504,7 +508,7 @@ export default function VendorsScreen() {
               value={newTypeName}
               onChangeText={setNewTypeName}
               placeholder="New type (e.g. Mehendi Artist)"
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={palette.textMuted}
             />
             <Button
               title="Add"
@@ -538,7 +542,7 @@ export default function VendorsScreen() {
                     justifyContent: 'space-between',
                     paddingVertical: 10,
                     borderBottomWidth: StyleSheet.hairlineWidth,
-                    borderBottomColor: Colors.border,
+                    borderBottomColor: palette.border,
                     gap: 8,
                   }}
                 >
@@ -547,14 +551,14 @@ export default function VendorsScreen() {
                       <TextInput
                         style={{
                           flex: 1,
-                          backgroundColor: Colors.background,
+                          backgroundColor: palette.background,
                           borderWidth: 1,
-                          borderColor: Colors.primary,
+                          borderColor: palette.primary,
                           borderRadius: Radius.sm,
                           paddingHorizontal: 10,
                           paddingVertical: 6,
                           fontSize: 15,
-                          color: Colors.text,
+                          color: palette.text,
                         }}
                         value={editingTypeLabel}
                         onChangeText={setEditingTypeLabel}
@@ -578,7 +582,7 @@ export default function VendorsScreen() {
                     </>
                   ) : (
                     <>
-                      <Text style={{ flex: 1, fontSize: 15, fontWeight: '600', color: Colors.text }}>
+                      <Text style={{ flex: 1, fontSize: 15, fontWeight: '600', color: palette.text }}>
                         {st.label}
                       </Text>
                       <Pressable
@@ -588,7 +592,7 @@ export default function VendorsScreen() {
                         }}
                         hitSlop={8}
                       >
-                        <MaterialCommunityIcons name="pencil-outline" size={20} color={Colors.textSecondary} />
+                        <MaterialCommunityIcons name="pencil-outline" size={20} color={palette.textSecondary} />
                       </Pressable>
                       <Pressable
                         onPress={() => {
@@ -613,7 +617,7 @@ export default function VendorsScreen() {
                         }}
                         hitSlop={8}
                       >
-                        <MaterialCommunityIcons name="trash-can-outline" size={20} color={Colors.danger} />
+                        <MaterialCommunityIcons name="trash-can-outline" size={20} color={palette.danger} />
                       </Pressable>
                     </>
                   )}
@@ -627,7 +631,7 @@ export default function VendorsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -638,9 +642,9 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     height: 44,
@@ -649,7 +653,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: Colors.text,
+    color: palette.text,
   },
   chipScroll: {
     maxHeight: 44,
@@ -664,28 +668,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: 7,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: palette.border,
   },
   chipActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: palette.primary,
+    borderColor: palette.primary,
   },
   chipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
   },
   chipTextActive: {
-    color: Colors.textInverse,
+    color: palette.textInverse,
   },
   listGroup: {
     flexGrow: 0,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: palette.border,
     overflow: 'hidden',
   },
   listContent: {
@@ -693,17 +697,17 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
     marginLeft: Spacing.lg,
   },
   vendorRow: {
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     gap: Spacing.xs,
   },
   vendorRowPressed: {
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -718,7 +722,7 @@ const styles = StyleSheet.create({
   vendorName: {
     fontSize: 17,
     fontWeight: '700',
-    color: Colors.text,
+    color: palette.text,
   },
   metaRow: {
     flexDirection: 'row',
@@ -735,12 +739,12 @@ const styles = StyleSheet.create({
   },
   infoText: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   notesText: {
     fontSize: 13,
-    color: Colors.textMuted,
+    color: palette.textMuted,
     fontStyle: 'italic',
     marginTop: 2,
   },
@@ -760,25 +764,25 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   callBtn: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: Colors.primarySoft,
+    backgroundColor: palette.primarySoft,
+    borderColor: palette.primarySoft,
   },
   callBtnText: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.primary,
+    color: palette.primary,
   },
   waBtn: {
-    backgroundColor: Colors.successSoft,
-    borderColor: Colors.successSoft,
+    backgroundColor: palette.successSoft,
+    borderColor: palette.successSoft,
   },
   waBtnText: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.success,
+    color: palette.success,
   },
   modalCard: {
-    backgroundColor: Colors.background,
+    backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.lg,
@@ -794,12 +798,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 19,
     fontWeight: '800',
-    color: Colors.text,
+    color: palette.text,
   },
   fieldLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginBottom: 6,
   },
   modalChipsWrap: {

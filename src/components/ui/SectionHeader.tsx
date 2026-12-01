@@ -1,7 +1,9 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, Spacing } from '@/theme/tokens';
+import { Pressable, Text, View } from 'react-native';
+import { Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
 import { useThemePalette } from '@/stores/useAppStore';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 
 interface SectionHeaderProps {
   title: string;
@@ -11,35 +13,42 @@ interface SectionHeaderProps {
 
 export function SectionHeader({ title, actionLabel, onAction }: SectionHeaderProps) {
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.row}>
       <Text style={styles.title}>{title}</Text>
       {actionLabel && onAction ? (
         <Pressable onPress={onAction} hitSlop={8}>
-          <Text style={[styles.action, { color: palette.primary }]}>{actionLabel}</Text>
+          <Text
+            style={[
+              styles.action,
+              { color: palette.isDark ? palette.primaryLight : palette.primary },
+            ]}
+          >
+            {actionLabel}
+          </Text>
         </Pressable>
       ) : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => ({
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
     marginTop: Spacing.lg,
     marginBottom: Spacing.sm,
   },
   title: {
     fontSize: 17,
-    fontWeight: '700',
-    color: Colors.text,
+    fontWeight: '700' as const,
+    color: palette.text,
   },
   action: {
     fontSize: 14,
-    fontWeight: '700',
-    color: Colors.primary,
+    fontWeight: '700' as const,
+    color: palette.primary,
   },
 });
-

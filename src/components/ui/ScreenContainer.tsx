@@ -5,14 +5,15 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StyleSheet,
   Text,
   View,
   ViewStyle,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors, Spacing } from '@/theme/tokens';
+import { Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
 import { useThemePalette } from '@/stores/useAppStore';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 import { SacredBackground } from './SacredBackground';
 
 interface ScreenContainerProps {
@@ -33,6 +34,7 @@ export function ScreenContainer({
   contentStyle,
 }: ScreenContainerProps) {
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const touchStartY = useRef<number | null>(null);
   const touchStartX = useRef<number | null>(null);
@@ -112,7 +114,7 @@ export function ScreenContainer({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => ({
   safe: {
     flex: 1,
   },
@@ -126,8 +128,8 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 28,
-    fontWeight: '800',
-    color: Colors.text,
+    fontWeight: '800' as const,
+    color: palette.text,
     letterSpacing: -0.3,
   },
   padded: {

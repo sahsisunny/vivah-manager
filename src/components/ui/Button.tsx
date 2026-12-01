@@ -1,8 +1,9 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, Text, ViewStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Radius, Spacing } from '@/theme/tokens';
+import { Radius, Spacing } from '@/theme/tokens';
 import { useThemePalette } from '@/stores/useAppStore';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 
 type Variant = 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost';
 
@@ -28,22 +29,25 @@ export function Button({
   compact = false,
 }: ButtonProps) {
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const isDisabled = disabled || loading;
+
+  const outlineColor = palette.isDark ? palette.primaryLight : palette.primary;
 
   const bgMap: Record<Variant, string> = {
     primary: palette.primary,
     secondary: palette.accent,
     outline: 'transparent',
-    danger: Colors.danger,
+    danger: palette.danger,
     ghost: 'transparent',
   };
 
   const textMap: Record<Variant, string> = {
-    primary: Colors.textInverse,
-    secondary: Colors.textInverse,
-    outline: palette.primary,
-    danger: Colors.textInverse,
-    ghost: palette.primary,
+    primary: palette.textInverse,
+    secondary: palette.textInverse,
+    outline: outlineColor,
+    danger: palette.textInverse,
+    ghost: outlineColor,
   };
 
   return (
@@ -55,7 +59,7 @@ export function Button({
         compact ? styles.compact : styles.regular,
         {
           backgroundColor: bgMap[variant],
-          borderColor: variant === 'outline' ? palette.primary : 'transparent',
+          borderColor: variant === 'outline' ? outlineColor : 'transparent',
           borderWidth: variant === 'outline' ? 1.5 : 0,
           opacity: isDisabled ? 0.5 : pressed ? 0.85 : 1,
         },
@@ -83,11 +87,11 @@ export function Button({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = () => ({
   base: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     borderRadius: Radius.md,
   },
   regular: {
@@ -105,11 +109,10 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '700' as const,
     letterSpacing: 0.2,
   },
   compactLabel: {
     fontSize: 14,
   },
 });
-

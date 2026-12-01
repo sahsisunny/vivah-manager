@@ -7,7 +7,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import RawSegmentedControl from '@react-native-segmented-control/segmented-control';
-import { Colors, Spacing } from '@/theme/tokens';
+import { Spacing } from '@/theme/tokens';
 import { useThemePalette } from '@/stores/useAppStore';
 
 interface SegmentedControlEvent {
@@ -20,6 +20,7 @@ const SegmentedControl = RawSegmentedControl as unknown as React.ComponentType<{
   onChange: (event: NativeSyntheticEvent<SegmentedControlEvent>) => void;
   tintColor?: string;
   backgroundColor?: string;
+  appearance?: 'light' | 'dark';
   fontStyle?: { color?: string; fontWeight?: string; fontSize?: number };
   activeFontStyle?: { color?: string; fontWeight?: string; fontSize?: number };
   style?: ViewStyle;
@@ -43,11 +44,12 @@ export function NativeSegmentedControl({
         values={values}
         selectedIndex={selectedIndex}
         onChange={(event) => onChange(event.nativeEvent.selectedSegmentIndex)}
-        tintColor={Platform.OS === 'ios' ? Colors.surface : palette.primary}
+        appearance={palette.isDark ? 'dark' : 'light'}
+        tintColor={Platform.OS === 'ios' ? palette.surface : palette.primary}
         backgroundColor={palette.surfaceAlt}
-        fontStyle={{ color: Colors.textSecondary, fontWeight: '600', fontSize: 13 }}
+        fontStyle={{ color: palette.textSecondary, fontWeight: '600', fontSize: 13 }}
         activeFontStyle={{
-          color: Platform.OS === 'ios' ? palette.primary : Colors.textInverse,
+          color: Platform.OS === 'ios' ? (palette.isDark ? palette.primaryLight : palette.primary) : palette.textInverse,
           fontWeight: '700',
           fontSize: 13,
         }}

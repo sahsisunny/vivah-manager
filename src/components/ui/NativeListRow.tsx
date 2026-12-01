@@ -1,8 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Spacing } from '@/theme/tokens';
+import { Spacing } from '@/theme/tokens';
+import { ThemePalette } from '@/theme/palettes';
 import { useThemePalette } from '@/stores/useAppStore';
+import { useThemedStyles } from '@/theme/useThemedStyles';
 
 interface NativeListRowProps {
   title: string;
@@ -30,6 +32,7 @@ export function NativeListRow({
   showDivider = true,
 }: NativeListRowProps) {
   const palette = useThemePalette();
+  const styles = useThemedStyles(makeStyles);
   const resolvedColor = iconColor ?? palette.primary;
   const resolvedBg = iconBg ?? palette.primarySoft;
   return (
@@ -63,7 +66,7 @@ export function NativeListRow({
           <MaterialCommunityIcons
             name="chevron-right"
             size={20}
-            color={Colors.textMuted}
+            color={palette.textMuted}
             style={styles.chevron}
           />
         ) : null}
@@ -73,52 +76,52 @@ export function NativeListRow({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: ThemePalette) => ({
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     paddingVertical: 12,
     paddingHorizontal: Spacing.lg,
-    backgroundColor: Colors.surface,
+    backgroundColor: palette.surface,
     minHeight: 64,
   },
   pressed: {
-    backgroundColor: Colors.surfaceAlt,
+    backgroundColor: palette.surfaceAlt,
   },
   avatar: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     marginRight: Spacing.md,
   },
   mid: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'center' as const,
   },
   title: {
     fontSize: 16,
-    fontWeight: '600',
-    color: Colors.text,
+    fontWeight: '600' as const,
+    color: palette.text,
   },
   subtitle: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: palette.textSecondary,
     marginTop: 2,
   },
   right: {
-    alignItems: 'flex-end',
+    alignItems: 'flex-end' as const,
     marginLeft: Spacing.sm,
   },
   rightTop: {
     fontSize: 14,
-    fontWeight: '700',
-    color: Colors.text,
+    fontWeight: '700' as const,
+    color: palette.text,
   },
   rightBottom: {
     fontSize: 12,
-    color: Colors.textMuted,
+    color: palette.textMuted,
     marginTop: 2,
   },
   chevron: {
@@ -126,8 +129,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.border,
+    backgroundColor: palette.border,
     marginLeft: 72,
   },
 });
-
