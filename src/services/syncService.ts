@@ -1,6 +1,7 @@
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { db } from '@/db/client';
 import {
+  appSetting,
   event,
   eventChecklistItem,
   expense,
@@ -43,6 +44,7 @@ export interface SyncPayload {
     vyavharEntry: (typeof vyavharEntry.$inferSelect)[];
     task: (typeof task.$inferSelect)[];
     smsTemplate: (typeof smsTemplate.$inferSelect)[];
+    appSetting?: (typeof appSetting.$inferSelect)[];
   };
 }
 
@@ -79,6 +81,16 @@ export async function buildSyncPayloadJson(weddingId: string): Promise<{
   const vyavharRows = await db.select().from(vyavharEntry).where(eq(vyavharEntry.weddingId, weddingId));
   const taskRows = await db.select().from(task).where(eq(task.weddingId, weddingId));
   const smsTemplateRows = await db.select().from(smsTemplate).where(eq(smsTemplate.weddingId, weddingId));
+  const weddingSettingKeys = [
+    `vehicles_${weddingId}`,
+    `venues_${weddingId}`,
+    `venue_mode_${weddingId}`,
+    `guest_side_mode_${weddingId}`,
+  ];
+  const appSettingRows = await db
+    .select()
+    .from(appSetting)
+    .where(inArray(appSetting.key, weddingSettingKeys));
 
   const tables = {
     wedding: weddingRows,
@@ -98,6 +110,7 @@ export async function buildSyncPayloadJson(weddingId: string): Promise<{
     vyavharEntry: vyavharRows,
     task: taskRows,
     smsTemplate: smsTemplateRows,
+    appSetting: appSettingRows,
   };
 
   const totalRecords = Object.values(tables).reduce((s, arr) => s + arr.length, 0);
@@ -127,7 +140,6 @@ export async function mergeSyncPayloadJson(rawJson: string): Promise<{
 
   async function mergeTable<T extends { id: string; updatedAt: number }>(
     tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     table: any,
     rows: T[]
   ) {
@@ -164,6 +176,17 @@ export async function mergeSyncPayloadJson(rawJson: string): Promise<{
 
     for (const ge of t.guestEvent ?? []) {
       await tx.insert(guestEvent).values(ge).onConflictDoNothing();
+    }
+
+    for (const s of t.appSetting ?? []) {
+      await tx
+        .insert(appSetting)
+        .values(s)
+        .onConflictDoUpdate({
+          target: appSetting.key,
+          set: { value: s.value },
+        });
+      mergedCount++;
     }
   });
 

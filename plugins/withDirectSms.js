@@ -4,7 +4,10 @@ const path = require('path');
 
 const KOTLIN_MODULE = `package com.vivahmanager.app
 
+import android.content.Context
+import android.content.pm.PackageManager
 import android.telephony.SmsManager
+import android.telephony.TelephonyManager
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
@@ -14,6 +17,19 @@ class DirectSmsModule(reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext) {
 
   override fun getName(): String = "DirectSmsModule"
+
+  @ReactMethod
+  fun hasTelephonyHardware(promise: Promise) {
+    try {
+      val pm = reactApplicationContext.packageManager
+      val hasTelephony = pm.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
+      val tm = reactApplicationContext.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+      val hasPhoneRadio = tm != null && tm.phoneType != TelephonyManager.PHONE_TYPE_NONE
+      promise.resolve(hasTelephony && hasPhoneRadio)
+    } catch (e: Exception) {
+      promise.resolve(false)
+    }
+  }
 
   @ReactMethod
   fun sendDirectSms(phone: String, body: String, promise: Promise) {

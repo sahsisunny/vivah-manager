@@ -9,6 +9,7 @@ import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { NativeListRow } from '@/components/ui/NativeListRow';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
+import { useDeviceCapabilities } from '@/hooks/useDeviceCapabilities';
 
 interface MenuItem {
   title: string;
@@ -36,6 +37,7 @@ export default function MoreScreen() {
   const palette = useThemePalette();
   const styles = useThemedStyles(makeStyles);
   const activeWedding = useAppStore((s) => s.activeWedding);
+  const { smsAvailable, bluetoothAvailable } = useDeviceCapabilities();
 
   const primaryGroup: MenuItem[] = [
     {
@@ -70,14 +72,18 @@ export default function MoreScreen() {
       iconColor: palette.success,
       iconBg: palette.successSoft,
     },
-    {
-      title: t('more.sms'),
-      subtitle: 'Bulk invitations & ritual reminders',
-      route: '/sms',
-      icon: 'message-text-outline',
-      iconColor: palette.gold,
-      iconBg: palette.warningSoft,
-    },
+    ...(smsAvailable
+      ? [
+          {
+            title: t('more.sms'),
+            subtitle: 'Bulk invitations & ritual reminders',
+            route: '/sms' as const,
+            icon: 'message-text-outline' as const,
+            iconColor: palette.gold,
+            iconBg: palette.warningSoft,
+          },
+        ]
+      : []),
     {
       title: 'Nimantran Patrika',
       subtitle: 'Digital wedding card PDF & WhatsApp share',
@@ -97,14 +103,18 @@ export default function MoreScreen() {
   ];
 
   const dataGroup: MenuItem[] = [
-    {
-      title: 'Bluetooth & Nearby Sync',
-      subtitle: 'Sync wedding data to another phone offline',
-      route: '/sync',
-      icon: 'bluetooth-transfer',
-      iconColor: palette.info,
-      iconBg: palette.infoSoft,
-    },
+    ...(bluetoothAvailable
+      ? [
+          {
+            title: 'Bluetooth & Nearby Sync',
+            subtitle: 'Sync wedding data to another phone offline',
+            route: '/sync' as const,
+            icon: 'bluetooth-transfer' as const,
+            iconColor: palette.info,
+            iconBg: palette.infoSoft,
+          },
+        ]
+      : []),
     {
       title: t('more.exportBackup'),
       subtitle: 'Excel/CSV reports & offline backups',

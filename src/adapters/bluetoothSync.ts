@@ -6,6 +6,7 @@ export interface PairedBluetoothDevice {
 }
 
 interface NativeBluetoothSyncModule {
+  hasBluetoothHardware?: () => Promise<boolean>;
   isBluetoothEnabled?: () => Promise<boolean>;
   getPairedDevices?: () => Promise<PairedBluetoothDevice[]>;
   listenForSync?: () => Promise<string>;
@@ -41,6 +42,17 @@ export async function requestBluetoothPermissions(): Promise<boolean> {
       );
     }
     return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function hasBluetoothHardware(): Promise<boolean> {
+  if (Platform.OS !== 'android') return false;
+  const mod = getBtModule();
+  if (!mod?.hasBluetoothHardware) return false;
+  try {
+    return await mod.hasBluetoothHardware();
   } catch {
     return false;
   }

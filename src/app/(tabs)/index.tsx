@@ -37,6 +37,7 @@ import { formatCountdown, formatDateShort, formatTime } from '@/utils/dates';
 import { formatRupees } from '@/utils/money';
 import { ExpenseDonutChart } from '@/components/charts/ExpenseCharts';
 import { needsExternalBackupNudge } from '@/services/backupService';
+import { useDeviceCapabilities } from '@/hooks/useDeviceCapabilities';
 
 interface DashboardData {
   runningEvent: EventRow | null;
@@ -87,6 +88,7 @@ export default function TodayDashboardScreen() {
   const styles = useThemedStyles(makeStyles);
   const lang = useAppStore((s) => s.lang);
   const refreshTick = useAppStore((s) => s.refreshTick);
+  const { smsAvailable } = useDeviceCapabilities();
 
   const [refreshing, setRefreshing] = useState(false);
   const [showBackupNudge, setShowBackupNudge] = useState(false);
@@ -229,14 +231,18 @@ export default function TodayDashboardScreen() {
       color: palette.success,
       route: '/guests/form' as const,
     },
-    {
-      key: 'sms',
-      label: t('today.sendSms'),
-      icon: 'message-text-outline' as const,
-      bg: palette.infoSoft,
-      color: palette.info,
-      route: '/sms' as const,
-    },
+    ...(smsAvailable
+      ? [
+          {
+            key: 'sms',
+            label: t('today.sendSms'),
+            icon: 'message-text-outline' as const,
+            bg: palette.infoSoft,
+            color: palette.info,
+            route: '/sms' as const,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -551,19 +557,21 @@ export default function TodayDashboardScreen() {
                 {t('events.checklist')}
               </Text>
             </Pressable>
-            <Pressable
-              onPress={() => router.push('/sms')}
-              style={[styles.ritualActionBtn, { backgroundColor: palette.surfaceAlt }]}
-            >
-              <MaterialCommunityIcons
-                name="message-text-outline"
-                size={15}
-                color={palette.primary}
-              />
-              <Text style={[styles.ritualActionText, { color: palette.primary }]}>
-                {t('today.sendSms')}
-              </Text>
-            </Pressable>
+            {smsAvailable ? (
+              <Pressable
+                onPress={() => router.push('/sms')}
+                style={[styles.ritualActionBtn, { backgroundColor: palette.surfaceAlt }]}
+              >
+                <MaterialCommunityIcons
+                  name="message-text-outline"
+                  size={15}
+                  color={palette.primary}
+                />
+                <Text style={[styles.ritualActionText, { color: palette.primary }]}>
+                  {t('today.sendSms')}
+                </Text>
+              </Pressable>
+            ) : null}
           </View>
         </Card>
       ) : (

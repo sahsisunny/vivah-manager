@@ -334,6 +334,15 @@ export async function initDatabase(): Promise<void> {
     CREATE INDEX IF NOT EXISTS idx_vyavhar_name ON vyavhar_entry(wedding_id, person_name);
   `);
 
+  const CURRENT_SCHEMA_VERSION = 1;
+  const versionRow = expoDb.getFirstSync<{ user_version: number }>('PRAGMA user_version;');
+  const currentVersion = versionRow?.user_version ?? 0;
+
+  if (currentVersion < CURRENT_SCHEMA_VERSION) {
+    // Future incremental ALTER TABLE migrations go here keyed by version < N
+    expoDb.execSync(`PRAGMA user_version = ${CURRENT_SCHEMA_VERSION};`);
+  }
+
   // Purge soft-deleted rows older than 30 days on app start
   const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
   const softTables = [

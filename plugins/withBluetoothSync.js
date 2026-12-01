@@ -38,6 +38,11 @@ class BluetoothSyncModule(reactContext: ReactApplicationContext) :
     return manager?.adapter
   }
 
+  @ReactMethod
+  fun hasBluetoothHardware(promise: Promise) {
+    promise.resolve(getAdapter() != null)
+  }
+
   @SuppressLint("MissingPermission")
   @ReactMethod
   fun isBluetoothEnabled(promise: Promise) {

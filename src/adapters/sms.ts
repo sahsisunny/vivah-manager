@@ -9,6 +9,7 @@ export interface DirectSmsResult {
 }
 
 interface NativeDirectSmsModule {
+  hasTelephonyHardware?: () => Promise<boolean>;
   sendDirectSms?: (phone: string, body: string) => Promise<boolean>;
 }
 
@@ -46,6 +47,13 @@ export async function requestSmsPermission(): Promise<boolean> {
 
 export async function isSmsAvailable(): Promise<boolean> {
   try {
+    if (Platform.OS === 'android') {
+      const mod = getNativeDirectSmsModule();
+      if (mod?.hasTelephonyHardware) {
+        const hasHardware = await mod.hasTelephonyHardware();
+        if (!hasHardware) return false;
+      }
+    }
     return await SMS.isAvailableAsync();
   } catch {
     return false;

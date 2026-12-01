@@ -9,7 +9,13 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "infoPlist": {}
+      "infoPlist": {
+        "NSCameraUsageDescription": "Vivah Manager uses the camera to capture expense receipts.",
+        "NSPhotoLibraryUsageDescription": "Vivah Manager accesses your photo library to attach expense receipts.",
+        "NSContactsUsageDescription": "Vivah Manager accesses contacts so you can import guests and vendors.",
+        "NSFaceIDUsageDescription": "Vivah Manager uses Face ID to unlock your protected wedding data and Vyavhar register.",
+        "NSBluetoothAlwaysUsageDescription": "Vivah Manager uses Bluetooth to sync wedding data with nearby family devices offline."
+      }
     },
     "android": {
       "package": "com.vivahmanager.app",
@@ -23,8 +29,7 @@
       "permissions": [
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.CAMERA",
-        "android.permission.READ_CONTACTS",
-        "android.permission.SEND_SMS"
+        "android.permission.READ_CONTACTS"
       ]
     },
     "plugins": [

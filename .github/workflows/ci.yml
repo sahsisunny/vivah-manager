@@ -16,5 +16,6 @@ jobs:
           node-version: 22
       - run: npm install --legacy-peer-deps
       - run: npx tsc --noEmit
+      - run: npx expo lint
       - run: npm test
 

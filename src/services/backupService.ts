@@ -391,152 +391,91 @@ export async function restoreFromBackup(
 
   const now = Date.now();
   const targetWeddingId = manifest.weddingId;
+  const backupFileSize = await getFileSize(uri);
 
-  if (mode === 'replace') {
-    await db
-      .update(wedding)
-      .set({ deletedAt: now, updatedAt: now })
-      .where(eq(wedding.id, targetWeddingId));
-  }
+  await db.transaction(async (tx) => {
+    if (mode === 'replace') {
+      await tx
+        .update(wedding)
+        .set({ deletedAt: now, updatedAt: now })
+        .where(eq(wedding.id, targetWeddingId));
+    }
 
-  // Upsert helper for tables with `id` primary key
-  for (const row of payload.wedding) {
-    await db.insert(wedding).values(row).onConflictDoUpdate({
-      target: wedding.id,
-      set: { ...row, deletedAt: null, updatedAt: now },
-    });
-  }
-  for (const row of payload.member) {
-    await db.insert(member).values(row).onConflictDoUpdate({
-      target: member.id,
-      set: row,
-    });
-  }
-  for (const row of payload.event) {
-    await db.insert(event).values(row).onConflictDoUpdate({
-      target: event.id,
-      set: row,
-    });
-  }
-  for (const row of payload.subEvent ?? []) {
-    await db.insert(subEvent).values(row).onConflictDoUpdate({
-      target: subEvent.id,
-      set: row,
-    });
-  }
-  for (const row of payload.eventChecklistItem) {
-    await db.insert(eventChecklistItem).values(row).onConflictDoUpdate({
-      target: eventChecklistItem.id,
-      set: row,
-    });
-  }
-  for (const row of payload.reminder) {
-    await db
-      .insert(reminder)
-      .values({ ...row, notificationId: null })
-      .onConflictDoUpdate({
-        target: reminder.id,
-        set: { ...row, notificationId: null },
+    async function upsertRows(table: any, rows: any[] | undefined) {
+      for (const row of rows ?? []) {
+        await tx.insert(table).values(row).onConflictDoUpdate({
+          target: table.id,
+          set: row,
+        });
+      }
+    }
+
+    for (const row of payload.wedding) {
+      await tx.insert(wedding).values(row).onConflictDoUpdate({
+        target: wedding.id,
+        set: { ...row, deletedAt: null, updatedAt: now },
       });
-  }
-  for (const row of payload.expenseCategory) {
-    await db.insert(expenseCategory).values(row).onConflictDoUpdate({
-      target: expenseCategory.id,
-      set: row,
-    });
-  }
-  for (const row of payload.vendor) {
-    await db.insert(vendor).values(row).onConflictDoUpdate({
-      target: vendor.id,
-      set: row,
-    });
-  }
-  for (const row of payload.expense) {
-    await db.insert(expense).values(row).onConflictDoUpdate({
-      target: expense.id,
-      set: row,
-    });
-  }
-  for (const row of payload.payment) {
-    const mappedPath = row.receiptPath
-      ? restoredReceiptMap.get(fileNameFromUri(row.receiptPath)) ?? row.receiptPath
-      : null;
-    const nextRow = { ...row, receiptPath: mappedPath };
-    await db.insert(payment).values(nextRow).onConflictDoUpdate({
-      target: payment.id,
-      set: nextRow,
-    });
-  }
-  for (const row of payload.groceryList) {
-    await db.insert(groceryList).values(row).onConflictDoUpdate({
-      target: groceryList.id,
-      set: row,
-    });
-  }
-  for (const row of payload.groceryItem) {
-    await db.insert(groceryItem).values(row).onConflictDoUpdate({
-      target: groceryItem.id,
-      set: row,
-    });
-  }
-  for (const row of payload.stayUnit) {
-    await db.insert(stayUnit).values(row).onConflictDoUpdate({
-      target: stayUnit.id,
-      set: row,
-    });
-  }
-  for (const row of payload.guest) {
-    await db.insert(guest).values(row).onConflictDoUpdate({
-      target: guest.id,
-      set: row,
-    });
-  }
-  for (const row of payload.guestEvent) {
-    await db.insert(guestEvent).values(row).onConflictDoNothing();
-  }
-  for (const row of payload.vyavharEntry) {
-    await db.insert(vyavharEntry).values(row).onConflictDoUpdate({
-      target: vyavharEntry.id,
-      set: row,
-    });
-  }
-  for (const row of payload.task) {
-    await db.insert(task).values(row).onConflictDoUpdate({
-      target: task.id,
-      set: row,
-    });
-  }
-  for (const row of payload.smsTemplate) {
-    await db.insert(smsTemplate).values(row).onConflictDoUpdate({
-      target: smsTemplate.id,
-      set: row,
-    });
-  }
-  for (const row of payload.smsBatch) {
-    await db.insert(smsBatch).values(row).onConflictDoUpdate({
-      target: smsBatch.id,
-      set: row,
-    });
-  }
-  for (const row of payload.smsMessage) {
-    await db.insert(smsMessage).values(row).onConflictDoUpdate({
-      target: smsMessage.id,
-      set: row,
-    });
-  }
-  for (const row of payload.appSetting) {
-    await db.insert(appSetting).values(row).onConflictDoUpdate({
-      target: appSetting.key,
-      set: { value: row.value },
-    });
-  }
+    }
 
-  await db.insert(backupLog).values({
-    id: ulid(),
-    kind: `restore_${mode}`,
-    path: uri,
-    sizeBytes: await getFileSize(uri),
-    createdAt: now,
+    await upsertRows(member, payload.member);
+    await upsertRows(event, payload.event);
+    await upsertRows(subEvent, payload.subEvent);
+    await upsertRows(eventChecklistItem, payload.eventChecklistItem);
+
+    for (const row of payload.reminder) {
+      await tx
+        .insert(reminder)
+        .values({ ...row, notificationId: null })
+        .onConflictDoUpdate({
+          target: reminder.id,
+          set: { ...row, notificationId: null },
+        });
+    }
+
+    await upsertRows(expenseCategory, payload.expenseCategory);
+    await upsertRows(vendor, payload.vendor);
+    await upsertRows(expense, payload.expense);
+
+    for (const row of payload.payment) {
+      const mappedPath = row.receiptPath
+        ? restoredReceiptMap.get(fileNameFromUri(row.receiptPath)) ?? row.receiptPath
+        : null;
+      const nextRow = { ...row, receiptPath: mappedPath };
+      await tx.insert(payment).values(nextRow).onConflictDoUpdate({
+        target: payment.id,
+        set: nextRow,
+      });
+    }
+
+    await upsertRows(groceryList, payload.groceryList);
+    await upsertRows(groceryItem, payload.groceryItem);
+    await upsertRows(stayUnit, payload.stayUnit);
+    await upsertRows(guest, payload.guest);
+
+    for (const row of payload.guestEvent) {
+      await tx.insert(guestEvent).values(row).onConflictDoNothing();
+    }
+
+    await upsertRows(vyavharEntry, payload.vyavharEntry);
+    await upsertRows(task, payload.task);
+    await upsertRows(smsTemplate, payload.smsTemplate);
+    await upsertRows(smsBatch, payload.smsBatch);
+    await upsertRows(smsMessage, payload.smsMessage);
+
+    for (const row of payload.appSetting) {
+      await tx.insert(appSetting).values(row).onConflictDoUpdate({
+        target: appSetting.key,
+        set: { value: row.value },
+      });
+    }
+
+    await tx.insert(backupLog).values({
+      id: ulid(),
+      kind: `restore_${mode}`,
+      path: uri,
+      sizeBytes: backupFileSize,
+      createdAt: now,
+    });
   });
 
   return { weddingId: targetWeddingId, receiptsRestored };

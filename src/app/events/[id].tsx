@@ -57,6 +57,7 @@ import { GuestRow } from '@/repositories/guestRepo';
 import { eventPhase, EventPhase, isEventPastPlanned } from '@/services/eventService';
 import { formatDateFull, formatTime } from '@/utils/dates';
 import { formatRupees } from '@/utils/money';
+import { useDeviceCapabilities } from '@/hooks/useDeviceCapabilities';
 
 type DetailTab = 'info' | 'subevents' | 'checklist' | 'expenses' | 'guests' | 'sms';
 
@@ -86,6 +87,7 @@ export default function EventDetailScreen() {
   const bumpRefresh = useAppStore((s) => s.bumpRefresh);
   const palette = useThemePalette();
   const styles = useThemedStyles(makeStyles);
+  const { smsAvailable } = useDeviceCapabilities();
 
   const [activeTab, setActiveTab] = useState<DetailTab>('info');
   const [loading, setLoading] = useState(true);
@@ -551,7 +553,7 @@ export default function EventDetailScreen() {
         style={styles.tabsScroll}
         contentContainerStyle={styles.tabsRow}
       >
-        {TABS.map((tab) => {
+        {TABS.filter((tab) => smsAvailable || tab.key !== 'sms').map((tab) => {
           const active = activeTab === tab.key;
           const count =
             tab.key === 'subevents'

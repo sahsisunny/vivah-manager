@@ -24,6 +24,7 @@ import { KeyboardModal } from '@/components/ui/KeyboardModal';
 import { NativeSegmentedControl } from '@/components/ui/NativeSegmentedControl';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
+import { useDeviceCapabilities } from '@/hooks/useDeviceCapabilities';
 import { listEvents, EventRow } from '@/repositories/eventRepo';
 import { listGuests, GuestRow } from '@/repositories/guestRepo';
 import {
@@ -66,6 +67,7 @@ export default function SmsScreen() {
   const { activeWeddingId, activeWedding, refreshTick, bumpRefresh } = useAppStore();
   const palette = useThemePalette();
   const styles = useThemedStyles(makeStyles);
+  const { smsAvailable, loading: capsLoading } = useDeviceCapabilities();
   const [tab, setTab] = useState<'compose' | 'log' | 'templates'>('compose');
 
   const [events, setEvents] = useState<EventRow[]>([]);
@@ -388,6 +390,18 @@ export default function SmsScreen() {
       ]
     );
   };
+
+  if (!capsLoading && !smsAvailable) {
+    return (
+      <ScreenContainer>
+        <EmptyState
+          icon="message-off-outline"
+          title="SMS Not Available"
+          subtitle="This device does not have SIM or cellular SMS hardware."
+        />
+      </ScreenContainer>
+    );
+  }
 
   return (
     <ScreenContainer>
