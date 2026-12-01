@@ -19,6 +19,7 @@ import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge, BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
@@ -26,7 +27,7 @@ import { NativeDateTimeField } from '@/components/ui/NativeDateTimeField';
 import { ProgressBar } from '@/components/events/ProgressBar';
 import { format } from 'date-fns';
 import { RitualPatternBg } from '@/components/ui/RitualPatternBg';
-import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
@@ -543,10 +544,11 @@ export default function EventDetailScreen() {
         </View>
       </View>
 
-      {/* 5 Tabs */}
+      {/* 6 Tabs */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        style={styles.tabsScroll}
         contentContainerStyle={styles.tabsRow}
       >
         {TABS.map((tab) => {
@@ -562,22 +564,12 @@ export default function EventDetailScreen() {
                     ? invitedGuests.length
                     : null;
           return (
-            <Pressable
+            <Chip
               key={tab.key}
+              label={`${tab.label}${count !== null && count > 0 ? ` (${count})` : ''}`}
+              selected={active}
               onPress={() => setActiveTab(tab.key)}
-              style={[
-                styles.tabPill,
-                active && {
-                  backgroundColor: palette.primary,
-                  borderColor: palette.primary,
-                },
-              ]}
-            >
-              <Text style={[styles.tabText, active && styles.tabTextActive]}>
-                {tab.label}
-                {count !== null && count > 0 ? ` (${count})` : ''}
-              </Text>
-            </Pressable>
+            />
           );
         })}
       </ScrollView>
@@ -1001,14 +993,14 @@ export default function EventDetailScreen() {
               variant="outline"
               compact
               onPress={() => setSubModalVisible(false)}
-              style={{ flex: 1 }}
+              style={styles.modalBtn}
             />
             <Button
               title={editingSub ? 'Update' : 'Save Sub-Event'}
               compact
               loading={savingSub}
               onPress={handleSaveSubEvent}
-              style={{ flex: 1.3 }}
+              style={styles.modalBtn}
             />
           </View>
         </View>
@@ -1022,15 +1014,6 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  headerCard: {
-    marginBottom: Spacing.md,
-  },
-  headerTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: Spacing.sm,
   },
   headerTitleWrap: {
     flex: 1,
@@ -1048,51 +1031,30 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: Layout.tightGap,
     marginTop: Spacing.sm,
   },
   metaText: {
     fontSize: 14,
     color: palette.textSecondary,
   },
-  badgeWrap: {
-    marginTop: Spacing.sm,
-  },
   actionsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.xs,
+    gap: Spacing.sm,
     marginTop: Spacing.md,
   },
-  actionBtn: {
-    minWidth: 90,
+  tabsScroll: {
+    flexGrow: 0,
+    marginBottom: Spacing.md,
   },
   tabsRow: {
-    gap: Spacing.xs,
-    paddingBottom: Spacing.md,
-  },
-  tabPill: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.border,
-  },
-  tabPillActive: {
-    backgroundColor: palette.primary,
-    borderColor: palette.primary,
-  },
-  tabText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: palette.textSecondary,
-  },
-  tabTextActive: {
-    color: palette.textInverse,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Layout.rowGap,
   },
   tabCard: {
-    marginBottom: Spacing.lg,
+    marginBottom: Layout.cardGap,
   },
   sectionLabel: {
     fontSize: 12,
@@ -1130,21 +1092,24 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   addChecklistRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: Spacing.sm,
     marginBottom: Spacing.md,
   },
   checklistInput: {
     flex: 1,
+    minHeight: Layout.inputHeight,
     backgroundColor: palette.surface,
-    borderWidth: 1.2,
+    borderWidth: 1,
     borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
     fontSize: 15,
     color: palette.text,
   },
   listItemCard: {
-    marginBottom: Spacing.sm,
+    marginBottom: Layout.cardGap,
   },
   checklistItemRow: {
     flexDirection: 'row',
@@ -1275,7 +1240,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     borderColor: palette.border,
     borderTopWidth: 4,
     padding: Spacing.lg,
-    marginBottom: Spacing.md,
+    marginBottom: Layout.cardGap,
     overflow: 'hidden',
     ...Shadows.card,
   },
@@ -1415,6 +1380,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.lg,
+    paddingBottom: Spacing.xl,
     ...Shadows.elevated,
   },
   modalTitle: {
@@ -1429,8 +1395,11 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   modalFooter: {
     flexDirection: 'row',
-    gap: Spacing.sm,
-    marginTop: Spacing.sm,
+    gap: Spacing.md,
+    marginTop: Spacing.md,
+  },
+  modalBtn: {
+    flex: 1,
   },
 });
 

@@ -11,10 +11,11 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Spacing } from '@/theme/tokens';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { FormField } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
@@ -148,32 +149,34 @@ export default function GuestFormScreen() {
     <ScreenContainer scroll>
       <Stack.Screen options={{ title: isEdit ? 'Edit Guest' : t('guests.addGuest') }} />
 
-      <View style={{ flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.md }}>
-        {!isEdit ? (
-          <Button
-            title="Pick from Contacts"
-            icon="contacts-outline"
-            variant="outline"
-            compact
-            onPress={() => setContactModalVisible(true)}
-            style={{ flex: 1 }}
-          />
-        ) : null}
-        {name.trim() || phone.trim() ? (
-          <Button
-            title="Copy Name & Number"
-            icon="content-copy"
-            variant="outline"
-            compact
-            onPress={async () => {
-              const text = [name.trim(), phone.trim()].filter(Boolean).join(' - ');
-              await Clipboard.setStringAsync(text);
-              Alert.alert('Copied', text);
-            }}
-            style={{ flex: 1 }}
-          />
-        ) : null}
-      </View>
+      {!isEdit || name.trim() || phone.trim() ? (
+        <View style={styles.topActionRow}>
+          {!isEdit ? (
+            <Button
+              title="Pick from Contacts"
+              icon="contacts-outline"
+              variant="outline"
+              compact
+              onPress={() => setContactModalVisible(true)}
+              style={styles.flexBtn}
+            />
+          ) : null}
+          {name.trim() || phone.trim() ? (
+            <Button
+              title="Copy Name & Number"
+              icon="content-copy"
+              variant="outline"
+              compact
+              onPress={async () => {
+                const text = [name.trim(), phone.trim()].filter(Boolean).join(' - ');
+                await Clipboard.setStringAsync(text);
+                Alert.alert('Copied', text);
+              }}
+              style={styles.flexBtn}
+            />
+          ) : null}
+        </View>
+      ) : null}
 
       <FormField
         label="Guest / Family Name *"
@@ -310,29 +313,19 @@ export default function GuestFormScreen() {
         contentContainerStyle={styles.stayChipsRow}
         style={styles.stayChipsScroll}
       >
-        <Pressable
+        <Chip
+          label="Not Assigned"
+          selected={stayUnitId === null}
           onPress={() => setStayUnitId(null)}
-          style={[styles.stayChip, stayUnitId === null && styles.stayChipActive]}
-        >
-          <Text style={[styles.stayChipText, stayUnitId === null && styles.stayChipTextActive]}>
-            Not Assigned
-          </Text>
-        </Pressable>
-        {stayUnits.map((unit) => {
-          const active = stayUnitId === unit.id;
-          return (
-            <Pressable
-              key={unit.id}
-              onPress={() => setStayUnitId(unit.id)}
-              style={[styles.stayChip, active && styles.stayChipActive]}
-            >
-              <Text style={[styles.stayChipText, active && styles.stayChipTextActive]}>
-                {unit.name}
-                {unit.capacity ? ` (${unit.totalHeads}/${unit.capacity})` : ''}
-              </Text>
-            </Pressable>
-          );
-        })}
+        />
+        {stayUnits.map((unit) => (
+          <Chip
+            key={unit.id}
+            label={`${unit.name}${unit.capacity ? ` (${unit.totalHeads}/${unit.capacity})` : ''}`}
+            selected={stayUnitId === unit.id}
+            onPress={() => setStayUnitId(unit.id)}
+          />
+        ))}
       </ScrollView>
 
       <FormField
@@ -383,6 +376,14 @@ export default function GuestFormScreen() {
 }
 
 const makeStyles = (palette: ThemePalette) => StyleSheet.create({
+  topActionRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  flexBtn: {
+    flex: 1,
+  },
   phoneSection: {
     marginBottom: Spacing.xs,
   },
@@ -417,10 +418,12 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   segmentBtn: {
     flex: 1,
-    paddingVertical: Spacing.sm + 2,
+    minHeight: Layout.buttonCompactHeight,
+    justifyContent: 'center',
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
     backgroundColor: palette.surface,
-    borderWidth: 1.2,
+    borderWidth: 1,
     borderColor: palette.borderStrong,
     alignItems: 'center',
   },
@@ -441,7 +444,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: palette.surface,
-    borderWidth: 1.2,
+    borderWidth: 1,
     borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     marginBottom: Spacing.md,
@@ -449,7 +452,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   stepperBtn: {
     width: 56,
-    height: 48,
+    height: Layout.buttonHeight,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: palette.surfaceAlt,
@@ -488,27 +491,8 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   stayChipsRow: {
     flexDirection: 'row',
-    gap: Spacing.sm,
-  },
-  stayChip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.surface,
-    borderWidth: 1.2,
-    borderColor: palette.borderStrong,
-  },
-  stayChipActive: {
-    backgroundColor: palette.primary,
-    borderColor: palette.primary,
-  },
-  stayChipText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: palette.textSecondary,
-  },
-  stayChipTextActive: {
-    color: palette.textInverse,
+    alignItems: 'center',
+    gap: Layout.rowGap,
   },
   notesInput: {
     minHeight: 88,

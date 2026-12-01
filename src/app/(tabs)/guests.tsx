@@ -13,16 +13,18 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge, BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { NativeFab } from '@/components/ui/NativeFab';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
+import { SearchBar } from '@/components/ui/SearchBar';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import {
   GuestRow,
@@ -137,13 +139,13 @@ export default function GuestsScreen() {
         ];
 
   return (
-    <ScreenContainer safeTop headerTitle={t('guests.title')} contentStyle={styles.container}>
+    <ScreenContainer safeTop headerTitle={t('guests.title')}>
       {/* Top Actions */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0, marginBottom: Spacing.md }}
-        contentContainerStyle={{ gap: Spacing.sm }}
+        style={styles.topActionsScroll}
+        contentContainerStyle={styles.topActionsRow}
       >
         <Button
           title="Contacts"
@@ -191,21 +193,11 @@ export default function GuestsScreen() {
       </Card>
 
       {/* Search Bar */}
-      <View style={styles.searchWrap}>
-        <MaterialCommunityIcons name="magnify" size={20} color={palette.textMuted} />
-        <TextInput
-          style={styles.searchInput}
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Search name, phone, village..."
-          placeholderTextColor={palette.textMuted}
-        />
-        {search.length > 0 ? (
-          <Pressable onPress={() => setSearch('')} hitSlop={8}>
-            <MaterialCommunityIcons name="close-circle" size={18} color={palette.textMuted} />
-          </Pressable>
-        ) : null}
-      </View>
+      <SearchBar
+        value={search}
+        onChangeText={setSearch}
+        placeholder="Search name, phone, village..."
+      />
 
       {/* Filter Chips */}
       <ScrollView
@@ -214,20 +206,14 @@ export default function GuestsScreen() {
         style={styles.chipsScroll}
         contentContainerStyle={styles.chipsRow}
       >
-        {filterChips.map((chip) => {
-          const active = filter === chip.key;
-          return (
-            <Pressable
-              key={chip.key}
-              onPress={() => setFilter(chip.key)}
-              style={[styles.chip, active && styles.chipActive]}
-            >
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                {chip.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {filterChips.map((chip) => (
+          <Chip
+            key={chip.key}
+            label={chip.label}
+            selected={filter === chip.key}
+            onPress={() => setFilter(chip.key)}
+          />
+        ))}
       </ScrollView>
 
       {/* Guest List */}
@@ -409,17 +395,14 @@ export default function GuestsScreen() {
               Paste one guest per line: Name, Phone, Village
             </Text>
             {guestSideMode === 'both' ? (
-              <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+              <View style={styles.modalChipRow}>
                 {(['ladki', 'ladka'] as const).map((s) => (
-                  <Pressable
+                  <Chip
                     key={s}
+                    label={s === 'ladki' ? 'Ladki Wala' : 'Ladka Wala'}
+                    selected={pasteSide === s}
                     onPress={() => setPasteSide(s)}
-                    style={[styles.chip, pasteSide === s && styles.chipActive]}
-                  >
-                    <Text style={[styles.chipText, pasteSide === s && styles.chipTextActive]}>
-                      {s === 'ladki' ? 'Ladki Wala' : 'Ladka Wala'}
-                    </Text>
-                  </Pressable>
+                  />
                 ))}
               </View>
             ) : null}
@@ -432,7 +415,7 @@ export default function GuestsScreen() {
               placeholderTextColor={palette.textMuted}
               textAlignVertical="top"
             />
-            <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+            <View style={styles.modalActions}>
               <Button
                 title="Copy List"
                 icon="content-copy"
@@ -503,7 +486,7 @@ export default function GuestsScreen() {
               variant="ghost"
               compact
               onPress={() => setPasteModalOpen(false)}
-              style={{ marginTop: 6 }}
+              style={{ marginTop: Spacing.sm }}
             />
         </View>
       </KeyboardModal>
@@ -512,19 +495,13 @@ export default function GuestsScreen() {
 }
 
 const makeStyles = (palette: ThemePalette) => StyleSheet.create({
-  container: {
-    paddingBottom: 0,
-  },
-  topActions: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
+  topActionsScroll: {
+    flexGrow: 0,
     marginBottom: Spacing.md,
   },
-  topBtnPrimary: {
-    flex: 1,
-  },
-  topBtnOutline: {
-    flex: 1,
+  topActionsRow: {
+    alignItems: 'center',
+    gap: Spacing.sm,
   },
   summaryCard: {
     marginBottom: Spacing.md,
@@ -555,74 +532,17 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     height: 30,
     backgroundColor: palette.border,
   },
-  searchWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.borderStrong,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md,
-    height: 44,
-    gap: Spacing.sm,
-    marginBottom: Spacing.sm,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    color: palette.text,
-    paddingVertical: 0,
-  },
   chipsScroll: {
     flexGrow: 0,
     marginBottom: Spacing.md,
   },
   chipsRow: {
     flexDirection: 'row',
-    gap: Spacing.sm,
-    paddingVertical: 2,
-  },
-  chip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 7,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.border,
-  },
-  chipActive: {
-    backgroundColor: palette.primary,
-    borderColor: palette.primary,
-  },
-  chipText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: palette.textSecondary,
-  },
-  chipTextActive: {
-    color: palette.textInverse,
+    alignItems: 'center',
+    gap: Layout.rowGap,
   },
   listContent: {
-    paddingBottom: 150,
-    gap: Spacing.sm,
-  },
-  guestCard: {
-    ...Shadows.card,
-  },
-  cardTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: Spacing.sm,
-  },
-  cardInfo: {
-    flex: 1,
-    gap: 4,
-  },
-  nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    flexWrap: 'wrap',
+    paddingBottom: Layout.fabClearance,
   },
   guestName: {
     fontSize: 16,
@@ -634,32 +554,15 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     fontSize: 13,
     color: palette.textSecondary,
   },
-  phoneText: {
-    fontSize: 12,
-    color: palette.textMuted,
-    fontWeight: '500',
-  },
   rightCol: {
     alignItems: 'flex-end',
     justifyContent: 'space-between',
     gap: Spacing.sm,
   },
-  partyBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: palette.surfaceAlt,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 4,
-    borderRadius: Radius.sm,
-  },
   partyText: {
     fontSize: 12,
     fontWeight: '700',
     color: palette.textSecondary,
-  },
-  rsvpBtn: {
-    alignSelf: 'flex-end',
   },
   waRow: {
     flexDirection: 'row',
@@ -667,19 +570,19 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     backgroundColor: palette.surface,
     paddingHorizontal: Spacing.md,
     paddingVertical: 12,
-    borderLeftWidth: StyleSheet.hairlineWidth,
-    borderRightWidth: StyleSheet.hairlineWidth,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
     borderColor: palette.border,
   },
   waRowFirst: {
     borderTopLeftRadius: Radius.lg,
     borderTopRightRadius: Radius.lg,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 1,
   },
   waRowLast: {
     borderBottomLeftRadius: Radius.lg,
     borderBottomRightRadius: Radius.lg,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 1,
   },
   waAvatar: {
     width: 44,
@@ -707,7 +610,19 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     backgroundColor: palette.surface,
     borderRadius: Radius.xl,
     padding: Spacing.lg,
+    paddingBottom: Spacing.xl,
     ...Shadows.elevated,
+  },
+  modalChipRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Layout.rowGap,
+    marginBottom: Spacing.md,
+  },
+  modalActions: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+    marginTop: Spacing.md,
   },
   modalTitle: {
     fontSize: 18,

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
@@ -265,117 +265,120 @@ export default function ExportBackupScreen() {
 
       <SectionHeader title="Spreadsheets & Print" />
 
-      <Card style={styles.actionCard}>
-        <View style={styles.rowHeader}>
-          <View style={[styles.iconBox, { backgroundColor: palette.successSoft }]}>
-            <MaterialCommunityIcons
-              name="file-excel-outline"
-              size={24}
-              color={palette.success}
-            />
+      <View style={styles.cardList}>
+        <Card style={styles.actionCard}>
+          <View style={styles.rowHeader}>
+            <View style={[styles.iconBox, { backgroundColor: palette.successSoft }]}>
+              <MaterialCommunityIcons
+                name="file-excel-outline"
+                size={24}
+                color={palette.success}
+              />
+            </View>
+            <View style={styles.rowText}>
+              <Text style={styles.cardTitle}>Export All Data to Excel</Text>
+              <Text style={styles.cardSub}>
+                Multi-sheet .xlsx workbook with Events, Guests, Expenses, Vyavhar, Vendors, Grocery & Tasks.
+              </Text>
+            </View>
           </View>
-          <View style={styles.rowText}>
-            <Text style={styles.cardTitle}>Export All Data to Excel</Text>
-            <Text style={styles.cardSub}>
-              Multi-sheet .xlsx workbook with Events, Guests, Expenses, Vyavhar, Vendors, Grocery & Tasks.
-            </Text>
-          </View>
-        </View>
-        <Button
-          title="Export Excel (.xlsx)"
-          icon="microsoft-excel"
-          loading={busyAction === 'excel'}
-          disabled={busyAction !== null && busyAction !== 'excel'}
-          onPress={handleExportExcel}
-        />
-      </Card>
+          <Button
+            title="Export Excel (.xlsx)"
+            icon="microsoft-excel"
+            loading={busyAction === 'excel'}
+            disabled={busyAction !== null && busyAction !== 'excel'}
+            onPress={handleExportExcel}
+          />
+        </Card>
 
-      <Card style={styles.actionCard}>
-        <View style={styles.rowHeader}>
-          <View style={[styles.iconBox, { backgroundColor: palette.primarySoft }]}>
-            <MaterialCommunityIcons
-              name="file-pdf-box"
-              size={24}
-              color={palette.primary}
-            />
+        <Card style={styles.actionCard}>
+          <View style={styles.rowHeader}>
+            <View style={[styles.iconBox, { backgroundColor: palette.primarySoft }]}>
+              <MaterialCommunityIcons
+                name="file-pdf-box"
+                size={24}
+                color={palette.primary}
+              />
+            </View>
+            <View style={styles.rowText}>
+              <Text style={styles.cardTitle}>Export Event Schedule PDF</Text>
+              <Text style={styles.cardSub}>
+                Printable wedding itinerary with dates, timings, venues & muhurat.
+              </Text>
+            </View>
           </View>
-          <View style={styles.rowText}>
-            <Text style={styles.cardTitle}>Export Event Schedule PDF</Text>
-            <Text style={styles.cardSub}>
-              Printable wedding itinerary with dates, timings, venues & muhurat.
-            </Text>
-          </View>
-        </View>
-        <Button
-          title="Export Schedule PDF"
-          icon="file-pdf-box"
-          variant="secondary"
-          loading={busyAction === 'pdf'}
-          disabled={busyAction !== null && busyAction !== 'pdf'}
-          onPress={handleExportPdf}
-        />
-      </Card>
+          <Button
+            title="Export Schedule PDF"
+            icon="file-pdf-box"
+            variant="secondary"
+            loading={busyAction === 'pdf'}
+            disabled={busyAction !== null && busyAction !== 'pdf'}
+            onPress={handleExportPdf}
+          />
+        </Card>
+      </View>
 
       <SectionHeader title="Full Backup & Restore" />
 
-      <Card style={styles.actionCard}>
-        <View style={styles.rowHeader}>
-          <View style={[styles.iconBox, { backgroundColor: palette.infoSoft }]}>
-            <MaterialCommunityIcons
-              name="archive-arrow-down-outline"
-              size={24}
-              color={palette.info}
-            />
+      <View style={styles.cardList}>
+        <Card style={styles.actionCard}>
+          <View style={styles.rowHeader}>
+            <View style={[styles.iconBox, { backgroundColor: palette.infoSoft }]}>
+              <MaterialCommunityIcons
+                name="archive-arrow-down-outline"
+                size={24}
+                color={palette.info}
+              />
+            </View>
+            <View style={styles.rowText}>
+              <Text style={styles.cardTitle}>Create Full Backup (.wmbackup)</Text>
+              <Text style={styles.cardSub}>
+                Packages all wedding tables and receipt photos into a single shareable .wmbackup zip archive.
+              </Text>
+            </View>
           </View>
-          <View style={styles.rowText}>
-            <Text style={styles.cardTitle}>Create Full Backup (.wmbackup)</Text>
-            <Text style={styles.cardSub}>
-              Packages all wedding tables and receipt photos into a single shareable .wmbackup zip archive.
-            </Text>
-          </View>
-        </View>
-        <Button
-          title="Create & Share Backup"
-          icon="cloud-upload-outline"
-          loading={busyAction === 'backup'}
-          disabled={busyAction !== null && busyAction !== 'backup'}
-          onPress={handleCreateBackup}
-        />
-      </Card>
+          <Button
+            title="Create & Share Backup"
+            icon="cloud-upload-outline"
+            loading={busyAction === 'backup'}
+            disabled={busyAction !== null && busyAction !== 'backup'}
+            onPress={handleCreateBackup}
+          />
+        </Card>
 
-      <Card style={styles.actionCard}>
-        <View style={styles.rowHeader}>
-          <View style={[styles.iconBox, { backgroundColor: palette.warningSoft }]}>
-            <MaterialCommunityIcons
-              name="archive-arrow-up-outline"
-              size={24}
-              color={palette.warning}
-            />
+        <Card style={styles.actionCard}>
+          <View style={styles.rowHeader}>
+            <View style={[styles.iconBox, { backgroundColor: palette.warningSoft }]}>
+              <MaterialCommunityIcons
+                name="archive-arrow-up-outline"
+                size={24}
+                color={palette.warning}
+              />
+            </View>
+            <View style={styles.rowText}>
+              <Text style={styles.cardTitle}>Restore from .wmbackup</Text>
+              <Text style={styles.cardSub}>
+                Pick a .wmbackup file and choose Replace or Merge to restore wedding data & receipts.
+              </Text>
+            </View>
           </View>
-          <View style={styles.rowText}>
-            <Text style={styles.cardTitle}>Restore from .wmbackup</Text>
-            <Text style={styles.cardSub}>
-              Pick a .wmbackup file and choose Replace or Merge to restore wedding data & receipts.
-            </Text>
-          </View>
-        </View>
-        <Button
-          title="Pick .wmbackup & Restore"
-          icon="restore"
-          variant="outline"
-          loading={busyAction === 'restore'}
-          disabled={busyAction !== null && busyAction !== 'restore'}
-          onPress={handleRestorePick}
-        />
-      </Card>
+          <Button
+            title="Pick .wmbackup & Restore"
+            icon="restore"
+            variant="outline"
+            loading={busyAction === 'restore'}
+            disabled={busyAction !== null && busyAction !== 'restore'}
+            onPress={handleRestorePick}
+          />
+        </Card>
+      </View>
     </ScreenContainer>
   );
 }
 
 const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   bannerCard: {
-    marginBottom: Spacing.sm,
-    gap: 4,
+    gap: Spacing.xs,
   },
   bannerTitle: {
     fontSize: 17,
@@ -386,8 +389,10 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     fontSize: 13,
     color: palette.textSecondary,
   },
+  cardList: {
+    gap: Layout.cardGap,
+  },
   actionCard: {
-    marginBottom: Spacing.md,
     gap: Spacing.md,
   },
   rowHeader: {

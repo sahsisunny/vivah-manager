@@ -10,7 +10,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Spacing } from '@/theme/tokens';
+import { Layout, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemePalette } from '@/stores/useAppStore';
 import { useThemedStyles } from '@/theme/useThemedStyles';
@@ -44,8 +44,8 @@ export function ScreenContainer({
     : (['left', 'right'] as const);
 
   const scrollBottomPad = safeTop
-    ? Math.max(insets.bottom, 20) + 88
-    : Math.max(insets.bottom, 20) + 24;
+    ? Math.max(insets.bottom, Spacing.lg) + 104
+    : Math.max(insets.bottom, Spacing.lg) + Layout.stackBottom;
   const viewBottomPad = safeTop ? 0 : insets.bottom;
 
   const handleTouchStart = (e: GestureResponderEvent) => {
@@ -122,7 +122,7 @@ const makeStyles = (palette: ThemePalette) => ({
     flex: 1,
   },
   header: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Layout.screenPadding,
     paddingTop: Spacing.xs,
     paddingBottom: Spacing.sm,
   },
@@ -133,12 +133,12 @@ const makeStyles = (palette: ThemePalette) => ({
     letterSpacing: -0.3,
   },
   padded: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Layout.screenPadding,
     paddingTop: Spacing.sm,
   },
   scrollContent: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Layout.screenPadding,
     paddingTop: Spacing.sm,
-    paddingBottom: Spacing.xxl * 2,
+    paddingBottom: Layout.stackBottom,
   },
 });

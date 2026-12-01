@@ -48,6 +48,21 @@ export const Radius = {
   pill: 999,
 } as const;
 
+export const Layout = {
+  screenPadding: 16,
+  sectionGap: 20,
+  cardGap: 12,
+  rowGap: 8,
+  tightGap: 6,
+  chipHeight: 34,
+  inputHeight: 46,
+  buttonHeight: 48,
+  buttonCompactHeight: 40,
+  fabClearance: 136,
+  tabClearance: 120,
+  stackBottom: 32,
+} as const;
+
 export const Shadows = {
   card: {
     shadowColor: '#442C1E',
@@ -64,4 +79,3 @@ export const Shadows = {
     elevation: 4,
   },
 } as const;
-

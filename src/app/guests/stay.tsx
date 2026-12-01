@@ -10,7 +10,7 @@ import {
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -125,7 +125,7 @@ export default function StayAllocationScreen() {
   };
 
   return (
-    <ScreenContainer contentStyle={styles.container}>
+    <ScreenContainer>
       <Stack.Screen options={{ title: t('guests.stayTitle') }} />
 
       <Button
@@ -314,15 +314,12 @@ export default function StayAllocationScreen() {
 }
 
 const makeStyles = (palette: ThemePalette) => StyleSheet.create({
-  container: {
-    paddingBottom: 0,
-  },
   addBtn: {
     marginBottom: Spacing.md,
   },
   listContent: {
-    gap: Spacing.md,
-    paddingBottom: Spacing.xxl,
+    gap: Layout.cardGap,
+    paddingBottom: Layout.stackBottom,
   },
   unitCard: {
     gap: Spacing.sm,
@@ -353,7 +350,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   progressSection: {
     marginTop: Spacing.xs,
-    gap: 6,
+    gap: Layout.tightGap,
   },
   progressTrack: {
     height: 8,
@@ -380,7 +377,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     paddingTop: Spacing.sm,
     borderTopWidth: 1,
     borderTopColor: palette.border,
-    gap: 6,
+    gap: Layout.tightGap,
   },
   assignedHeading: {
     fontSize: 12,
@@ -403,7 +400,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   assignedLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: Layout.tightGap,
     flex: 1,
   },
   assignedName: {
@@ -421,14 +418,15 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
-    padding: Spacing.xl,
-    paddingBottom: Spacing.xxl,
+    padding: Spacing.lg,
+    paddingBottom: Spacing.xl,
+    ...Shadows.elevated,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.md,
   },
   modalTitle: {
     fontSize: 19,
@@ -437,8 +435,8 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   modalBtns: {
     flexDirection: 'row',
-    gap: Spacing.sm,
-    marginTop: Spacing.sm,
+    gap: Spacing.md,
+    marginTop: Spacing.md,
   },
   modalBtn: {
     flex: 1,

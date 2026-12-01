@@ -10,6 +10,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Spacing } from '@/theme/tokens';
 import { useThemePalette } from '@/stores/useAppStore';
 
@@ -34,6 +35,7 @@ export function KeyboardModal({
   ...rest
 }: KeyboardModalProps) {
   const palette = useThemePalette();
+  const insets = useSafeAreaInsets();
   return (
     <Modal
       visible={visible}
@@ -64,7 +66,9 @@ export function KeyboardModal({
             style={styles.scroll}
             contentContainerStyle={[
               styles.scrollContent,
-              align === 'center' ? styles.center : styles.bottom,
+              align === 'center'
+                ? styles.center
+                : [styles.bottom, { paddingBottom: Math.max(insets.bottom, Spacing.sm) }],
             ]}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}

@@ -14,12 +14,13 @@ import {
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -369,7 +370,7 @@ export default function GroceryDetailScreen() {
   };
 
   return (
-    <ScreenContainer contentStyle={styles.container}>
+    <ScreenContainer>
       <Stack.Screen options={{ title: listInfo?.name ?? 'List Items' }} />
 
       <KeyboardAvoidingView
@@ -468,39 +469,24 @@ export default function GroceryDetailScreen() {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
+            style={styles.quickUnitsScroll}
             contentContainerStyle={styles.quickUnitsRow}
             keyboardShouldPersistTaps="handled"
           >
-            <Pressable
+            <Chip
+              label="Catalog"
+              icon="playlist-plus"
+              dashed
               onPress={() => setCatalogVisible(true)}
-              style={styles.catalogChip}
-            >
-              <MaterialCommunityIcons
-                name="playlist-plus"
-                size={15}
-                color={palette.primary}
+            />
+            {GROCERY_UNITS.map((u) => (
+              <Chip
+                key={u}
+                label={u}
+                selected={itemUnit === u}
+                onPress={() => setItemUnit(u)}
               />
-              <Text style={styles.catalogChipText}>Catalog</Text>
-            </Pressable>
-            {GROCERY_UNITS.map((u) => {
-              const active = itemUnit === u;
-              return (
-                <Pressable
-                  key={u}
-                  onPress={() => setItemUnit(u)}
-                  style={[styles.quickUnitChip, active && styles.quickUnitChipActive]}
-                >
-                  <Text
-                    style={[
-                      styles.quickUnitChipText,
-                      active && styles.quickUnitChipTextActive,
-                    ]}
-                  >
-                    {u}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            ))}
           </ScrollView>
 
           <View style={styles.quickAddBar}>
@@ -568,23 +554,13 @@ export default function GroceryDetailScreen() {
 
             <View style={styles.presetRow}>
               {['0.5', '1.5', '2', '3'].map((f) => (
-                <Pressable
+                <Chip
                   key={f}
+                  label={`${f}×`}
+                  selected={scaleFactorText === f}
                   onPress={() => setScaleFactorText(f)}
-                  style={[
-                    styles.presetChip,
-                    scaleFactorText === f && styles.presetChipActive,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.presetText,
-                      scaleFactorText === f && styles.presetTextActive,
-                    ]}
-                  >
-                    {f}×
-                  </Text>
-                </Pressable>
+                  style={styles.presetChip}
+                />
               ))}
             </View>
 
@@ -641,25 +617,14 @@ export default function GroceryDetailScreen() {
               contentContainerStyle={styles.catRow}
               style={styles.catScroll}
             >
-              {categories.map((cat) => {
-                const active = selectedCategoryId === cat.id;
-                return (
-                  <Pressable
-                    key={cat.id}
-                    onPress={() => setSelectedCategoryId(cat.id)}
-                    style={[styles.catChip, active && styles.catChipActive]}
-                  >
-                    <Text
-                      style={[
-                        styles.catChipText,
-                        active && styles.catChipTextActive,
-                      ]}
-                    >
-                      {cat.name}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+              {categories.map((cat) => (
+                <Chip
+                  key={cat.id}
+                  label={cat.name}
+                  selected={selectedCategoryId === cat.id}
+                  onPress={() => setSelectedCategoryId(cat.id)}
+                />
+              ))}
             </ScrollView>
 
             <View style={styles.modalBtns}>
@@ -746,25 +711,14 @@ export default function GroceryDetailScreen() {
                 contentContainerStyle={styles.editUnitsRow}
                 style={styles.editUnitsScroll}
               >
-                {GROCERY_UNITS.map((u) => {
-                  const active = editUnit.trim().toLowerCase() === u.toLowerCase();
-                  return (
-                    <Pressable
-                      key={u}
-                      onPress={() => setEditUnit(u)}
-                      style={[styles.quickUnitChip, active && styles.quickUnitChipActive]}
-                    >
-                      <Text
-                        style={[
-                          styles.quickUnitChipText,
-                          active && styles.quickUnitChipTextActive,
-                        ]}
-                      >
-                        {u}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+                {GROCERY_UNITS.map((u) => (
+                  <Chip
+                    key={u}
+                    label={u}
+                    selected={editUnit.trim().toLowerCase() === u.toLowerCase()}
+                    onPress={() => setEditUnit(u)}
+                  />
+                ))}
               </ScrollView>
 
               <FormField
@@ -816,9 +770,6 @@ export default function GroceryDetailScreen() {
 }
 
 const makeStyles = (palette: ThemePalette) => StyleSheet.create({
-  container: {
-    paddingBottom: 0,
-  },
   flex: {
     flex: 1,
   },
@@ -864,10 +815,10 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: Spacing.xl,
+    paddingBottom: Layout.stackBottom,
   },
   sectionList: {
-    gap: Spacing.xs,
+    gap: Layout.cardGap,
   },
   itemCard: {
     paddingHorizontal: Spacing.md,
@@ -910,50 +861,17 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: palette.border,
     backgroundColor: palette.background,
-    paddingTop: Spacing.xs + 2,
+    paddingTop: Spacing.sm,
     paddingBottom: Spacing.sm,
-    gap: Spacing.xs,
+    gap: Spacing.sm,
+  },
+  quickUnitsScroll: {
+    flexGrow: 0,
   },
   quickUnitsRow: {
-    gap: 6,
+    gap: Layout.rowGap,
     paddingHorizontal: 2,
     alignItems: 'center',
-  },
-  catalogChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.primarySoft,
-    borderWidth: 1,
-    borderColor: palette.primary,
-  },
-  catalogChipText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: palette.primary,
-  },
-  quickUnitChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.borderStrong,
-  },
-  quickUnitChipActive: {
-    backgroundColor: palette.primary,
-    borderColor: palette.primary,
-  },
-  quickUnitChipText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: palette.textSecondary,
-  },
-  quickUnitChipTextActive: {
-    color: palette.textInverse,
   },
   quickAddBar: {
     flexDirection: 'row',
@@ -997,8 +915,9 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
-    padding: Spacing.xl,
-    paddingBottom: Spacing.xxl,
+    padding: Spacing.lg,
+    paddingBottom: Spacing.xl,
+    ...Shadows.elevated,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -1019,29 +938,11 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   presetRow: {
     flexDirection: 'row',
-    gap: Spacing.sm,
+    gap: Layout.rowGap,
     marginBottom: Spacing.md,
   },
   presetChip: {
     flex: 1,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.md,
-    backgroundColor: palette.surface,
-    borderWidth: 1.2,
-    borderColor: palette.borderStrong,
-    alignItems: 'center',
-  },
-  presetChipActive: {
-    backgroundColor: palette.primarySoft,
-    borderColor: palette.primary,
-  },
-  presetText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: palette.textSecondary,
-  },
-  presetTextActive: {
-    color: palette.primary,
   },
   catLabel: {
     fontSize: 14,
@@ -1051,36 +952,17 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   catScroll: {
     flexGrow: 0,
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.md,
   },
   catRow: {
     flexDirection: 'row',
-    gap: Spacing.sm,
-  },
-  catChip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.surface,
-    borderWidth: 1.2,
-    borderColor: palette.borderStrong,
-  },
-  catChipActive: {
-    backgroundColor: palette.primary,
-    borderColor: palette.primary,
-  },
-  catChipText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: palette.textSecondary,
-  },
-  catChipTextActive: {
-    color: palette.textInverse,
+    alignItems: 'center',
+    gap: Layout.rowGap,
   },
   modalBtns: {
     flexDirection: 'row',
-    gap: Spacing.sm,
-    marginTop: Spacing.xs,
+    gap: Spacing.md,
+    marginTop: Spacing.md,
   },
   modalBtn: {
     flex: 1,
@@ -1097,7 +979,8 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   editUnitsRow: {
-    gap: 6,
+    alignItems: 'center',
+    gap: Layout.rowGap,
   },
   editErrorText: {
     fontSize: 13,

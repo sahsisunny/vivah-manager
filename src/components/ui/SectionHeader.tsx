@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Spacing } from '@/theme/tokens';
+import { Layout, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemePalette } from '@/stores/useAppStore';
 import { useThemedStyles } from '@/theme/useThemedStyles';
@@ -38,7 +38,7 @@ const makeStyles = (palette: ThemePalette) => ({
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'space-between' as const,
-    marginTop: Spacing.lg,
+    marginTop: Layout.sectionGap,
     marginBottom: Spacing.sm,
   },
   title: {

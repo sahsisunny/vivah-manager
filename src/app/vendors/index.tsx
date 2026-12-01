@@ -11,16 +11,18 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
 import { NativeFab } from '@/components/ui/NativeFab';
+import { SearchBar } from '@/components/ui/SearchBar';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import {
   createVendor,
@@ -210,23 +212,11 @@ export default function VendorsScreen() {
 
   return (
     <ScreenContainer>
-      <View style={styles.topBar}>
-        <View style={styles.searchWrap}>
-          <MaterialCommunityIcons name="magnify" size={20} color={palette.textMuted} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search vendors, service, city..."
-            placeholderTextColor={palette.textMuted}
-            value={search}
-            onChangeText={setSearch}
-          />
-          {search ? (
-            <Pressable onPress={() => setSearch('')} hitSlop={8}>
-              <MaterialCommunityIcons name="close-circle" size={18} color={palette.textMuted} />
-            </Pressable>
-          ) : null}
-        </View>
-      </View>
+      <SearchBar
+        value={search}
+        onChangeText={setSearch}
+        placeholder="Search vendors, service, city..."
+      />
 
       <ScrollView
         horizontal
@@ -234,27 +224,20 @@ export default function VendorsScreen() {
         style={styles.chipScroll}
         contentContainerStyle={styles.chipRow}
       >
-        {[{ key: 'all', label: 'All' }, ...serviceTypes].map((st) => {
-          const active = selectedType === st.key;
-          return (
-            <Pressable
-              key={st.key}
-              onPress={() => setSelectedType(st.key)}
-              style={[styles.chip, active && styles.chipActive]}
-            >
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                {st.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-        <Pressable
+        {[{ key: 'all', label: 'All' }, ...serviceTypes].map((st) => (
+          <Chip
+            key={st.key}
+            label={st.label}
+            selected={selectedType === st.key}
+            onPress={() => setSelectedType(st.key)}
+          />
+        ))}
+        <Chip
+          label="Edit Types"
+          icon="pencil-outline"
+          dashed
           onPress={() => setTypesModalVisible(true)}
-          style={[styles.chip, { borderStyle: 'dashed', flexDirection: 'row', alignItems: 'center', gap: 4 }]}
-        >
-          <MaterialCommunityIcons name="pencil-outline" size={14} color={palette.primary} />
-          <Text style={[styles.chipText, { color: palette.primary }]}>Edit Types</Text>
-        </Pressable>
+        />
       </ScrollView>
 
       <FlatList
@@ -388,20 +371,14 @@ export default function VendorsScreen() {
 
             <Text style={styles.fieldLabel}>Service Type</Text>
             <View style={styles.modalChipsWrap}>
-              {serviceTypes.map((st) => {
-                const active = serviceType === st.key;
-                return (
-                  <Pressable
-                    key={st.key}
-                    onPress={() => setServiceType(st.key)}
-                    style={[styles.chip, active && styles.chipActive]}
-                  >
-                    <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                      {st.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+              {serviceTypes.map((st) => (
+                <Chip
+                  key={st.key}
+                  label={st.label}
+                  selected={serviceType === st.key}
+                  onPress={() => setServiceType(st.key)}
+                />
+              ))}
             </View>
 
             <FormField
@@ -494,17 +471,9 @@ export default function VendorsScreen() {
             </Pressable>
           </View>
 
-          <View style={{ flexDirection: 'row', gap: 8, marginBottom: Spacing.md, alignItems: 'center' }}>
+          <View style={styles.typeAddRow}>
             <TextInput
-              style={[styles.searchInput, {
-                flex: 1,
-                backgroundColor: palette.background,
-                borderWidth: 1,
-                borderColor: palette.borderStrong,
-                borderRadius: Radius.md,
-                paddingHorizontal: 12,
-                minHeight: 44,
-              }]}
+              style={styles.typeInput}
               value={newTypeName}
               onChangeText={setNewTypeName}
               placeholder="New type (e.g. Mehendi Artist)"
@@ -632,57 +601,30 @@ export default function VendorsScreen() {
 }
 
 const makeStyles = (palette: ThemePalette) => StyleSheet.create({
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    marginBottom: Spacing.sm,
-  },
-  searchWrap: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.border,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md,
-    height: 44,
-    gap: Spacing.sm,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    color: palette.text,
-  },
   chipScroll: {
-    maxHeight: 44,
+    flexGrow: 0,
     marginBottom: Spacing.md,
   },
   chipRow: {
-    gap: Spacing.sm,
+    gap: Layout.rowGap,
     alignItems: 'center',
-    paddingVertical: 2,
   },
-  chip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 7,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.surface,
+  typeAddRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+    alignItems: 'center',
+  },
+  typeInput: {
+    flex: 1,
+    backgroundColor: palette.background,
     borderWidth: 1,
-    borderColor: palette.border,
-  },
-  chipActive: {
-    backgroundColor: palette.primary,
-    borderColor: palette.primary,
-  },
-  chipText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: palette.textSecondary,
-  },
-  chipTextActive: {
-    color: palette.textInverse,
+    borderColor: palette.borderStrong,
+    borderRadius: Radius.md,
+    paddingHorizontal: Spacing.md,
+    minHeight: Layout.inputHeight,
+    fontSize: 15,
+    color: palette.text,
   },
   listGroup: {
     flexGrow: 0,
@@ -693,7 +635,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     overflow: 'hidden',
   },
   listContent: {
-    paddingBottom: 96,
+    paddingBottom: Layout.fabClearance,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
@@ -786,6 +728,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.lg,
+    paddingBottom: Spacing.xl,
     maxHeight: '88%',
     ...Shadows.elevated,
   },
@@ -809,7 +752,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   modalChipsWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.sm,
+    gap: Layout.rowGap,
     marginBottom: Spacing.md,
   },
   ratingPicker: {
@@ -820,8 +763,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   modalFooter: {
     flexDirection: 'row',
     gap: Spacing.md,
-    marginTop: Spacing.sm,
-    marginBottom: Spacing.lg,
+    marginTop: Spacing.md,
   },
   footerBtn: {
     flex: 1,

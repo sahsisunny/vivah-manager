@@ -10,13 +10,14 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
@@ -201,28 +202,28 @@ export default function TasksScreen() {
             onPress={handleQuickAdd}
           />
         </View>
-        <View style={styles.dueChipsRow}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.dueScroll}
+          contentContainerStyle={styles.dueChipsRow}
+          keyboardShouldPersistTaps="handled"
+        >
           <Text style={styles.dueLabel}>Due:</Text>
           {[
             { label: 'None', days: null },
             { label: 'Today', days: 0 },
             { label: 'Tomorrow', days: 1 },
             { label: '+7d', days: 7 },
-          ].map((opt) => {
-            const active = dueOffsetDays === opt.days;
-            return (
-              <Pressable
-                key={opt.label}
-                onPress={() => setDueOffsetDays(opt.days)}
-                style={[styles.dueChip, active && styles.dueChipActive]}
-              >
-                <Text style={[styles.dueChipText, active && styles.dueChipTextActive]}>
-                  {opt.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+          ].map((opt) => (
+            <Chip
+              key={opt.label}
+              label={opt.label}
+              selected={dueOffsetDays === opt.days}
+              onPress={() => setDueOffsetDays(opt.days)}
+            />
+          ))}
+        </ScrollView>
       </Card>
 
       {/* Status Tabs */}
@@ -352,28 +353,15 @@ export default function TasksScreen() {
                   { value: 1 as const, label: '1 • High' },
                   { value: 2 as const, label: '2 • Medium' },
                   { value: 3 as const, label: '3 • Low' },
-                ]).map((opt) => {
-                  const active = editPriority === opt.value;
-                  return (
-                    <Pressable
-                      key={opt.value}
-                      onPress={() => setEditPriority(opt.value)}
-                      style={[
-                        styles.priorityChip,
-                        active && styles.priorityChipActive,
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.priorityChipText,
-                          active && styles.priorityChipTextActive,
-                        ]}
-                      >
-                        {opt.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+                ]).map((opt) => (
+                  <Chip
+                    key={opt.value}
+                    label={opt.label}
+                    selected={editPriority === opt.value}
+                    onPress={() => setEditPriority(opt.value)}
+                    style={styles.priorityChip}
+                  />
+                ))}
               </View>
 
               {editDueAt !== null ? (
@@ -453,40 +441,23 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     borderWidth: 1,
     borderColor: palette.border,
     paddingHorizontal: Spacing.md,
-    height: 44,
+    height: Layout.inputHeight,
     fontSize: 15,
     color: palette.text,
+  },
+  dueScroll: {
+    flexGrow: 0,
   },
   dueChipsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.xs,
+    gap: Layout.rowGap,
   },
   dueLabel: {
     fontSize: 12,
     fontWeight: '600',
     color: palette.textMuted,
-    marginRight: 4,
-  },
-  dueChip: {
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 4,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.surfaceAlt,
-    borderWidth: 1,
-    borderColor: palette.border,
-  },
-  dueChipActive: {
-    backgroundColor: palette.primarySoft,
-    borderColor: palette.primary,
-  },
-  dueChipText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: palette.textSecondary,
-  },
-  dueChipTextActive: {
-    color: palette.primary,
+    marginRight: Spacing.xs,
   },
   listGroup: {
     flexGrow: 0,
@@ -497,7 +468,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     overflow: 'hidden',
   },
   listContent: {
-    paddingBottom: Spacing.xxl * 2,
+    paddingBottom: Layout.stackBottom,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
@@ -558,9 +529,10 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
-    padding: Spacing.xl,
-    paddingBottom: Spacing.xxl,
+    padding: Spacing.lg,
+    paddingBottom: Spacing.xl,
     maxHeight: '85%',
+    ...Shadows.elevated,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -581,30 +553,11 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   priorityRow: {
     flexDirection: 'row',
-    gap: Spacing.sm,
+    gap: Layout.rowGap,
     marginBottom: Spacing.md,
   },
   priorityChip: {
     flex: 1,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.md,
-    backgroundColor: palette.surface,
-    borderWidth: 1.2,
-    borderColor: palette.borderStrong,
-    alignItems: 'center',
-  },
-  priorityChipActive: {
-    backgroundColor: palette.primarySoft,
-    borderColor: palette.primary,
-  },
-  priorityChipText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: palette.textSecondary,
-  },
-  priorityChipTextActive: {
-    color: palette.primary,
-    fontWeight: '700',
   },
   noDueWrap: {
     marginBottom: Spacing.md,
@@ -646,8 +599,8 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   modalBtns: {
     flexDirection: 'row',
-    gap: Spacing.sm,
-    marginTop: Spacing.xs,
+    gap: Spacing.md,
+    marginTop: Spacing.md,
   },
   modalBtn: {
     flex: 1,

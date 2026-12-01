@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Shadows } from '@/theme/tokens';
+import { Layout, Shadows } from '@/theme/tokens';
 import { useThemePalette } from '@/stores/useAppStore';
 
 interface NativeFabProps {
@@ -43,7 +43,7 @@ export function NativeFab({
 const styles = StyleSheet.create({
   fab: {
     position: 'absolute',
-    right: 18,
+    right: Layout.screenPadding,
     width: 56,
     height: 56,
     borderRadius: 18,

@@ -8,10 +8,11 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
-import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { FormField } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { EventRow, listEvents } from '@/repositories/eventRepo';
@@ -264,28 +265,14 @@ export default function InvitationScreen() {
       <View style={styles.toggleRow}>
         <Text style={styles.sectionLabel}>Card Language</Text>
         <View style={styles.langSwitch}>
-          {(['hi', 'en'] as const).map((code) => {
-            const active = cardLang === code;
-            return (
-              <Pressable
-                key={code}
-                onPress={() => setCardLang(code)}
-                style={[
-                  styles.langPill,
-                  active && { backgroundColor: palette.primary },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.langPillText,
-                    active && { color: palette.textInverse },
-                  ]}
-                >
-                  {code === 'hi' ? 'HI • हिन्दी' : 'EN • English'}
-                </Text>
-              </Pressable>
-            );
-          })}
+          {(['hi', 'en'] as const).map((code) => (
+            <Chip
+              key={code}
+              label={code === 'hi' ? 'HI • हिन्दी' : 'EN • English'}
+              selected={cardLang === code}
+              onPress={() => setCardLang(code)}
+            />
+          ))}
         </View>
       </View>
 
@@ -478,7 +465,6 @@ export default function InvitationScreen() {
         icon="file-pdf-box"
         onPress={handleSharePdf}
         loading={generating}
-        style={{ ...styles.shareBtn, backgroundColor: palette.primary }}
       />
     </ScreenContainer>
   );
@@ -498,28 +484,14 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   langSwitch: {
     flexDirection: 'row',
-    backgroundColor: palette.surface,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    borderColor: palette.border,
-    padding: 3,
-    gap: 4,
-  },
-  langPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: Radius.pill,
-  },
-  langPillText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: palette.textSecondary,
+    alignItems: 'center',
+    gap: Layout.rowGap,
   },
   outerFrame: {
     borderWidth: 3,
     borderRadius: Radius.lg,
     padding: 6,
-    marginBottom: Spacing.lg,
+    marginBottom: Layout.sectionGap,
     ...Shadows.card,
   },
   innerFrame: {
@@ -660,12 +632,12 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     textAlignVertical: 'top',
   },
   ritualSelector: {
-    gap: Spacing.xs,
-    marginBottom: Spacing.lg,
+    gap: Spacing.sm,
+    marginBottom: Layout.sectionGap,
   },
   checkboxCard: {
     backgroundColor: palette.surface,
-    borderRadius: Radius.md,
+    borderRadius: Radius.lg,
     borderWidth: 1,
     borderColor: palette.border,
     overflow: 'hidden',
@@ -694,8 +666,5 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     height: StyleSheet.hairlineWidth,
     backgroundColor: palette.border,
     marginLeft: 48,
-  },
-  shareBtn: {
-    marginBottom: Spacing.xl,
   },
 });

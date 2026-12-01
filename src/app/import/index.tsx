@@ -1,19 +1,19 @@
 import React, { useMemo, useState } from 'react';
 import {
   Alert,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { pickDocument } from '@/adapters/files';
@@ -245,25 +245,17 @@ export default function ImportScreen() {
     <ScreenContainer scroll>
       <Text style={styles.label}>1. Select Import Target</Text>
       <View style={styles.targetsRow}>
-        {TARGETS.map((t) => {
-          const active = target === t.key;
-          return (
-            <Pressable
-              key={t.key}
-              onPress={() => setTarget(t.key)}
-              style={[styles.targetChip, active && styles.targetChipActive]}
-            >
-              <Text
-                style={[styles.targetText, active && styles.targetTextActive]}
-              >
-                {t.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {TARGETS.map((t) => (
+          <Chip
+            key={t.key}
+            label={t.label}
+            selected={target === t.key}
+            onPress={() => setTarget(t.key)}
+          />
+        ))}
       </View>
 
-      <Text style={[styles.label, { marginTop: Spacing.md }]}>
+      <Text style={styles.label}>
         2. Pick Excel (.xlsx) or CSV File
       </Text>
       <Card style={styles.pickCard}>
@@ -361,27 +353,9 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   targetsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.sm,
-  },
-  targetChip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.border,
-  },
-  targetChipActive: {
-    backgroundColor: palette.primary,
-    borderColor: palette.primary,
-  },
-  targetText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: palette.textSecondary,
-  },
-  targetTextActive: {
-    color: palette.textInverse,
+    alignItems: 'center',
+    gap: Layout.rowGap,
+    marginBottom: Spacing.md,
   },
   pickCard: {
     gap: Spacing.sm,
@@ -437,10 +411,10 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     color: palette.textSecondary,
   },
   actions: {
-    marginTop: Spacing.lg,
+    marginTop: Layout.sectionGap,
   },
   undoWrap: {
-    marginTop: Spacing.md,
+    marginTop: Spacing.sm,
   },
 });
 

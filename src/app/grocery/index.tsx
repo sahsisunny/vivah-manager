@@ -10,12 +10,13 @@ import {
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Badge, BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { NativeFab } from '@/components/ui/NativeFab';
@@ -124,7 +125,7 @@ export default function GroceryOverviewScreen() {
   };
 
   return (
-    <ScreenContainer contentStyle={styles.container}>
+    <ScreenContainer>
       <Stack.Screen options={{ title: t('grocery.title') }} />
 
       <FlatList
@@ -230,25 +231,15 @@ export default function GroceryOverviewScreen() {
 
             <Text style={styles.kindLabel}>Category</Text>
             <View style={styles.kindRow}>
-              {(['catering', 'samagri', 'general'] as const).map((k) => {
-                const active = kind === k;
-                return (
-                  <Pressable
-                    key={k}
-                    onPress={() => setKind(k)}
-                    style={[styles.kindBtn, active && styles.kindBtnActive]}
-                  >
-                    <Text
-                      style={[
-                        styles.kindBtnText,
-                        active && styles.kindBtnTextActive,
-                      ]}
-                    >
-                      {KIND_BADGE[k].label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+              {(['catering', 'samagri', 'general'] as const).map((k) => (
+                <Chip
+                  key={k}
+                  label={KIND_BADGE[k].label}
+                  selected={kind === k}
+                  onPress={() => setKind(k)}
+                  style={styles.kindChip}
+                />
+              ))}
             </View>
 
             {kind !== 'general' ? (
@@ -290,9 +281,6 @@ export default function GroceryOverviewScreen() {
 }
 
 const makeStyles = (palette: ThemePalette) => StyleSheet.create({
-  container: {
-    paddingBottom: 0,
-  },
   listGroup: {
     flexGrow: 0,
     backgroundColor: palette.surface,
@@ -302,7 +290,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     overflow: 'hidden',
   },
   listContent: {
-    paddingBottom: 96,
+    paddingBottom: Layout.fabClearance,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
@@ -366,14 +354,15 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
-    padding: Spacing.xl,
-    paddingBottom: Spacing.xxl,
+    padding: Spacing.lg,
+    paddingBottom: Spacing.xl,
+    ...Shadows.elevated,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.md,
   },
   modalTitle: {
     fontSize: 19,
@@ -388,36 +377,17 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   kindRow: {
     flexDirection: 'row',
-    gap: Spacing.sm,
-    marginBottom: Spacing.lg,
+    gap: Layout.rowGap,
+    marginBottom: Spacing.md,
   },
-  kindBtn: {
+  kindChip: {
     flex: 1,
-    paddingVertical: Spacing.sm + 2,
-    borderRadius: Radius.md,
-    backgroundColor: palette.surface,
-    borderWidth: 1.2,
-    borderColor: palette.borderStrong,
-    alignItems: 'center',
-  },
-  kindBtnActive: {
-    backgroundColor: palette.primarySoft,
-    borderColor: palette.primary,
-  },
-  kindBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: palette.textSecondary,
-  },
-  kindBtnTextActive: {
-    color: palette.primary,
-    fontWeight: '700',
   },
   prefillRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.md,
     paddingVertical: Spacing.xs,
   },
   prefillText: {
@@ -428,7 +398,8 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   modalBtns: {
     flexDirection: 'row',
-    gap: Spacing.sm,
+    gap: Spacing.md,
+    marginTop: Spacing.md,
   },
   modalBtn: {
     flex: 1,

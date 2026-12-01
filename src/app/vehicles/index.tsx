@@ -9,13 +9,14 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { NativeFab } from '@/components/ui/NativeFab';
 import { FormField } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
@@ -370,31 +371,14 @@ export default function VehiclesScreen() {
 
               <Text style={styles.presetLabel}>Quick Purpose</Text>
               <View style={styles.presetRow}>
-                {PURPOSE_PRESETS.map((preset) => {
-                  const active = purpose.trim().toLowerCase() === preset.toLowerCase();
-                  return (
-                    <Pressable
-                      key={preset}
-                      onPress={() => setPurpose(preset)}
-                      style={[
-                        styles.presetChip,
-                        active && {
-                          backgroundColor: palette.primarySoft,
-                          borderColor: palette.primary,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.presetChipText,
-                          active && { color: palette.primary, fontWeight: '700' },
-                        ]}
-                      >
-                        {preset}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+                {PURPOSE_PRESETS.map((preset) => (
+                  <Chip
+                    key={preset}
+                    label={preset}
+                    selected={purpose.trim().toLowerCase() === preset.toLowerCase()}
+                    onPress={() => setPurpose(preset)}
+                  />
+                ))}
               </View>
 
               <FormField
@@ -458,7 +442,7 @@ export default function VehiclesScreen() {
 const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   listWrap: {
     gap: Spacing.lg,
-    paddingBottom: 96,
+    paddingBottom: Layout.fabClearance,
   },
   summaryCard: {
     flexDirection: 'row',
@@ -567,7 +551,9 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.lg,
+    paddingBottom: Spacing.xl,
     maxHeight: '90%',
+    ...Shadows.elevated,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -589,27 +575,13 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   presetRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.xs,
+    gap: Layout.rowGap,
     marginBottom: Spacing.md,
-  },
-  presetChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    borderColor: palette.borderStrong,
-    backgroundColor: palette.surface,
-  },
-  presetChipText: {
-    fontSize: 12,
-    color: palette.textSecondary,
-    fontWeight: '600',
   },
   modalActions: {
     flexDirection: 'row',
     gap: Spacing.md,
-    marginTop: Spacing.sm,
-    marginBottom: Spacing.lg,
+    marginTop: Spacing.md,
   },
   modalBtn: {
     flex: 1,

@@ -16,12 +16,13 @@ import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge, BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
@@ -390,25 +391,14 @@ export default function ExpenseDetailScreen() {
 
             <Text style={styles.fieldLabel}>Payment Mode</Text>
             <View style={styles.chipWrap}>
-              {PAYMENT_MODES.map((m) => {
-                const active = mode === m.key;
-                return (
-                  <Pressable
-                    key={m.key}
-                    onPress={() => setMode(m.key)}
-                    style={[styles.chip, active && styles.chipActive]}
-                  >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        active && styles.chipTextActive,
-                      ]}
-                    >
-                      {m.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+              {PAYMENT_MODES.map((m) => (
+                <Chip
+                  key={m.key}
+                  label={m.label}
+                  selected={mode === m.key}
+                  onPress={() => setMode(m.key)}
+                />
+              ))}
             </View>
 
             {members.length > 0 ? (
@@ -417,43 +407,22 @@ export default function ExpenseDetailScreen() {
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
+                  style={styles.chipsScroll}
                   contentContainerStyle={styles.horizontalChips}
                 >
-                  <Pressable
+                  <Chip
+                    label="Not specified"
+                    selected={paidByMemberId === null}
                     onPress={() => setPaidByMemberId(null)}
-                    style={[
-                      styles.chip,
-                      paidByMemberId === null && styles.chipActive,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        paidByMemberId === null && styles.chipTextActive,
-                      ]}
-                    >
-                      Not specified
-                    </Text>
-                  </Pressable>
-                  {members.map((m) => {
-                    const active = paidByMemberId === m.id;
-                    return (
-                      <Pressable
-                        key={m.id}
-                        onPress={() => setPaidByMemberId(m.id)}
-                        style={[styles.chip, active && styles.chipActive]}
-                      >
-                        <Text
-                          style={[
-                            styles.chipText,
-                            active && styles.chipTextActive,
-                          ]}
-                        >
-                          {m.name}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
+                  />
+                  {members.map((m) => (
+                    <Chip
+                      key={m.id}
+                      label={m.name}
+                      selected={paidByMemberId === m.id}
+                      onPress={() => setPaidByMemberId(m.id)}
+                    />
+                  ))}
                 </ScrollView>
               </View>
             ) : null}
@@ -555,7 +524,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     justifyContent: 'center',
   },
   summaryCard: {
-    marginBottom: Spacing.sm,
+    marginBottom: Layout.cardGap,
   },
   headerRow: {
     flexDirection: 'row',
@@ -617,7 +586,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     flex: 1,
   },
   paymentCard: {
-    marginBottom: Spacing.sm,
+    marginBottom: Layout.cardGap,
   },
   paymentTop: {
     flexDirection: 'row',
@@ -668,10 +637,11 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     color: palette.primary,
   },
   modalCard: {
-    backgroundColor: palette.surface,
+    backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
-    padding: Spacing.xl,
+    padding: Spacing.lg,
+    paddingBottom: Spacing.xl,
     maxHeight: '90%',
     ...Shadows.elevated,
   },
@@ -685,40 +655,26 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: palette.textSecondary,
-    marginBottom: Spacing.xs,
+    marginBottom: Layout.tightGap,
   },
   chipWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.xs,
+    alignItems: 'center',
+    gap: Layout.rowGap,
     marginBottom: Spacing.md,
   },
+  chipsScroll: {
+    flexGrow: 0,
+  },
   horizontalChips: {
-    gap: Spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Layout.rowGap,
     paddingVertical: 2,
   },
   memberSection: {
     marginBottom: Spacing.md,
-  },
-  chip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 8,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.background,
-    borderWidth: 1,
-    borderColor: palette.borderStrong,
-  },
-  chipActive: {
-    backgroundColor: palette.primarySoft,
-    borderColor: palette.primary,
-  },
-  chipText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: palette.textSecondary,
-  },
-  chipTextActive: {
-    color: palette.primary,
   },
   receiptBtnRow: {
     flexDirection: 'row',
@@ -746,8 +702,8 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   modalActions: {
     flexDirection: 'row',
-    gap: Spacing.sm,
-    marginTop: Spacing.sm,
+    gap: Spacing.md,
+    marginTop: Spacing.md,
   },
   modalBtn: {
     flex: 1,

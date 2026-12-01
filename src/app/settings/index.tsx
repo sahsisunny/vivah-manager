@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
@@ -1060,7 +1060,7 @@ export default function SettingsScreen() {
       >
         <View style={styles.modalCard}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Switch Wedding</Text>
+            <Text style={styles.modalHeaderTitle}>Switch Wedding</Text>
             <Pressable onPress={() => setSwitchModalVisible(false)} hitSlop={8}>
               <MaterialCommunityIcons name="close" size={22} color={palette.textSecondary} />
             </Pressable>
@@ -1133,15 +1133,17 @@ export default function SettingsScreen() {
           <View style={styles.modalFooter}>
             <Button
               title="Cancel"
-              variant="ghost"
+              variant="outline"
               compact
               onPress={() => setVenueModalVisible(false)}
+              style={styles.flexBtn}
             />
             <Button
               title="Save Venue"
               compact
               loading={savingVenue}
               onPress={handleSaveVenue}
+              style={styles.flexBtn}
             />
           </View>
         </View>
@@ -1193,15 +1195,17 @@ export default function SettingsScreen() {
           <View style={styles.modalFooter}>
             <Button
               title="Cancel"
-              variant="ghost"
+              variant="outline"
               compact
               onPress={() => setEditModalVisible(false)}
+              style={styles.flexBtn}
             />
             <Button
               title="Save"
               compact
               loading={savingEdit}
               onPress={handleSaveEditWedding}
+              style={styles.flexBtn}
             />
           </View>
         </View>
@@ -1343,11 +1347,6 @@ const makeStyles = (palette: ThemePalette) => ({
     fontSize: 13,
     color: palette.textSecondary,
   },
-  weddingBtns: {
-    flexDirection: 'row' as const,
-    gap: Spacing.sm,
-    marginTop: Spacing.xs,
-  },
   flexBtn: {
     flex: 1,
   },
@@ -1384,7 +1383,7 @@ const makeStyles = (palette: ThemePalette) => ({
     justifyContent: 'center' as const,
   },
   aboutCard: {
-    marginTop: Spacing.lg,
+    marginTop: Layout.sectionGap,
     alignItems: 'center' as const,
     backgroundColor: palette.surfaceAlt,
     gap: 4,
@@ -1404,6 +1403,7 @@ const makeStyles = (palette: ThemePalette) => ({
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.lg,
+    paddingBottom: Spacing.xl,
     ...Shadows.elevated,
   },
   modalHeader: {
@@ -1411,6 +1411,11 @@ const makeStyles = (palette: ThemePalette) => ({
     justifyContent: 'space-between' as const,
     alignItems: 'center' as const,
     marginBottom: Spacing.md,
+  },
+  modalHeaderTitle: {
+    fontSize: 18,
+    fontWeight: '800' as const,
+    color: palette.text,
   },
   modalTitle: {
     fontSize: 18,
@@ -1421,7 +1426,7 @@ const makeStyles = (palette: ThemePalette) => ({
   modalFooter: {
     flexDirection: 'row' as const,
     gap: Spacing.md,
-    marginTop: Spacing.sm,
+    marginTop: Spacing.md,
   },
   weddingRow: {
     flexDirection: 'row' as const,
@@ -1563,10 +1568,10 @@ const makeStyles = (palette: ThemePalette) => ({
   modernGroup: {
     backgroundColor: palette.surface,
     borderRadius: Radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: palette.border,
     padding: Spacing.lg,
-    marginBottom: Spacing.sm,
+    ...Shadows.card,
   },
   weddingProfileRow: {
     flexDirection: 'row' as const,
@@ -1633,7 +1638,6 @@ const makeStyles = (palette: ThemePalette) => ({
   },
   devCard: {
     overflow: 'hidden' as const,
-    marginBottom: Spacing.sm,
   },
   devHeroBanner: {
     flexDirection: 'row' as const,
@@ -1695,7 +1699,8 @@ const makeStyles = (palette: ThemePalette) => ({
   devStackRow: {
     flexDirection: 'row' as const,
     flexWrap: 'wrap' as const,
-    gap: 6,
+    alignItems: 'center' as const,
+    gap: Layout.tightGap,
   },
   devStackChip: {
     paddingHorizontal: 10,
@@ -1731,14 +1736,16 @@ const makeStyles = (palette: ThemePalette) => ({
   devLinksRow: {
     flexDirection: 'row' as const,
     flexWrap: 'wrap' as const,
-    gap: Spacing.sm,
+    alignItems: 'center' as const,
+    gap: Layout.rowGap,
   },
   devLinkPill: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
-    gap: 6,
+    gap: Layout.tightGap,
+    minHeight: Layout.chipHeight,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 7,
+    paddingVertical: 6,
     borderRadius: Radius.pill,
     backgroundColor: palette.surfaceAlt,
     borderWidth: 1,

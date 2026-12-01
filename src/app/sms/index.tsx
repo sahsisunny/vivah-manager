@@ -10,13 +10,14 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
@@ -419,12 +420,14 @@ export default function SmsScreen() {
                   variant="outline"
                   compact
                   onPress={() => pauseSmsBatch(sendingBatchId)}
+                  style={styles.actionBtn}
                 />
                 <Button
                   title="Cancel"
                   variant="danger"
                   compact
                   onPress={() => cancelSmsBatch(sendingBatchId)}
+                  style={styles.actionBtn}
                 />
               </View>
             </Card>
@@ -434,35 +437,22 @@ export default function SmsScreen() {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
+            style={styles.chipScroll}
             contentContainerStyle={styles.chipRow}
           >
-            <Pressable
+            <Chip
+              label="None"
+              selected={selectedEventId === null}
               onPress={() => setSelectedEventId(null)}
-              style={[styles.chip, selectedEventId === null && styles.chipActive]}
-            >
-              <Text
-                style={[
-                  styles.chipText,
-                  selectedEventId === null && styles.chipTextActive,
-                ]}
-              >
-                None
-              </Text>
-            </Pressable>
-            {events.map((ev) => {
-              const active = selectedEventId === ev.id;
-              return (
-                <Pressable
-                  key={ev.id}
-                  onPress={() => setSelectedEventId(ev.id)}
-                  style={[styles.chip, active && styles.chipActive]}
-                >
-                  <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                    {ev.title}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            />
+            {events.map((ev) => (
+              <Chip
+                key={ev.id}
+                label={ev.title}
+                selected={selectedEventId === ev.id}
+                onPress={() => setSelectedEventId(ev.id)}
+              />
+            ))}
           </ScrollView>
 
           {selectedEvent ? (
@@ -474,35 +464,25 @@ export default function SmsScreen() {
               if (presets.length === 0) return null;
               return (
                 <>
-                  <Text style={[styles.label, { marginTop: Spacing.md }]}>
+                  <Text style={styles.label}>
                     Suggested for {selectedEvent.title}
                   </Text>
                   <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
+                    style={styles.chipScroll}
                     contentContainerStyle={styles.chipRow}
                   >
                     {presets.map((p) => (
-                      <Pressable
+                      <Chip
                         key={p.key}
+                        label={p.label}
+                        selected={body === p.body}
                         onPress={() => {
                           setSelectedTemplateId(null);
                           setBody(p.body);
                         }}
-                        style={[
-                          styles.chip,
-                          body === p.body && styles.chipActive,
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.chipText,
-                            body === p.body && styles.chipTextActive,
-                          ]}
-                        >
-                          {p.label}
-                        </Text>
-                      </Pressable>
+                      />
                     ))}
                   </ScrollView>
                 </>
@@ -512,34 +492,29 @@ export default function SmsScreen() {
 
           {templates.length > 0 ? (
             <>
-              <Text style={[styles.label, { marginTop: Spacing.md }]}>Template</Text>
+              <Text style={styles.label}>Template</Text>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
+                style={styles.chipScroll}
                 contentContainerStyle={styles.chipRow}
               >
-                {templates.map((tpl) => {
-                  const active = selectedTemplateId === tpl.id;
-                  return (
-                    <Pressable
-                      key={tpl.id}
-                      onPress={() => {
-                        setSelectedTemplateId(tpl.id);
-                        setBody(tpl.body);
-                      }}
-                      style={[styles.chip, active && styles.chipActive]}
-                    >
-                      <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                        {tpl.name}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+                {templates.map((tpl) => (
+                  <Chip
+                    key={tpl.id}
+                    label={tpl.name}
+                    selected={selectedTemplateId === tpl.id}
+                    onPress={() => {
+                      setSelectedTemplateId(tpl.id);
+                      setBody(tpl.body);
+                    }}
+                  />
+                ))}
               </ScrollView>
             </>
           ) : null}
 
-          <Text style={[styles.label, { marginTop: Spacing.md }]}>Message Body</Text>
+          <Text style={styles.label}>Message Body</Text>
           <TextInput
             style={styles.bodyInput}
             multiline
@@ -705,6 +680,7 @@ export default function SmsScreen() {
                     variant="outline"
                     compact
                     onPress={() => openEditTemplateModal(item)}
+                    style={styles.actionBtn}
                   />
                   <Button
                     title="Delete"
@@ -712,12 +688,13 @@ export default function SmsScreen() {
                     variant="danger"
                     compact
                     onPress={() => handleDeleteTemplate(item)}
+                    style={styles.actionBtn}
                   />
                 </View>
               </Card>
             )}
             ListFooterComponent={
-              <View style={{ marginTop: Spacing.lg, gap: Spacing.sm }}>
+              <View style={styles.presetsSection}>
                 <SectionHeader title="Predefined Ritual Templates" />
                 {Object.entries(EVENT_SMS_PRESETS).flatMap(([, list]) => list).map((p) => (
                   <Card key={p.key} style={styles.templateCard}>
@@ -733,6 +710,7 @@ export default function SmsScreen() {
                           setBody(p.body);
                           setTab('compose');
                         }}
+                        style={styles.actionBtn}
                       />
                       <Button
                         title="Save Copy"
@@ -746,6 +724,7 @@ export default function SmsScreen() {
                           bumpRefresh();
                           Alert.alert('Saved', `"${p.label}" added to your templates.`);
                         }}
+                        style={styles.actionBtn}
                       />
                     </View>
                   </Card>
@@ -825,7 +804,7 @@ export default function SmsScreen() {
 
 const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   composeContent: {
-    paddingBottom: Spacing.xxl * 2,
+    paddingBottom: Layout.stackBottom,
   },
   progressCard: {
     marginBottom: Spacing.md,
@@ -845,35 +824,23 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     gap: Spacing.sm,
     marginTop: Spacing.xs,
   },
+  actionBtn: {
+    flex: 1,
+  },
   label: {
     fontSize: 14,
     fontWeight: '700',
     color: palette.textSecondary,
     marginBottom: Spacing.xs,
   },
+  chipScroll: {
+    flexGrow: 0,
+    marginBottom: Spacing.md,
+  },
   chipRow: {
-    gap: Spacing.sm,
+    gap: Layout.rowGap,
+    alignItems: 'center',
     paddingVertical: 2,
-  },
-  chip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 7,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.border,
-  },
-  chipActive: {
-    backgroundColor: palette.primary,
-    borderColor: palette.primary,
-  },
-  chipText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: palette.textSecondary,
-  },
-  chipTextActive: {
-    color: palette.textInverse,
   },
   bodyInput: {
     backgroundColor: palette.surface,
@@ -915,7 +882,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     gap: Spacing.md,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.md,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: palette.border,
   },
   guestMeta: {
@@ -936,11 +903,11 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   sendActions: {
     gap: Spacing.sm,
-    marginTop: Spacing.lg,
+    marginTop: Layout.sectionGap,
   },
   logContent: {
-    gap: Spacing.md,
-    paddingBottom: Spacing.xxl * 2,
+    gap: Layout.cardGap,
+    paddingBottom: Layout.stackBottom,
   },
   batchCard: {
     gap: Spacing.sm,
@@ -1007,12 +974,16 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     gap: Spacing.sm,
     marginTop: Spacing.xs,
   },
+  presetsSection: {
+    gap: Layout.cardGap,
+  },
   modalCard: {
     backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
-    padding: Spacing.xl,
-    paddingBottom: Spacing.xxl,
+    padding: Spacing.lg,
+    paddingBottom: Spacing.xl,
+    ...Shadows.elevated,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -1031,11 +1002,11 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   modalHint: {
     fontSize: 12,
     color: palette.textMuted,
-    marginBottom: Spacing.lg,
   },
   modalBtns: {
     flexDirection: 'row',
-    gap: Spacing.sm,
+    gap: Spacing.md,
+    marginTop: Spacing.md,
   },
   modalBtn: {
     flex: 1,

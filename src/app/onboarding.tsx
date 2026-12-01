@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { Button } from '@/components/ui/Button';
@@ -552,7 +552,6 @@ export default function OnboardingScreen() {
                 return (
                   <Card
                     key={helper.key}
-                    style={styles.helperCard}
                     accentColor={isOwner ? palette.primary : palette.accent}
                   >
                     <View style={styles.helperCardHeader}>
@@ -673,7 +672,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     flex: 1,
   },
   topBar: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Layout.screenPadding,
     paddingTop: Spacing.sm,
     paddingBottom: Spacing.md,
     backgroundColor: palette.background,
@@ -717,8 +716,9 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     borderRadius: Radius.pill,
   },
   scrollContent: {
-    padding: Spacing.lg,
-    paddingBottom: Spacing.xxl,
+    paddingHorizontal: Layout.screenPadding,
+    paddingTop: Spacing.lg,
+    paddingBottom: Layout.stackBottom,
   },
   stepContainer: {
     gap: Spacing.md,
@@ -763,7 +763,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     marginTop: Spacing.xs,
   },
   langGrid: {
-    gap: Spacing.md,
+    gap: Layout.cardGap,
   },
   langCard: {
     backgroundColor: palette.surface,
@@ -866,14 +866,14 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     color: palette.gold,
   },
   ritualList: {
-    gap: Spacing.sm,
+    gap: Layout.cardGap,
   },
   ritualCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: palette.surface,
-    borderRadius: Radius.md,
+    borderRadius: Radius.lg,
     padding: Spacing.md,
     borderWidth: 1,
     borderColor: palette.border,
@@ -923,9 +923,6 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     backgroundColor: palette.primary,
     borderColor: palette.primary,
   },
-  helperCard: {
-    marginBottom: Spacing.xs,
-  },
   helperCardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -948,14 +945,14 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   footer: {
     flexDirection: 'row',
     gap: Spacing.md,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Layout.screenPadding,
     paddingVertical: Spacing.md,
     backgroundColor: palette.surface,
     borderTopWidth: 1,
     borderTopColor: palette.border,
   },
   backBtn: {
-    minWidth: 100,
+    flex: 1,
   },
   nextBtn: {
     flex: 1,

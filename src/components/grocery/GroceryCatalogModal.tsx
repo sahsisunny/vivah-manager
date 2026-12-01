@@ -11,11 +11,13 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemePalette } from '@/stores/useAppStore';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
+import { SearchBar } from '@/components/ui/SearchBar';
 import {
   DEFAULT_GROCERY_ITEMS,
   GROCERY_CATALOG_CATEGORIES,
@@ -176,21 +178,12 @@ export function GroceryCatalogModal({
           </Pressable>
         </View>
 
-        <View style={styles.searchWrap}>
-          <MaterialCommunityIcons name="magnify" size={20} color={palette.textMuted} />
-          <TextInput
-            style={styles.searchInput}
+        <View style={{ paddingHorizontal: Layout.screenPadding, paddingTop: Spacing.sm }}>
+          <SearchBar
             value={search}
             onChangeText={setSearch}
             placeholder="Search Hindi or English (e.g. चीनी, Sugar, Dal, तेल)..."
-            placeholderTextColor={palette.textMuted}
-            returnKeyType="search"
           />
-          {search.length > 0 ? (
-            <Pressable onPress={() => setSearch('')} hitSlop={8}>
-              <MaterialCommunityIcons name="close-circle" size={18} color={palette.textMuted} />
-            </Pressable>
-          ) : null}
         </View>
 
         <ScrollView
@@ -199,20 +192,14 @@ export function GroceryCatalogModal({
           contentContainerStyle={styles.catRow}
           style={styles.catScroll}
         >
-          {(['All', ...GROCERY_CATALOG_CATEGORIES] as const).map((cat) => {
-            const active = category === cat;
-            return (
-              <Pressable
-                key={cat}
-                onPress={() => setCategory(cat)}
-                style={[styles.catChip, active && styles.catChipActive]}
-              >
-                <Text style={[styles.catChipText, active && styles.catChipTextActive]}>
-                  {cat}
-                </Text>
-              </Pressable>
-            );
-          })}
+          {(['All', ...GROCERY_CATALOG_CATEGORIES] as const).map((cat) => (
+            <Chip
+              key={cat}
+              label={cat}
+              selected={category === cat}
+              onPress={() => setCategory(cat)}
+            />
+          ))}
         </ScrollView>
 
         <FlatList
@@ -357,52 +344,15 @@ const makeStyles = (palette: ThemePalette) =>
   closeBtn: {
     padding: 4,
   },
-  searchWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    marginHorizontal: Spacing.lg,
-    marginTop: Spacing.md,
-    paddingHorizontal: Spacing.md,
-    height: 44,
-    borderRadius: Radius.md,
-    backgroundColor: palette.surface,
-    borderWidth: 1.2,
-    borderColor: palette.borderStrong,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 14,
-    color: palette.text,
-  },
   catScroll: {
     flexGrow: 0,
-    marginTop: Spacing.sm,
+    marginBottom: Spacing.xs,
   },
   catRow: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Layout.screenPadding,
     paddingVertical: Spacing.xs,
-    gap: Spacing.xs,
-  },
-  catChip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.borderStrong,
-  },
-  catChipActive: {
-    backgroundColor: palette.primary,
-    borderColor: palette.primary,
-  },
-  catChipText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: palette.textSecondary,
-  },
-  catChipTextActive: {
-    color: palette.textInverse,
+    gap: Spacing.sm,
+    alignItems: 'center',
   },
   listContent: {
     padding: Spacing.lg,

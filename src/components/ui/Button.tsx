@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, ViewStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Spacing } from '@/theme/tokens';
 import { useThemePalette } from '@/stores/useAppStore';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 
@@ -73,12 +73,18 @@ export function Button({
           {icon && (
             <MaterialCommunityIcons
               name={icon}
-              size={compact ? 18 : 20}
+              size={compact ? 17 : 20}
               color={textMap[variant]}
-              style={styles.icon}
             />
           )}
-          <Text style={[styles.label, compact && styles.compactLabel, { color: textMap[variant] }]}>
+          <Text
+            style={[
+              styles.label,
+              compact && styles.compactLabel,
+              { color: textMap[variant] },
+            ]}
+            numberOfLines={1}
+          >
             {title}
           </Text>
         </>
@@ -92,27 +98,25 @@ const makeStyles = () => ({
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
+    gap: Spacing.sm,
     borderRadius: Radius.md,
   },
   regular: {
-    minHeight: 48,
+    minHeight: Layout.buttonHeight,
     paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.md,
   },
   compact: {
-    minHeight: 40,
+    minHeight: Layout.buttonCompactHeight,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
   },
-  icon: {
-    marginRight: Spacing.sm,
-  },
   label: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700' as const,
     letterSpacing: 0.2,
   },
   compactLabel: {
-    fontSize: 14,
+    fontSize: 13,
   },
 });

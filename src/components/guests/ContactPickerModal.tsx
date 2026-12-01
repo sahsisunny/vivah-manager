@@ -6,14 +6,15 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
+import { SearchBar } from '@/components/ui/SearchBar';
 import { fetchPhoneContacts, PhoneContactItem } from '@/adapters/contacts';
 import { formatPhoneDisplay } from '@/utils/phone';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
@@ -106,35 +107,24 @@ export function ContactPickerModal({
           </Pressable>
         </View>
 
-        <View style={styles.searchBox}>
-          <MaterialCommunityIcons name="magnify" size={20} color={palette.textMuted} />
-          <TextInput
-            style={styles.searchInput}
+        <View style={{ paddingHorizontal: Layout.screenPadding }}>
+          <SearchBar
             value={search}
             onChangeText={setSearch}
             placeholder="Search contacts by name or phone..."
-            placeholderTextColor={palette.textMuted}
           />
-          {search.length > 0 ? (
-            <Pressable onPress={() => setSearch('')} hitSlop={8}>
-              <MaterialCommunityIcons name="close-circle" size={18} color={palette.textMuted} />
-            </Pressable>
-          ) : null}
         </View>
 
         {multiSelect && guestSideMode === 'both' ? (
           <View style={styles.sideBar}>
             <Text style={styles.sideLabel}>Side:</Text>
             {(['ladki', 'ladka'] as const).map((s) => (
-              <Pressable
+              <Chip
                 key={s}
+                label={s === 'ladki' ? 'Ladki Wala' : 'Ladka Wala'}
+                selected={side === s}
                 onPress={() => setSide(s)}
-                style={[styles.sideChip, side === s && styles.sideChipActive]}
-              >
-                <Text style={[styles.sideChipText, side === s && styles.sideChipTextActive]}>
-                  {s === 'ladki' ? 'Ladki Wala' : 'Ladka Wala'}
-                </Text>
-              </Pressable>
+              />
             ))}
           </View>
         ) : null}
@@ -240,55 +230,17 @@ const makeStyles = (palette: ThemePalette) => ({
     fontWeight: '800' as const,
     color: palette.text,
   },
-  searchBox: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.borderStrong,
-    borderRadius: Radius.md,
-    marginHorizontal: Spacing.lg,
-    marginBottom: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-    minHeight: 44,
-    gap: Spacing.sm,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    color: palette.text,
-  },
   sideBar: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     gap: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Layout.screenPadding,
     marginBottom: Spacing.sm,
   },
   sideLabel: {
     fontSize: 13,
     fontWeight: '700' as const,
     color: palette.textSecondary,
-  },
-  sideChip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    borderColor: palette.borderStrong,
-    backgroundColor: palette.surface,
-  },
-  sideChipActive: {
-    backgroundColor: palette.primary,
-    borderColor: palette.primary,
-  },
-  sideChipText: {
-    fontSize: 12,
-    fontWeight: '700' as const,
-    color: palette.textSecondary,
-  },
-  sideChipTextActive: {
-    color: palette.textInverse,
   },
   center: {
     flex: 1,

@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
@@ -132,7 +132,7 @@ export default function MoreScreen() {
   ];
 
   return (
-    <ScreenContainer scroll safeTop headerTitle={t('more.title')} contentStyle={styles.scrollContent}>
+    <ScreenContainer scroll safeTop headerTitle={t('more.title')}>
       {activeWedding ? (
         <View style={styles.profileGroup}>
           <View style={styles.profileRow}>
@@ -190,18 +190,14 @@ export default function MoreScreen() {
 }
 
 const makeStyles = (palette: ThemePalette) => StyleSheet.create({
-  scrollContent: {
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.sm,
-    paddingBottom: Spacing.xxl * 2,
-  },
   profileGroup: {
     backgroundColor: palette.surface,
     borderRadius: Radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: palette.border,
-    marginBottom: Spacing.lg,
+    marginBottom: Layout.sectionGap,
     overflow: 'hidden',
+    ...Shadows.card,
   },
   profileRow: {
     flexDirection: 'row',
@@ -235,15 +231,16 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     fontWeight: '700',
     color: palette.textMuted,
     letterSpacing: 0.6,
-    marginBottom: 6,
-    marginLeft: 4,
+    marginBottom: Layout.tightGap,
+    marginLeft: Spacing.xs,
   },
   groupCard: {
     backgroundColor: palette.surface,
     borderRadius: Radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: palette.border,
-    marginBottom: Spacing.lg,
+    marginBottom: Layout.sectionGap,
     overflow: 'hidden',
+    ...Shadows.card,
   },
 });

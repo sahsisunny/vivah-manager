@@ -77,11 +77,11 @@ const makeStyles = (palette: ThemePalette) => ({
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     backgroundColor: palette.surface,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
-    minHeight: 52,
+    minHeight: 48,
   },
   inputError: {
     borderColor: palette.danger,

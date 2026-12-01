@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
-import { Spacing } from '@/theme/tokens';
+import { Layout, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
@@ -135,8 +135,8 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   listContent: {
-    gap: Spacing.md,
-    paddingBottom: Spacing.xxl * 2,
+    gap: Layout.cardGap,
+    paddingBottom: Layout.stackBottom,
   },
   card: {
     gap: Spacing.xs,

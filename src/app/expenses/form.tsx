@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -14,8 +13,9 @@ import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { FormField } from '@/components/ui/FormField';
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { NativeDateTimeField } from '@/components/ui/NativeDateTimeField';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Spacing } from '@/theme/tokens';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
@@ -293,22 +293,17 @@ export default function ExpenseFormScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
+          style={styles.chipsScroll}
           contentContainerStyle={styles.chipRow}
         >
-          {categories.map((cat) => {
-            const active = categoryId === cat.id;
-            return (
-              <Pressable
-                key={cat.id}
-                onPress={() => setCategoryId(cat.id)}
-                style={[styles.chip, active && styles.chipActive]}
-              >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                  {cat.name}
-                </Text>
-              </Pressable>
-            );
-          })}
+          {categories.map((cat) => (
+            <Chip
+              key={cat.id}
+              label={cat.name}
+              selected={categoryId === cat.id}
+              onPress={() => setCategoryId(cat.id)}
+            />
+          ))}
         </ScrollView>
         {errors.categoryId ? (
           <Text style={styles.errorText}>{errors.categoryId}</Text>
@@ -321,35 +316,22 @@ export default function ExpenseFormScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
+          style={styles.chipsScroll}
           contentContainerStyle={styles.chipRow}
         >
-          <Pressable
+          <Chip
+            label="None"
+            selected={vendorId === null}
             onPress={() => setVendorId(null)}
-            style={[styles.chip, vendorId === null && styles.chipActive]}
-          >
-            <Text
-              style={[
-                styles.chipText,
-                vendorId === null && styles.chipTextActive,
-              ]}
-            >
-              None
-            </Text>
-          </Pressable>
-          {vendors.map((v) => {
-            const active = vendorId === v.id;
-            return (
-              <Pressable
-                key={v.id}
-                onPress={() => setVendorId(v.id)}
-                style={[styles.chip, active && styles.chipActive]}
-              >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                  {v.name}
-                </Text>
-              </Pressable>
-            );
-          })}
+          />
+          {vendors.map((v) => (
+            <Chip
+              key={v.id}
+              label={v.name}
+              selected={vendorId === v.id}
+              onPress={() => setVendorId(v.id)}
+            />
+          ))}
         </ScrollView>
       </View>
 
@@ -359,35 +341,22 @@ export default function ExpenseFormScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
+          style={styles.chipsScroll}
           contentContainerStyle={styles.chipRow}
         >
-          <Pressable
+          <Chip
+            label="None"
+            selected={eventId === null}
             onPress={() => setEventId(null)}
-            style={[styles.chip, eventId === null && styles.chipActive]}
-          >
-            <Text
-              style={[
-                styles.chipText,
-                eventId === null && styles.chipTextActive,
-              ]}
-            >
-              None
-            </Text>
-          </Pressable>
-          {events.map((ev) => {
-            const active = eventId === ev.id;
-            return (
-              <Pressable
-                key={ev.id}
-                onPress={() => setEventId(ev.id)}
-                style={[styles.chip, active && styles.chipActive]}
-              >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                  {ev.title}
-                </Text>
-              </Pressable>
-            );
-          })}
+          />
+          {events.map((ev) => (
+            <Chip
+              key={ev.id}
+              label={ev.title}
+              selected={eventId === ev.id}
+              onPress={() => setEventId(ev.id)}
+            />
+          ))}
         </ScrollView>
       </View>
 
@@ -450,22 +419,14 @@ export default function ExpenseFormScreen() {
               />
               <Text style={styles.pickerLabel}>Payment Mode</Text>
               <View style={styles.modeRow}>
-                {PAYMENT_MODES.map((m) => {
-                  const active = advanceMode === m.key;
-                  return (
-                    <Pressable
-                      key={m.key}
-                      onPress={() => setAdvanceMode(m.key)}
-                      style={[styles.chip, active && styles.chipActive]}
-                    >
-                      <Text
-                        style={[styles.chipText, active && styles.chipTextActive]}
-                      >
-                        {m.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+                {PAYMENT_MODES.map((m) => (
+                  <Chip
+                    key={m.key}
+                    label={m.label}
+                    selected={advanceMode === m.key}
+                    onPress={() => setAdvanceMode(m.key)}
+                  />
+                ))}
               </View>
             </View>
           ) : null}
@@ -496,36 +457,22 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: palette.textSecondary,
-    marginBottom: Spacing.xs,
+    marginBottom: Layout.tightGap,
+  },
+  chipsScroll: {
+    flexGrow: 0,
   },
   chipRow: {
-    gap: Spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Layout.rowGap,
     paddingVertical: 2,
   },
   modeRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.xs,
-  },
-  chip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 8,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.borderStrong,
-  },
-  chipActive: {
-    backgroundColor: palette.primarySoft,
-    borderColor: palette.primary,
-  },
-  chipText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: palette.textSecondary,
-  },
-  chipTextActive: {
-    color: palette.primary,
+    alignItems: 'center',
+    gap: Layout.rowGap,
   },
   errorText: {
     fontSize: 12,

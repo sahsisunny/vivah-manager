@@ -16,8 +16,9 @@ import { FormField } from '@/components/ui/FormField';
 import { NativeDateTimeField } from '@/components/ui/NativeDateTimeField';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Chip } from '@/components/ui/Chip';
 import { ScheduleRangeModal } from '@/components/events/ScheduleRangeModal';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Spacing } from '@/theme/tokens';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
@@ -322,7 +323,7 @@ export default function EventFormScreen() {
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.dayChipsRow}
-            style={{ marginTop: Spacing.sm }}
+            style={styles.dayChipsScroll}
           >
             {scheduleDays.map((day) => {
               const active = day.dateKey === selectedDayKey;
@@ -451,14 +452,18 @@ export default function EventFormScreen() {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
+            style={styles.savedVenuesScroll}
             contentContainerStyle={styles.savedVenuesRow}
           >
             {savedVenues.map((v) => {
               const selected =
                 venueName.trim().toLowerCase() === v.name.trim().toLowerCase();
               return (
-                <Pressable
+                <Chip
                   key={v.id}
+                  label={v.name}
+                  icon="map-marker-outline"
+                  selected={selected}
                   onPress={() => {
                     setVenueName(v.name);
                     setVenueAddress(v.address ?? '');
@@ -470,25 +475,7 @@ export default function EventFormScreen() {
                       mapUrl: '',
                     }));
                   }}
-                  style={[
-                    styles.venueChip,
-                    selected && styles.venueChipSelected,
-                  ]}
-                >
-                  <MaterialCommunityIcons
-                    name="map-marker-outline"
-                    size={15}
-                    color={selected ? palette.primary : palette.textSecondary}
-                  />
-                  <Text
-                    style={[
-                      styles.venueChipText,
-                      selected && styles.venueChipTextSelected,
-                    ]}
-                  >
-                    {v.name}
-                  </Text>
-                </Pressable>
+                />
               );
             })}
           </ScrollView>
@@ -581,7 +568,7 @@ export default function EventFormScreen() {
           compact
           loading={saving}
           onPress={() => handleSave(false)}
-          style={{ marginTop: Spacing.sm }}
+          style={styles.secondaryBtn}
         />
       ) : null}
 
@@ -673,36 +660,16 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: palette.textSecondary,
-    marginBottom: Spacing.xs,
+    marginBottom: Layout.tightGap,
+  },
+  savedVenuesScroll: {
+    flexGrow: 0,
   },
   savedVenuesRow: {
     flexDirection: 'row',
-    gap: Spacing.xs,
-    paddingVertical: 2,
-  },
-  venueChip: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 7,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.border,
-  },
-  venueChipSelected: {
-    backgroundColor: palette.primarySoft,
-    borderColor: palette.primary,
-  },
-  venueChipText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: palette.textSecondary,
-  },
-  venueChipTextSelected: {
-    color: palette.primary,
-    fontWeight: '700',
+    gap: Layout.rowGap,
+    paddingVertical: 2,
   },
   swatchSection: {
     marginBottom: Spacing.md,
@@ -736,8 +703,11 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   saveBtn: {
     marginTop: Spacing.sm,
   },
+  secondaryBtn: {
+    marginTop: Spacing.sm,
+  },
   rangeCard: {
-    marginBottom: Spacing.md,
+    marginBottom: Layout.cardGap,
   },
   rangeHeader: {
     flexDirection: 'row',
@@ -755,8 +725,14 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     color: palette.textSecondary,
     marginTop: 2,
   },
+  dayChipsScroll: {
+    flexGrow: 0,
+    marginTop: Spacing.sm,
+  },
   dayChipsRow: {
-    gap: Spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Layout.rowGap,
     paddingVertical: 2,
   },
   dayChip: {

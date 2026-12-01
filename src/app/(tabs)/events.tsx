@@ -25,12 +25,13 @@ import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge, BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
 import { NativeSegmentedControl } from '@/components/ui/NativeSegmentedControl';
 import { NativeFab } from '@/components/ui/NativeFab';
 import { RitualPatternBg } from '@/components/ui/RitualPatternBg';
-import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
@@ -685,20 +686,12 @@ export default function EventsScreen() {
               const label = n > 0 ? `+${n}d` : `${n}d`;
               const active = shiftInput === String(n);
               return (
-                <Pressable
+                <Chip
                   key={n}
+                  label={label}
+                  selected={active}
                   onPress={() => setShiftInput(String(n))}
-                  style={[styles.presetChip, active && styles.presetChipActive]}
-                >
-                  <Text
-                    style={[
-                      styles.presetChipText,
-                      active && styles.presetChipTextActive,
-                    ]}
-                  >
-                    {label}
-                  </Text>
-                </Pressable>
+                />
               );
             })}
           </View>
@@ -748,39 +741,10 @@ export default function EventsScreen() {
 }
 
 const makeStyles = (palette: ThemePalette) => StyleSheet.create({
-  segmentWrap: {
-    flexDirection: 'row',
-    backgroundColor: palette.surfaceAlt,
-    borderRadius: Radius.md,
-    padding: 4,
-    borderWidth: 1,
-    borderColor: palette.border,
-  },
-  segmentBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.sm,
-  },
-  segmentBtnActive: {
-    backgroundColor: palette.primary,
-  },
-  segmentText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: palette.textSecondary,
-  },
-  segmentTextActive: {
-    color: palette.textInverse,
-  },
   actionBar: {
     flexDirection: 'row',
     gap: Spacing.sm,
-    marginTop: Spacing.md,
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.md,
   },
   actionBtn: {
     flex: 1,
@@ -790,12 +754,12 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   summaryStrip: {
     backgroundColor: palette.surface,
-    borderRadius: Radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
     borderColor: palette.border,
-    padding: Spacing.sm,
+    padding: Spacing.md,
     gap: Spacing.xs,
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.md,
   },
   rangeStripRow: {
     flexDirection: 'row',
@@ -894,10 +858,10 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     textDecorationLine: 'underline',
   },
   scrollContent: {
-    paddingBottom: 150,
+    paddingBottom: Layout.fabClearance,
   },
   dateGroup: {
-    marginTop: Spacing.md,
+    marginBottom: Layout.cardGap,
   },
   dateHeaderRow: {
     flexDirection: 'row',
@@ -913,7 +877,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   groupedCard: {
     backgroundColor: palette.surface,
     borderRadius: Radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: palette.border,
     overflow: 'hidden',
   },
@@ -1060,8 +1024,9 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   modalCard: {
     backgroundColor: palette.surface,
-    borderRadius: Radius.lg,
-    padding: Spacing.xl,
+    borderRadius: Radius.xl,
+    padding: Spacing.lg,
+    paddingBottom: Spacing.xl,
     ...Shadows.elevated,
   },
   modalTitle: {
@@ -1078,44 +1043,25 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   presetRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.xs,
+    alignItems: 'center',
+    gap: Layout.rowGap,
     marginBottom: Spacing.md,
   },
-  presetChip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.surfaceAlt,
-    borderWidth: 1,
-    borderColor: palette.border,
-  },
-  presetChipActive: {
-    backgroundColor: palette.primarySoft,
-    borderColor: palette.primary,
-  },
-  presetChipText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: palette.textSecondary,
-  },
-  presetChipTextActive: {
-    color: palette.primary,
-  },
   shiftInput: {
+    height: Layout.inputHeight,
     backgroundColor: palette.background,
-    borderWidth: 1.2,
+    borderWidth: 1,
     borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
     fontSize: 16,
     fontWeight: '700',
     color: palette.text,
-    marginBottom: Spacing.lg,
   },
   modalActions: {
     flexDirection: 'row',
-    gap: Spacing.sm,
+    gap: Spacing.md,
+    marginTop: Spacing.md,
   },
   modalBtn: {
     flex: 1,

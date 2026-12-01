@@ -38,14 +38,14 @@ const makeStyles = (palette: ThemePalette) => ({
   },
   input: {
     backgroundColor: palette.surface,
-    borderWidth: 1.2,
+    borderWidth: 1,
     borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.md,
-    fontSize: 16,
+    paddingVertical: Spacing.sm + 2,
+    fontSize: 15,
     color: palette.text,
-    minHeight: 48,
+    minHeight: 46,
   },
   inputError: {
     borderColor: palette.danger,

@@ -6,7 +6,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -16,11 +15,13 @@ import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Badge, BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
 import { MoneyInput } from '@/components/ui/MoneyInput';
-import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { SearchBar } from '@/components/ui/SearchBar';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
@@ -306,50 +307,29 @@ export default function ExpensesScreen() {
             </View>
           </Card>
 
-          {/* Search Row */}
-          <View style={styles.searchRow}>
-            <View style={styles.searchBox}>
-              <MaterialCommunityIcons
-                name="magnify"
-                size={20}
-                color={palette.textMuted}
-              />
-              <TextInput
-                style={styles.searchInput}
-                value={search}
-                onChangeText={setSearch}
-                placeholder="Search expenses, vendor..."
-                placeholderTextColor={palette.textMuted}
-              />
-              {search.length > 0 ? (
-                <Pressable onPress={() => setSearch('')} hitSlop={8}>
-                  <MaterialCommunityIcons
-                    name="close-circle"
-                    size={18}
-                    color={palette.textMuted}
-                  />
-                </Pressable>
-              ) : null}
-            </View>
-          </View>
+          {/* Search Bar */}
+          <SearchBar
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search expenses, vendor..."
+          />
 
           {/* Status Filter Chips */}
-          <View style={styles.chipRow}>
-            {STATUS_CHIPS.map((chip) => {
-              const active = statusFilter === chip.key;
-              return (
-                <Pressable
-                  key={chip.key}
-                  onPress={() => setStatusFilter(chip.key)}
-                  style={[styles.chip, active && styles.chipActive]}
-                >
-                  <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                    {chip.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.chipsScroll}
+            contentContainerStyle={styles.chipRow}
+          >
+            {STATUS_CHIPS.map((chip) => (
+              <Chip
+                key={chip.key}
+                label={chip.label}
+                selected={statusFilter === chip.key}
+                onPress={() => setStatusFilter(chip.key)}
+              />
+            ))}
+          </ScrollView>
 
           {/* Expenses FlashList */}
           {!loading && filteredExpenses.length === 0 ? (
@@ -485,10 +465,8 @@ export default function ExpensesScreen() {
             </Card>
           ) : null}
 
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm }}>
-            <Text style={{ fontSize: 16, fontWeight: '800', color: palette.text }}>
-              Categories
-            </Text>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionHeaderTitle}>Categories</Text>
             <Button
               title="+ Add Category"
               variant="outline"
@@ -640,35 +618,6 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   flex: {
     flex: 1,
   },
-  segmentWrap: {
-    flexDirection: 'row',
-    backgroundColor: palette.surfaceAlt,
-    borderRadius: Radius.md,
-    padding: 4,
-    borderWidth: 1,
-    borderColor: palette.border,
-    marginBottom: Spacing.md,
-  },
-  segmentBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.sm,
-  },
-  segmentBtnActive: {
-    backgroundColor: palette.primary,
-  },
-  segmentText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: palette.textSecondary,
-  },
-  segmentTextActive: {
-    color: palette.textInverse,
-  },
   summaryCard: {
     marginBottom: Spacing.md,
     paddingVertical: Spacing.md,
@@ -697,59 +646,20 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     color: palette.text,
     marginTop: 2,
   },
-  searchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    marginBottom: Spacing.sm,
-  },
-  searchBox: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.borderStrong,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md,
-    height: 42,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 14,
-    color: palette.text,
+  chipsScroll: {
+    flexGrow: 0,
+    marginBottom: Spacing.md,
   },
   chipRow: {
     flexDirection: 'row',
-    gap: Spacing.xs,
-    marginBottom: Spacing.md,
-  },
-  chip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
-    borderRadius: Radius.pill,
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.border,
-  },
-  chipActive: {
-    backgroundColor: palette.primarySoft,
-    borderColor: palette.primary,
-  },
-  chipText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: palette.textSecondary,
-  },
-  chipTextActive: {
-    color: palette.primary,
+    alignItems: 'center',
+    gap: Layout.rowGap,
   },
   listContent: {
-    paddingBottom: 150,
+    paddingBottom: Layout.fabClearance,
   },
   expenseCard: {
-    marginBottom: Spacing.sm,
+    marginBottom: Layout.cardGap,
   },
   expenseTop: {
     flexDirection: 'row',
@@ -799,7 +709,18 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     color: palette.warning,
   },
   budgetScroll: {
-    paddingBottom: 150,
+    paddingBottom: Layout.tabClearance,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.md,
+  },
+  sectionHeaderTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: palette.text,
   },
   warningBanner: {
     flexDirection: 'row',
@@ -840,7 +761,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     color: palette.primary,
   },
   catCard: {
-    marginBottom: Spacing.sm,
+    marginBottom: Layout.cardGap,
   },
   catHeader: {
     flexDirection: 'row',
@@ -890,8 +811,9 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   modalCard: {
     backgroundColor: palette.surface,
-    borderRadius: Radius.lg,
-    padding: Spacing.xl,
+    borderRadius: Radius.xl,
+    padding: Spacing.lg,
+    paddingBottom: Spacing.xl,
     ...Shadows.elevated,
   },
   modalTitle: {
@@ -902,7 +824,8 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   modalActions: {
     flexDirection: 'row',
-    gap: Spacing.sm,
+    gap: Spacing.md,
+    marginTop: Spacing.md,
   },
   modalBtn: {
     flex: 1,

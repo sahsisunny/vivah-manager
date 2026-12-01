@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
@@ -304,14 +304,14 @@ export default function BluetoothSyncScreen() {
               icon="close"
               variant="danger"
               onPress={handleStopListening}
-              style={{ width: '100%' }}
+              style={styles.fullWidthBtn}
             />
           ) : (
             <Button
               title="Wait for Bluetooth Sync"
               icon="bluetooth"
               onPress={handleStartListening}
-              style={{ width: '100%' }}
+              style={styles.fullWidthBtn}
             />
           )}
         </Card>
@@ -327,7 +327,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
-    marginBottom: Spacing.md,
+    marginBottom: Layout.cardGap,
   },
   heroIconWrap: {
     width: 54,
@@ -352,7 +352,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     lineHeight: 17,
   },
   statusBanner: {
-    marginBottom: Spacing.md,
+    marginBottom: Layout.cardGap,
     backgroundColor: palette.successSoft,
     borderColor: palette.success,
   },
@@ -435,5 +435,8 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     textAlign: 'center',
     lineHeight: 19,
     paddingHorizontal: Spacing.sm,
+  },
+  fullWidthBtn: {
+    width: '100%',
   },
 });

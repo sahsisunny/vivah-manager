@@ -108,7 +108,7 @@ const makeStyles = (palette: ThemePalette) => ({
     borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
-    minHeight: 48,
+    minHeight: 46,
   },
   iosPicker: {
     flex: 1,
@@ -122,7 +122,7 @@ const makeStyles = (palette: ThemePalette) => ({
     borderColor: palette.borderStrong,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
-    minHeight: 48,
+    minHeight: 46,
   },
   androidText: {
     fontSize: 15,

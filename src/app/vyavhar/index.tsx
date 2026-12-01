@@ -8,24 +8,25 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Radius, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import { NativeSegmentedControl } from '@/components/ui/NativeSegmentedControl';
 import { PinLockModal } from '@/components/ui/PinLockModal';
 import { KeyboardModal } from '@/components/ui/KeyboardModal';
+import { SearchBar } from '@/components/ui/SearchBar';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { authenticateBiometric, hasPin, verifyPin } from '@/adapters/auth';
 import { getSetting } from '@/repositories/weddingRepo';
@@ -273,7 +274,7 @@ export default function VyavharScreen() {
   const showPinModal = lockChecked && lockRequired && !vyavharUnlocked;
 
   return (
-    <ScreenContainer contentStyle={styles.container}>
+    <ScreenContainer>
       <Stack.Screen options={{ title: t('vyavhar.title') }} />
 
       <PinLockModal
@@ -318,77 +319,32 @@ export default function VyavharScreen() {
             <Card style={styles.entryCard}>
               {/* Direction */}
               <Text style={styles.fieldLabel}>Direction</Text>
-              <View style={styles.toggleRow}>
-                {(['received', 'given'] as const).map((dir) => {
-                  const active = direction === dir;
-                  return (
-                    <Pressable
-                      key={dir}
-                      onPress={() => setDirection(dir)}
-                      style={[
-                        styles.toggleBtn,
-                        active && {
-                          backgroundColor:
-                            dir === 'received' ? palette.successSoft : palette.warningSoft,
-                          borderColor:
-                            dir === 'received' ? palette.success : palette.warning,
-                        },
-                      ]}
-                    >
-                      <MaterialCommunityIcons
-                        name={dir === 'received' ? 'arrow-down-left' : 'arrow-up-right'}
-                        size={18}
-                        color={
-                          active
-                            ? dir === 'received'
-                              ? palette.success
-                              : palette.warning
-                            : palette.textSecondary
-                        }
-                      />
-                      <Text
-                        style={[
-                          styles.toggleText,
-                          active && {
-                            color: dir === 'received' ? palette.success : palette.warning,
-                            fontWeight: '700',
-                          },
-                        ]}
-                      >
-                        {dir === 'received' ? t('vyavhar.received') : t('vyavhar.given')}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+              <View style={styles.chipRow}>
+                {(['received', 'given'] as const).map((dir) => (
+                  <Chip
+                    key={dir}
+                    label={dir === 'received' ? t('vyavhar.received') : t('vyavhar.given')}
+                    icon={dir === 'received' ? 'arrow-down-left' : 'arrow-up-right'}
+                    selected={direction === dir}
+                    onPress={() => setDirection(dir)}
+                    style={styles.halfChip}
+                  />
+                ))}
               </View>
 
               {/* Kind */}
               <Text style={styles.fieldLabel}>Type</Text>
-              <View style={styles.toggleRow}>
-                {(['cash', 'gift'] as const).map((k) => {
-                  const active = kind === k;
-                  return (
-                    <Pressable
-                      key={k}
-                      onPress={() => setKind(k)}
-                      style={[styles.toggleBtn, active && styles.toggleBtnPrimary]}
-                    >
-                      <MaterialCommunityIcons
-                        name={k === 'cash' ? 'cash' : 'gift-outline'}
-                        size={18}
-                        color={active ? palette.primary : palette.textSecondary}
-                      />
-                      <Text
-                        style={[
-                          styles.toggleText,
-                          active && { color: palette.primary, fontWeight: '700' },
-                        ]}
-                      >
-                        {k === 'cash' ? t('vyavhar.cash') : t('vyavhar.gift')}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+              <View style={styles.chipRow}>
+                {(['cash', 'gift'] as const).map((k) => (
+                  <Chip
+                    key={k}
+                    label={k === 'cash' ? t('vyavhar.cash') : t('vyavhar.gift')}
+                    icon={k === 'cash' ? 'cash' : 'gift-outline'}
+                    selected={kind === k}
+                    onPress={() => setKind(k)}
+                    style={styles.halfChip}
+                  />
+                ))}
               </View>
 
               <FormField
@@ -496,25 +452,12 @@ export default function VyavharScreen() {
             </View>
           </Card>
 
-          <View style={styles.searchWrap}>
-            <MaterialCommunityIcons name="magnify" size={20} color={palette.textMuted} />
-            <TextInput
-              style={styles.searchInput}
-              value={search}
-              onChangeText={setSearch}
-              placeholder="Search person, village, gift..."
-              placeholderTextColor={palette.textMuted}
-            />
-            {search ? (
-              <Pressable onPress={() => setSearch('')} hitSlop={8}>
-                <MaterialCommunityIcons
-                  name="close-circle"
-                  size={18}
-                  color={palette.textMuted}
-                />
-              </Pressable>
-            ) : null}
-          </View>
+          <SearchBar
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search person, village, gift..."
+            style={styles.searchBar}
+          />
 
           <FlatList
             data={entries}
@@ -720,76 +663,31 @@ export default function VyavharScreen() {
               keyboardShouldPersistTaps="handled"
             >
               <Text style={styles.fieldLabel}>Direction</Text>
-              <View style={styles.toggleRow}>
-                {(['received', 'given'] as const).map((dir) => {
-                  const active = editDirection === dir;
-                  return (
-                    <Pressable
-                      key={dir}
-                      onPress={() => setEditDirection(dir)}
-                      style={[
-                        styles.toggleBtn,
-                        active && {
-                          backgroundColor:
-                            dir === 'received' ? palette.successSoft : palette.warningSoft,
-                          borderColor:
-                            dir === 'received' ? palette.success : palette.warning,
-                        },
-                      ]}
-                    >
-                      <MaterialCommunityIcons
-                        name={dir === 'received' ? 'arrow-down-left' : 'arrow-up-right'}
-                        size={18}
-                        color={
-                          active
-                            ? dir === 'received'
-                              ? palette.success
-                              : palette.warning
-                            : palette.textSecondary
-                        }
-                      />
-                      <Text
-                        style={[
-                          styles.toggleText,
-                          active && {
-                            color: dir === 'received' ? palette.success : palette.warning,
-                            fontWeight: '700',
-                          },
-                        ]}
-                      >
-                        {dir === 'received' ? t('vyavhar.received') : t('vyavhar.given')}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+              <View style={styles.chipRow}>
+                {(['received', 'given'] as const).map((dir) => (
+                  <Chip
+                    key={dir}
+                    label={dir === 'received' ? t('vyavhar.received') : t('vyavhar.given')}
+                    icon={dir === 'received' ? 'arrow-down-left' : 'arrow-up-right'}
+                    selected={editDirection === dir}
+                    onPress={() => setEditDirection(dir)}
+                    style={styles.halfChip}
+                  />
+                ))}
               </View>
 
               <Text style={styles.fieldLabel}>Type</Text>
-              <View style={styles.toggleRow}>
-                {(['cash', 'gift'] as const).map((k) => {
-                  const active = editKind === k;
-                  return (
-                    <Pressable
-                      key={k}
-                      onPress={() => setEditKind(k)}
-                      style={[styles.toggleBtn, active && styles.toggleBtnPrimary]}
-                    >
-                      <MaterialCommunityIcons
-                        name={k === 'cash' ? 'cash' : 'gift-outline'}
-                        size={18}
-                        color={active ? palette.primary : palette.textSecondary}
-                      />
-                      <Text
-                        style={[
-                          styles.toggleText,
-                          active && { color: palette.primary, fontWeight: '700' },
-                        ]}
-                      >
-                        {k === 'cash' ? t('vyavhar.cash') : t('vyavhar.gift')}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+              <View style={styles.chipRow}>
+                {(['cash', 'gift'] as const).map((k) => (
+                  <Chip
+                    key={k}
+                    label={k === 'cash' ? t('vyavhar.cash') : t('vyavhar.gift')}
+                    icon={k === 'cash' ? 'cash' : 'gift-outline'}
+                    selected={editKind === k}
+                    onPress={() => setEditKind(k)}
+                    style={styles.halfChip}
+                  />
+                ))}
               </View>
 
               <FormField
@@ -874,19 +772,16 @@ export default function VyavharScreen() {
 }
 
 const makeStyles = (palette: ThemePalette) => StyleSheet.create({
-  container: {
-    paddingBottom: 0,
-  },
   flex: {
     flex: 1,
   },
   scrollPad: {
-    paddingBottom: Spacing.xxl * 2,
+    paddingBottom: Layout.stackBottom,
   },
   savedBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: Spacing.sm,
     backgroundColor: palette.successSoft,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
@@ -907,31 +802,14 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     color: palette.textSecondary,
     marginBottom: 6,
   },
-  toggleRow: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-    marginBottom: Spacing.md,
-  },
-  toggleBtn: {
-    flex: 1,
+  chipRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: Spacing.sm + 2,
-    borderRadius: Radius.md,
-    backgroundColor: palette.surfaceAlt,
-    borderWidth: 1.2,
-    borderColor: palette.borderStrong,
+    gap: Layout.rowGap,
+    marginBottom: Spacing.md,
   },
-  toggleBtnPrimary: {
-    backgroundColor: palette.primarySoft,
-    borderColor: palette.primary,
-  },
-  toggleText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: palette.textSecondary,
+  halfChip: {
+    flex: 1,
   },
   rowTwo: {
     flexDirection: 'row',
@@ -977,23 +855,8 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     height: 28,
     backgroundColor: palette.border,
   },
-  searchWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.borderStrong,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md,
-    height: 44,
-    gap: Spacing.sm,
+  searchBar: {
     marginBottom: Spacing.md,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    color: palette.text,
-    paddingVertical: 0,
   },
   groupedList: {
     flexGrow: 0,
@@ -1004,10 +867,10 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     overflow: 'hidden',
   },
   groupedListContent: {
-    paddingBottom: Spacing.xs,
+    paddingBottom: Layout.stackBottom,
   },
   emptyListContent: {
-    paddingBottom: Spacing.xxl,
+    paddingBottom: Layout.stackBottom,
   },
   hairlineDivider: {
     height: StyleSheet.hairlineWidth,
@@ -1087,9 +950,10 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     backgroundColor: palette.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
-    padding: Spacing.xl,
-    paddingBottom: Spacing.xxl,
+    padding: Spacing.lg,
+    paddingBottom: Spacing.xl,
     maxHeight: '90%',
+    ...Shadows.elevated,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -1104,8 +968,8 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   modalBtns: {
     flexDirection: 'row',
-    gap: Spacing.sm,
-    marginTop: Spacing.xs,
+    gap: Spacing.md,
+    marginTop: Spacing.md,
   },
   modalBtn: {
     flex: 1,

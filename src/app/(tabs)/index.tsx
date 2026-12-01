@@ -11,7 +11,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Radius, Shadows, Spacing } from '@/theme/tokens';
+import { Layout, Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { Badge } from '@/components/ui/Badge';
@@ -697,7 +697,7 @@ export default function TodayDashboardScreen() {
       </Card>
 
       {data.budget.totalCommitted > 0 ? (
-        <Card style={{ marginTop: Spacing.md }}>
+        <Card style={{ marginTop: Layout.cardGap }}>
           <ExpenseDonutChart
             categories={data.budget.categoryBreakdown}
             title="Spending by Type"
@@ -890,9 +890,9 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     backgroundColor: palette.background,
   },
   content: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Layout.screenPadding,
     paddingTop: Spacing.sm,
-    paddingBottom: 120,
+    paddingBottom: Layout.tabClearance,
   },
   heroCard: {
     backgroundColor: palette.primary,
@@ -1125,8 +1125,8 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   twoColRow: {
     flexDirection: 'row',
-    gap: Spacing.md,
-    marginTop: Spacing.lg,
+    gap: Layout.cardGap,
+    marginTop: Layout.cardGap,
   },
   colItem: {
     flex: 1,
@@ -1171,7 +1171,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   quickGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.md,
+    gap: Layout.cardGap,
   },
   quickCard: {
     width: '47.5%',
@@ -1202,7 +1202,7 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     textAlign: 'center',
   },
   dueList: {
-    gap: Spacing.sm,
+    gap: Layout.cardGap,
   },
   dueCard: {
     paddingVertical: Spacing.md,
@@ -1279,14 +1279,14 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     marginTop: Spacing.sm,
   },
   upcomingRow: {
-    gap: Spacing.sm,
+    gap: Layout.rowGap,
     paddingRight: Spacing.md,
   },
   upcomingChipCard: {
     width: 148,
     backgroundColor: palette.surface,
-    borderRadius: Radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
     borderColor: palette.border,
     padding: Spacing.md,
     gap: 4,
