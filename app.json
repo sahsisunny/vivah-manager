@@ -3,7 +3,7 @@
     "name": "Vivah Manager",
     "slug": "vivah-manager",
     "scheme": "vivahmanager",
-    "version": "1.2.1",
+    "version": "1.2.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.vivahmanager.app",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#9F1239",
         "foregroundImage": "./assets/android-icon-foreground.png"
@@ -36,6 +36,7 @@
       "@react-native-community/datetimepicker",
       "./plugins/withDirectSms",
       "./plugins/withBluetoothSync",
+      "./plugins/withOptionalHardwareFeatures",
       "expo-font",
       [
         "expo-splash-screen",
