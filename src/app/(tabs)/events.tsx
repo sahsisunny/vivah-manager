@@ -34,11 +34,26 @@ import { Radius, Shadows, Spacing } from '@/theme/tokens';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
-import { EventRow, listEvents, shiftAllEvents, updateEvent } from '@/repositories/eventRepo';
+import {
+  buildScheduleDays,
+  EventRow,
+  getWeddingEventsMeta,
+  getWeddingScheduleRange,
+  listEvents,
+  saveWeddingScheduleRange,
+  ScheduleDayItem,
+  shiftAllEvents,
+  toggleEventDone,
+  updateEvent,
+  WeddingEventsMeta,
+  WeddingScheduleRange,
+} from '@/repositories/eventRepo';
 import { DayCalendarGrid } from '@/components/events/DayCalendarGrid';
-import { eventPhase, EventPhase } from '@/services/eventService';
+import { ProgressBar } from '@/components/events/ProgressBar';
+import { ScheduleRangeModal } from '@/components/events/ScheduleRangeModal';
+import { eventPhase, EventPhase, isEventPastPlanned } from '@/services/eventService';
 import { reconcileAllReminders } from '@/services/reminderService';
-import { formatDateFull, formatDayKey, formatTime } from '@/utils/dates';
+import { formatDateFull, formatDateShort, formatDayKey, formatTime } from '@/utils/dates';
 
 type ViewMode = 'timeline' | 'daygrid' | 'calendar';
 
@@ -57,10 +72,14 @@ export default function EventsScreen() {
   const palette = useThemePalette();
   const styles = useThemedStyles(makeStyles);
   const activeWeddingId = useAppStore((s) => s.activeWeddingId);
+  const activeWedding = useAppStore((s) => s.activeWedding);
   const refreshTick = useAppStore((s) => s.refreshTick);
   const bumpRefresh = useAppStore((s) => s.bumpRefresh);
 
   const [events, setEvents] = useState<EventRow[]>([]);
+  const [eventsMeta, setEventsMeta] = useState<WeddingEventsMeta | null>(null);
+  const [scheduleRange, setScheduleRange] = useState<WeddingScheduleRange | null>(null);
+  const [rangeModalVisible, setRangeModalVisible] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('timeline');
@@ -76,12 +95,20 @@ export default function EventsScreen() {
   const loadEvents = useCallback(async () => {
     if (!activeWeddingId) {
       setEvents([]);
+      setEventsMeta(null);
+      setScheduleRange(null);
       setLoading(false);
       return;
     }
     try {
-      const rows = await listEvents(activeWeddingId);
+      const [rows, meta, range] = await Promise.all([
+        listEvents(activeWeddingId),
+        getWeddingEventsMeta(activeWeddingId),
+        getWeddingScheduleRange(activeWeddingId),
+      ]);
       setEvents(rows);
+      setEventsMeta(meta);
+      setScheduleRange(range);
       if (rows.length > 0) {
         const nextUpcoming = rows.find((r) => r.startAt >= Date.now()) ?? rows[0];
         setDayGridDate(new Date(nextUpcoming.startAt));
@@ -114,15 +141,51 @@ export default function EventsScreen() {
     return map;
   }, [events]);
 
-  const groupedTimeline = useMemo(() => {
-    const filtered = selectedDateKey
-      ? events.filter((ev) => formatDayKey(ev.startAt) === selectedDateKey)
-      : events;
+  const scheduleDays = useMemo<ScheduleDayItem[]>(
+    () => (scheduleRange ? buildScheduleDays(scheduleRange) : []),
+    [scheduleRange]
+  );
 
-    const groups: Array<{ dateKey: string; dateLabel: string; items: EventRow[] }> = [];
+  const groupedTimeline = useMemo(() => {
+    if (selectedDateKey) {
+      const items = events.filter((ev) => formatDayKey(ev.startAt) === selectedDateKey);
+      return items.length > 0
+        ? [
+            {
+              dateKey: selectedDateKey,
+              dateMs: new Date(`${selectedDateKey}T10:00:00`).getTime(),
+              dateLabel: formatDateFull(new Date(`${selectedDateKey}T00:00:00`).getTime()),
+              dayTag: null as string | null,
+              isBuffer: false,
+              items,
+            },
+          ]
+        : [];
+    }
+
+    const groups: Array<{
+      dateKey: string;
+      dateMs: number;
+      dateLabel: string;
+      dayTag: string | null;
+      isBuffer: boolean;
+      items: EventRow[];
+    }> = [];
     const indexMap = new Map<string, number>();
 
-    for (const ev of filtered) {
+    for (const day of scheduleDays) {
+      indexMap.set(day.dateKey, groups.length);
+      groups.push({
+        dateKey: day.dateKey,
+        dateMs: day.dateMs,
+        dateLabel: formatDateFull(day.dateMs),
+        dayTag: day.tag,
+        isBuffer: day.isBuffer,
+        items: [],
+      });
+    }
+
+    for (const ev of events) {
       const dateKey = formatDayKey(ev.startAt);
       const idx = indexMap.get(dateKey);
       if (idx !== undefined) {
@@ -131,13 +194,18 @@ export default function EventsScreen() {
         indexMap.set(dateKey, groups.length);
         groups.push({
           dateKey,
+          dateMs: ev.startAt,
           dateLabel: formatDateFull(ev.startAt),
+          dayTag: null,
+          isBuffer: false,
           items: [ev],
         });
       }
     }
+
+    groups.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
     return groups;
-  }, [events, selectedDateKey]);
+  }, [events, selectedDateKey, scheduleDays]);
 
   const calendarDays = useMemo(() => {
     const start = startOfMonth(currentMonth);
@@ -177,12 +245,25 @@ export default function EventsScreen() {
     }
   };
 
+  const handleToggleEventDone = async (ev: EventRow) => {
+    await toggleEventDone(ev.id);
+    bumpRefresh();
+  };
+
   const renderEventRow = (ev: EventRow, showDivider: boolean) => {
     const phase = eventPhase(ev);
-    const phaseMeta = PHASE_BADGE[phase];
+    const isPastPlanned = isEventPastPlanned(ev);
+    const phaseMeta = isPastPlanned
+      ? { label: 'Due', tone: 'warning' as BadgeTone }
+      : PHASE_BADGE[phase];
+    const isDone = ev.status === 'done';
+    const isCancelled = ev.status === 'cancelled';
     const accent = ev.color ?? palette.primary;
     const timeLabel =
       ev.allDay === 1 ? 'All Day' : `${formatTime(ev.startAt)} - ${formatTime(ev.endAt)}`;
+
+    const actionStats = eventsMeta?.checklistByEvent[ev.id];
+    const subStats = eventsMeta?.subEventsByEvent[ev.id];
 
     return (
       <Pressable
@@ -203,11 +284,26 @@ export default function EventsScreen() {
         />
         <View style={[styles.colorBar, { backgroundColor: accent }]} />
 
+        {!isCancelled ? (
+          <Pressable
+            onPress={() => handleToggleEventDone(ev)}
+            hitSlop={8}
+            accessibilityLabel={isDone ? 'Mark event undone' : 'Mark event done'}
+            style={styles.doneCheckBtn}
+          >
+            <MaterialCommunityIcons
+              name={isDone ? 'checkbox-marked-circle' : 'checkbox-blank-circle-outline'}
+              size={24}
+              color={isDone ? palette.success : palette.textMuted}
+            />
+          </Pressable>
+        ) : null}
+
         <View style={styles.eventRowBody}>
           <Text
             style={[
               styles.eventTitle,
-              phase === 'cancelled' && styles.cancelledText,
+              (phase === 'cancelled' || isDone) && styles.cancelledText,
             ]}
             numberOfLines={1}
           >
@@ -226,6 +322,12 @@ export default function EventsScreen() {
               color={palette.textSecondary}
             />
             <Text style={styles.metaText}>{timeLabel}</Text>
+            {subStats && subStats.total > 0 ? (
+              <Badge
+                label={`Sub: ${subStats.done}/${subStats.total}`}
+                tone={subStats.done >= subStats.total ? 'success' : 'primary'}
+              />
+            ) : null}
             {ev.muhuratNote || ev.muhuratAt ? (
               <Badge
                 label={`Muhurat: ${ev.muhuratNote || formatTime(ev.muhuratAt!)}`}
@@ -233,6 +335,17 @@ export default function EventsScreen() {
               />
             ) : null}
           </View>
+
+          {!isDone && !isCancelled && actionStats && actionStats.total > 0 ? (
+            <ProgressBar
+              done={actionStats.done}
+              total={actionStats.total}
+              label="Action Items"
+              compact
+              showStatusChip
+              style={{ marginTop: 6 }}
+            />
+          ) : null}
         </View>
 
         <View style={styles.eventRowRight}>
@@ -261,22 +374,63 @@ export default function EventsScreen() {
       {/* Action Bar */}
       <View style={styles.actionBar}>
         <Button
-          title="Shift All"
+          title={scheduleRange ? 'Wedding Dates' : 'Set Date Range'}
+          icon="calendar-range"
+          variant="outline"
+          compact
+          onPress={() => setRangeModalVisible(true)}
+          style={styles.actionBtn}
+        />
+        <Button
+          title="Shift"
           icon="calendar-arrow-right"
           variant="outline"
           compact
           onPress={() => setShiftModalVisible(true)}
           disabled={events.length === 0}
-          style={styles.actionBtn}
+          style={styles.actionBtnCompact}
         />
         <Button
-          title="+ Add Event"
+          title="Add Event"
           icon="plus"
           compact
           onPress={() => router.push('/events/form')}
           style={styles.actionBtn}
         />
       </View>
+
+      {/* Schedule Date Range Banner + Overall Completion Bar */}
+      {scheduleRange || (eventsMeta && eventsMeta.overall.totalEvents > 0) ? (
+        <View style={styles.summaryStrip}>
+          {scheduleRange ? (
+            <Pressable
+              onPress={() => setRangeModalVisible(true)}
+              style={styles.rangeStripRow}
+            >
+              <MaterialCommunityIcons
+                name="calendar-clock"
+                size={15}
+                color={palette.primary}
+              />
+              <Text style={styles.rangeStripText} numberOfLines={1}>
+                Dates: {formatDateShort(scheduleRange.coreStartMs)} –{' '}
+                {formatDateShort(scheduleRange.coreEndMs)} (±
+                {scheduleRange.bufferBeforeDays}/{scheduleRange.bufferAfterDays}d buffer)
+              </Text>
+              <Text style={styles.rangeStripEdit}>Edit</Text>
+            </Pressable>
+          ) : null}
+          {eventsMeta && eventsMeta.overall.totalEvents > 0 ? (
+            <ProgressBar
+              done={eventsMeta.overall.doneEvents}
+              total={eventsMeta.overall.totalEvents}
+              label="Events Completed"
+              tone="auto"
+              compact
+            />
+          ) : null}
+        </View>
+      ) : null}
 
       {selectedDateKey ? (
         <View style={styles.filterBanner}>
@@ -315,13 +469,13 @@ export default function EventsScreen() {
           />
         }
       >
-        {!loading && events.length === 0 ? (
+        {!loading && groupedTimeline.length === 0 ? (
           <EmptyState
             icon="calendar-star"
             title="No rituals or events yet"
-            subtitle="Add your wedding events like Haldi, Mehendi, Sangeet, and Vivah."
-            actionTitle="+ Add Event"
-            onAction={() => router.push('/events/form')}
+            subtitle="First pick your wedding date range (e.g. 18th–21st ± 2 extra days), then add events day-wise."
+            actionTitle="Set Date Range"
+            onAction={() => setRangeModalVisible(true)}
           />
         ) : viewMode === 'timeline' ? (
           groupedTimeline.length === 0 ? (
@@ -335,14 +489,63 @@ export default function EventsScreen() {
             groupedTimeline.map((group) => (
               <View key={group.dateKey} style={styles.dateGroup}>
                 <View style={styles.dateHeaderRow}>
-                  <Text style={styles.dateHeaderText}>{group.dateLabel}</Text>
-                  <Badge label={`${group.items.length}`} tone="primary" />
+                  <View style={styles.dateHeaderLeft}>
+                    {group.dayTag ? (
+                      <View
+                        style={[
+                          styles.dayTagPill,
+                          group.isBuffer && styles.dayTagPillBuffer,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.dayTagText,
+                            group.isBuffer && styles.dayTagTextBuffer,
+                          ]}
+                        >
+                          {group.dayTag}
+                        </Text>
+                      </View>
+                    ) : null}
+                    <Text style={styles.dateHeaderText}>{group.dateLabel}</Text>
+                    {group.items.length > 0 ? (
+                      <Badge label={`${group.items.length}`} tone="primary" />
+                    ) : null}
+                  </View>
+                  <Pressable
+                    onPress={() =>
+                      router.push(`/events/form?dateMs=${group.dateMs}`)
+                    }
+                    hitSlop={8}
+                    style={styles.dayAddBtn}
+                  >
+                    <MaterialCommunityIcons
+                      name="plus"
+                      size={14}
+                      color={palette.primary}
+                    />
+                    <Text style={styles.dayAddText}>Add</Text>
+                  </Pressable>
                 </View>
-                <View style={styles.groupedCard}>
-                  {group.items.map((ev, idx) =>
-                    renderEventRow(ev, idx < group.items.length - 1)
-                  )}
-                </View>
+
+                {group.items.length === 0 ? (
+                  <Pressable
+                    onPress={() =>
+                      router.push(`/events/form?dateMs=${group.dateMs}`)
+                    }
+                    style={styles.emptyDayCard}
+                  >
+                    <Text style={styles.emptyDayText}>
+                      No events scheduled — Tap + Add for {group.dayTag ?? group.dateLabel}
+                    </Text>
+                  </Pressable>
+                ) : (
+                  <View style={styles.groupedCard}>
+                    {group.items.map((ev, idx) =>
+                      renderEventRow(ev, idx < group.items.length - 1)
+                    )}
+                  </View>
+                )}
               </View>
             ))
           )
@@ -527,6 +730,19 @@ export default function EventsScreen() {
           </View>
         </View>
       </KeyboardModal>
+
+      <ScheduleRangeModal
+        visible={rangeModalVisible}
+        initialRange={scheduleRange}
+        defaultAnchorMs={activeWedding?.vivahDate}
+        onClose={() => setRangeModalVisible(false)}
+        onSave={async (range) => {
+          if (!activeWeddingId) return;
+          const saved = await saveWeddingScheduleRange(activeWeddingId, range);
+          setScheduleRange(saved);
+          bumpRefresh();
+        }}
+      />
     </ScreenContainer>
   );
 }
@@ -568,6 +784,93 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   actionBtn: {
     flex: 1,
+  },
+  actionBtnCompact: {
+    paddingHorizontal: Spacing.md,
+  },
+  summaryStrip: {
+    backgroundColor: palette.surface,
+    borderRadius: Radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: palette.border,
+    padding: Spacing.sm,
+    gap: Spacing.xs,
+    marginBottom: Spacing.sm,
+  },
+  rangeStripRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  rangeStripText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: '700',
+    color: palette.text,
+  },
+  rangeStripEdit: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: palette.primary,
+  },
+  dateHeaderLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  dayTagPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: Radius.pill,
+    backgroundColor: palette.primary,
+  },
+  dayTagPillBuffer: {
+    backgroundColor: palette.surfaceAlt,
+    borderWidth: 1,
+    borderColor: palette.borderStrong,
+  },
+  dayTagText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: palette.textInverse,
+  },
+  dayTagTextBuffer: {
+    color: palette.textSecondary,
+  },
+  dayAddBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radius.pill,
+    backgroundColor: palette.primarySoft,
+  },
+  dayAddText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: palette.isDark ? palette.primaryLight : palette.primary,
+  },
+  emptyDayCard: {
+    backgroundColor: palette.surfaceAlt,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: palette.borderStrong,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+  },
+  emptyDayText: {
+    fontSize: 12,
+    color: palette.textMuted,
+    fontStyle: 'italic',
+  },
+  doneCheckBtn: {
+    padding: 2,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   filterBanner: {
     flexDirection: 'row',

@@ -327,6 +327,7 @@ export async function initDatabase(): Promise<void> {
     );
 
     CREATE INDEX IF NOT EXISTS idx_event_time ON event(wedding_id, start_at);
+    CREATE INDEX IF NOT EXISTS idx_sub_event_event ON sub_event(event_id, start_at);
     CREATE INDEX IF NOT EXISTS idx_expense_cat ON expense(wedding_id, category_id);
     CREATE INDEX IF NOT EXISTS idx_payment_exp ON payment(expense_id);
     CREATE INDEX IF NOT EXISTS idx_guest_name ON guest(wedding_id, name);
@@ -337,6 +338,7 @@ export async function initDatabase(): Promise<void> {
   const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
   const softTables = [
     'event_checklist_item',
+    'sub_event',
     'reminder',
     'payment',
     'grocery_item',

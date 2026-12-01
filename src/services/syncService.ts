@@ -13,6 +13,7 @@ import {
   payment,
   smsTemplate,
   stayUnit,
+  subEvent,
   task,
   vendor,
   vyavharEntry,
@@ -28,6 +29,7 @@ export interface SyncPayload {
     wedding: (typeof wedding.$inferSelect)[];
     member: (typeof member.$inferSelect)[];
     event: (typeof event.$inferSelect)[];
+    subEvent?: (typeof subEvent.$inferSelect)[];
     eventChecklistItem: (typeof eventChecklistItem.$inferSelect)[];
     expenseCategory: (typeof expenseCategory.$inferSelect)[];
     vendor: (typeof vendor.$inferSelect)[];
@@ -51,6 +53,7 @@ export async function buildSyncPayloadJson(weddingId: string): Promise<{
   const weddingRows = await db.select().from(wedding).where(eq(wedding.id, weddingId));
   const memberRows = await db.select().from(member).where(eq(member.weddingId, weddingId));
   const eventRows = await db.select().from(event).where(eq(event.weddingId, weddingId));
+  const subEventRows = await db.select().from(subEvent).where(eq(subEvent.weddingId, weddingId));
   const eventIds = new Set(eventRows.map((e) => e.id));
   const allChecklist = await db.select().from(eventChecklistItem);
   const checklistRows = allChecklist.filter((c) => eventIds.has(c.eventId));
@@ -81,6 +84,7 @@ export async function buildSyncPayloadJson(weddingId: string): Promise<{
     wedding: weddingRows,
     member: memberRows,
     event: eventRows,
+    subEvent: subEventRows,
     eventChecklistItem: checklistRows,
     expenseCategory: categoryRows,
     vendor: vendorRows,
@@ -144,6 +148,7 @@ export async function mergeSyncPayloadJson(rawJson: string): Promise<{
     await mergeTable(tx, wedding, t.wedding ?? []);
     await mergeTable(tx, member, t.member ?? []);
     await mergeTable(tx, event, t.event ?? []);
+    await mergeTable(tx, subEvent, t.subEvent ?? []);
     await mergeTable(tx, eventChecklistItem, t.eventChecklistItem ?? []);
     await mergeTable(tx, expenseCategory, t.expenseCategory ?? []);
     await mergeTable(tx, vendor, t.vendor ?? []);

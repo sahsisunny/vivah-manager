@@ -15,15 +15,24 @@ import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { FormField } from '@/components/ui/FormField';
 import { NativeDateTimeField } from '@/components/ui/NativeDateTimeField';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { ScheduleRangeModal } from '@/components/events/ScheduleRangeModal';
 import { Radius, Spacing } from '@/theme/tokens';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { ThemePalette } from '@/theme/palettes';
 import { useThemedStyles } from '@/theme/useThemedStyles';
-import { EventRow, getEvent } from '@/repositories/eventRepo';
+import {
+  buildScheduleDays,
+  EventRow,
+  getEvent,
+  getWeddingScheduleRange,
+  saveWeddingScheduleRange,
+  WeddingScheduleRange,
+} from '@/repositories/eventRepo';
 import { buildVenueMapUrl, listVenues, SavedVenue } from '@/repositories/venueRepo';
 import { checkOverlap, saveEventWithReminders } from '@/services/eventService';
 import { eventSchema } from '@/validation/schemas';
-import { formatTime } from '@/utils/dates';
+import { formatDateShort, formatDayKey, formatTime } from '@/utils/dates';
 
 const COLOR_SWATCHES = [
   '#9F1239', // Crimson
@@ -56,7 +65,12 @@ function combineDateAndTime(datePartMs: number, timePartMs: number): number {
 }
 
 export default function EventFormScreen() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, dateMs: initialDateMsParam } = useLocalSearchParams<{
+    id?: string;
+    dateMs?: string;
+  }>();
+  const parsedInitialDateMs = initialDateMsParam ? Number(initialDateMsParam) : NaN;
+  const hasInitialDateParam = Number.isFinite(parsedInitialDateMs) && parsedInitialDateMs > 0;
   const isEdit = Boolean(id);
   const router = useRouter();
   const navigation = useNavigation();
@@ -70,14 +84,21 @@ export default function EventFormScreen() {
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
 
+  const [scheduleRange, setScheduleRange] = useState<WeddingScheduleRange | null>(null);
+  const [rangeModalVisible, setRangeModalVisible] = useState(false);
+
+  const initialAnchorMs = hasInitialDateParam
+    ? parsedInitialDateMs
+    : activeWedding?.vivahDate ?? Date.now();
+
   const [title, setTitle] = useState('');
   const [titleHi, setTitleHi] = useState('');
-  const [dateMs, setDateMs] = useState<number>(() => activeWedding?.vivahDate ?? Date.now());
+  const [dateMs, setDateMs] = useState<number>(initialAnchorMs);
   const [startTimeMs, setStartTimeMs] = useState<number>(() =>
-    defaultTimeMs(activeWedding?.vivahDate ?? Date.now(), 10, 0)
+    defaultTimeMs(initialAnchorMs, 10, 0)
   );
   const [endTimeMs, setEndTimeMs] = useState<number>(() =>
-    defaultTimeMs(activeWedding?.vivahDate ?? Date.now(), 12, 0)
+    defaultTimeMs(initialAnchorMs, 12, 0)
   );
   const [allDay, setAllDay] = useState(false);
   const [venueName, setVenueName] = useState(activeWedding?.mainVenue ?? '');
@@ -100,20 +121,33 @@ export default function EventFormScreen() {
   useEffect(() => {
     if (!activeWeddingId) {
       setSavedVenues([]);
+      setScheduleRange(null);
       return;
     }
     let mounted = true;
-    listVenues(activeWeddingId)
-      .then((rows) => {
-        if (mounted) setSavedVenues(rows);
-      })
-      .catch(() => {
-        if (mounted) setSavedVenues([]);
-      });
+    Promise.all([
+      listVenues(activeWeddingId).catch(() => [] as SavedVenue[]),
+      getWeddingScheduleRange(activeWeddingId).catch(() => null),
+    ]).then(([rows, range]) => {
+      if (!mounted) return;
+      setSavedVenues(rows);
+      setScheduleRange(range);
+      // Prompt user for Wedding Date Range first if creating an event before range is configured
+      if (!isEdit && !range && !hasInitialDateParam) {
+        setRangeModalVisible(true);
+      }
+    });
     return () => {
       mounted = false;
     };
-  }, [activeWeddingId]);
+  }, [activeWeddingId, isEdit, hasInitialDateParam]);
+
+  const scheduleDays = useMemo(
+    () => (scheduleRange ? buildScheduleDays(scheduleRange) : []),
+    [scheduleRange]
+  );
+
+  const selectedDayKey = formatDayKey(dateMs);
 
   useEffect(() => {
     if (!id) return;
@@ -179,7 +213,7 @@ export default function EventFormScreen() {
     };
   }, [activeWeddingId, computedTimes, allDay, id]);
 
-  const handleSave = async () => {
+  const handleSave = async (openDetailsAfter = false) => {
     if (!activeWeddingId) return;
 
     const { startAt, endAt } = computedTimes;
@@ -213,7 +247,7 @@ export default function EventFormScreen() {
     setErrors({});
     setSaving(true);
     try {
-      await saveEventWithReminders(
+      const { eventId } = await saveEventWithReminders(
         {
           id,
           weddingId: activeWeddingId,
@@ -234,7 +268,11 @@ export default function EventFormScreen() {
         isEdit ? undefined : [1440, 120]
       );
       bumpRefresh();
-      router.back();
+      if (!isEdit && openDetailsAfter) {
+        router.replace(`/events/${eventId}`);
+      } else {
+        router.back();
+      }
     } catch (e) {
       console.error('Failed to save event:', e);
       Alert.alert('Error', 'Could not save event.');
@@ -255,6 +293,72 @@ export default function EventFormScreen() {
 
   return (
     <ScreenContainer scroll>
+      {/* Wedding Date Range & Day-Wise Selector */}
+      <Card style={styles.rangeCard}>
+        <View style={styles.rangeHeader}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.rangeTitle}>
+              {scheduleRange
+                ? `Wedding Dates: ${formatDateShort(scheduleRange.coreStartMs)} – ${formatDateShort(scheduleRange.coreEndMs)}`
+                : 'Step 1: Set Wedding Date Range'}
+            </Text>
+            <Text style={styles.rangeSub}>
+              {scheduleRange
+                ? `Showing ±${scheduleRange.bufferBeforeDays}d / +${scheduleRange.bufferAfterDays}d buffer • Tap a day below`
+                : 'Select e.g. 18th to 21st (+2 extra days before/after) to organize rituals day-wise'}
+            </Text>
+          </View>
+          <Button
+            title={scheduleRange ? 'Change' : 'Set Dates'}
+            icon="calendar-range"
+            variant="outline"
+            compact
+            onPress={() => setRangeModalVisible(true)}
+          />
+        </View>
+
+        {scheduleDays.length > 0 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.dayChipsRow}
+            style={{ marginTop: Spacing.sm }}
+          >
+            {scheduleDays.map((day) => {
+              const active = day.dateKey === selectedDayKey;
+              return (
+                <Pressable
+                  key={day.dateKey}
+                  onPress={() => setDateMs(day.dateMs)}
+                  style={[
+                    styles.dayChip,
+                    day.isBuffer && styles.dayChipBuffer,
+                    active && styles.dayChipActive,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.dayChipTag,
+                      active && styles.dayChipTextActive,
+                    ]}
+                  >
+                    {day.tag}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.dayChipDate,
+                      active && styles.dayChipTextActive,
+                    ]}
+                  >
+                    {day.shortDate}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        ) : null}
+      </Card>
+
       {overlaps.length > 0 ? (
         <View style={styles.overlapBanner}>
           <MaterialCommunityIcons
@@ -464,11 +568,38 @@ export default function EventFormScreen() {
       />
 
       <Button
-        title={isEdit ? 'Update Event' : 'Save Event'}
+        title={isEdit ? 'Update Event' : 'Save & Add Sub-Events / Action Items'}
         icon="check"
         loading={saving}
-        onPress={handleSave}
+        onPress={() => handleSave(!isEdit)}
         style={styles.saveBtn}
+      />
+      {!isEdit ? (
+        <Button
+          title="Save & Return to Events"
+          variant="outline"
+          compact
+          loading={saving}
+          onPress={() => handleSave(false)}
+          style={{ marginTop: Spacing.sm }}
+        />
+      ) : null}
+
+      <ScheduleRangeModal
+        visible={rangeModalVisible}
+        initialRange={scheduleRange}
+        defaultAnchorMs={activeWedding?.vivahDate ?? dateMs}
+        onClose={() => setRangeModalVisible(false)}
+        onSave={async (range) => {
+          if (!activeWeddingId) return;
+          const saved = await saveWeddingScheduleRange(activeWeddingId, range);
+          setScheduleRange(saved);
+          // Default event date to core start if user hasn't picked a custom day
+          if (!isEdit && !hasInitialDateParam) {
+            setDateMs(saved.coreStartMs);
+          }
+          bumpRefresh();
+        }}
       />
     </ScreenContainer>
   );
@@ -604,6 +735,61 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   },
   saveBtn: {
     marginTop: Spacing.sm,
+  },
+  rangeCard: {
+    marginBottom: Spacing.md,
+  },
+  rangeHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+  },
+  rangeTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: palette.text,
+  },
+  rangeSub: {
+    fontSize: 12,
+    color: palette.textSecondary,
+    marginTop: 2,
+  },
+  dayChipsRow: {
+    gap: Spacing.xs,
+    paddingVertical: 2,
+  },
+  dayChip: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 7,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: palette.borderStrong,
+    backgroundColor: palette.surfaceAlt,
+    alignItems: 'center',
+    minWidth: 74,
+  },
+  dayChipBuffer: {
+    borderStyle: 'dashed',
+  },
+  dayChipActive: {
+    backgroundColor: palette.primary,
+    borderColor: palette.primary,
+  },
+  dayChipTag: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: palette.textMuted,
+    textTransform: 'uppercase',
+  },
+  dayChipDate: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: palette.text,
+    marginTop: 1,
+  },
+  dayChipTextActive: {
+    color: palette.textInverse,
   },
 });
 

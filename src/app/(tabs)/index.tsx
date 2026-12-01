@@ -21,8 +21,14 @@ import { SacredBackground } from '@/components/ui/SacredBackground';
 import { RitualPatternBg } from '@/components/ui/RitualPatternBg';
 import { useAppStore, useThemePalette } from '@/stores/useAppStore';
 import { updateWedding } from '@/repositories/weddingRepo';
-import { listEvents, type EventRow } from '@/repositories/eventRepo';
+import {
+  getWeddingEventsMeta,
+  listEvents,
+  type EventRow,
+  type WeddingEventsMeta,
+} from '@/repositories/eventRepo';
 import { eventPhase } from '@/services/eventService';
+import { ProgressBar } from '@/components/events/ProgressBar';
 import { getBudgetSummary, type BudgetSummary } from '@/repositories/expenseRepo';
 import { getGuestSummary, type GuestSummary } from '@/repositories/guestRepo';
 import { getOverdueTasks, type TaskRow } from '@/repositories/taskRepo';
@@ -36,10 +42,27 @@ interface DashboardData {
   runningEvent: EventRow | null;
   nextEvent: EventRow | null;
   upcomingEvents: EventRow[];
+  eventsMeta: WeddingEventsMeta;
   budget: BudgetSummary;
   guests: GuestSummary;
   overdueTasks: TaskRow[];
 }
+
+const EMPTY_EVENTS_META: WeddingEventsMeta = {
+  overall: {
+    totalEvents: 0,
+    doneEvents: 0,
+    cancelledEvents: 0,
+    completionPct: 0,
+    totalActionItems: 0,
+    doneActionItems: 0,
+    actionPct: 0,
+    totalSubEvents: 0,
+    doneSubEvents: 0,
+  },
+  checklistByEvent: {},
+  subEventsByEvent: {},
+};
 
 const EMPTY_BUDGET: BudgetSummary = {
   totalCommitted: 0,
@@ -72,6 +95,7 @@ export default function TodayDashboardScreen() {
     runningEvent: null,
     nextEvent: null,
     upcomingEvents: [],
+    eventsMeta: EMPTY_EVENTS_META,
     budget: EMPTY_BUDGET,
     guests: EMPTY_GUESTS,
     overdueTasks: [],
@@ -80,13 +104,15 @@ export default function TodayDashboardScreen() {
   const loadDashboard = useCallback(async () => {
     if (!activeWeddingId) return;
     try {
-      const [events, budget, guests, overdueTasks, backupNudgeNeeded] = await Promise.all([
-        listEvents(activeWeddingId),
-        getBudgetSummary(activeWeddingId),
-        getGuestSummary(activeWeddingId),
-        getOverdueTasks(activeWeddingId),
-        needsExternalBackupNudge().catch(() => false),
-      ]);
+      const [events, eventsMeta, budget, guests, overdueTasks, backupNudgeNeeded] =
+        await Promise.all([
+          listEvents(activeWeddingId),
+          getWeddingEventsMeta(activeWeddingId),
+          getBudgetSummary(activeWeddingId),
+          getGuestSummary(activeWeddingId),
+          getOverdueTasks(activeWeddingId),
+          needsExternalBackupNudge().catch(() => false),
+        ]);
       setShowBackupNudge(backupNudgeNeeded);
 
       const now = Date.now();
@@ -98,7 +124,7 @@ export default function TodayDashboardScreen() {
         const phase = eventPhase(ev, now);
         if (phase === 'running' && !runningEvent) {
           runningEvent = ev;
-        } else if (phase === 'upcoming') {
+        } else if (phase === 'upcoming' && ev.endAt >= now) {
           if (!nextEvent) {
             nextEvent = ev;
           } else if (upcomingList.length < 4) {
@@ -111,6 +137,7 @@ export default function TodayDashboardScreen() {
         runningEvent,
         nextEvent,
         upcomingEvents: runningEvent && nextEvent ? [nextEvent, ...upcomingList.slice(0, 3)] : upcomingList.slice(0, 3),
+        eventsMeta,
         budget,
         guests,
         overdueTasks,
@@ -172,6 +199,10 @@ export default function TodayDashboardScreen() {
 
   const featuredEvent = data.runningEvent ?? data.nextEvent;
   const isRunning = Boolean(data.runningEvent);
+  const featuredActions = featuredEvent
+    ? data.eventsMeta.checklistByEvent[featuredEvent.id]
+    : undefined;
+  const overall = data.eventsMeta.overall;
 
   const quickActions = [
     {
@@ -329,6 +360,68 @@ export default function TodayDashboardScreen() {
         </View>
       ) : null}
 
+      {/* Overall Wedding Completion Progress Bar (shown when events exist / completed) */}
+      {overall.totalEvents > 0 ? (
+        <Card
+          style={styles.overallCard}
+          onPress={() => router.push('/(tabs)/events')}
+        >
+          <View style={styles.overallHeader}>
+            <View style={styles.overallTitleRow}>
+              <MaterialCommunityIcons
+                name={
+                  overall.doneEvents >= overall.totalEvents
+                    ? 'check-decagram'
+                    : 'progress-check'
+                }
+                size={18}
+                color={
+                  overall.doneEvents > 0 ? palette.success : palette.primary
+                }
+              />
+              <Text style={styles.overallTitle}>
+                {lang === 'hi'
+                  ? 'विवाह कार्यक्रम प्रगति'
+                  : 'Overall Wedding Completion'}
+              </Text>
+            </View>
+            <Badge
+              label={`${overall.completionPct}%`}
+              tone={
+                overall.doneEvents >= overall.totalEvents
+                  ? 'success'
+                  : overall.doneEvents > 0
+                    ? 'primary'
+                    : 'neutral'
+              }
+            />
+          </View>
+
+          <ProgressBar
+            done={overall.doneEvents}
+            total={overall.totalEvents}
+            label={lang === 'hi' ? 'पूर्ण कार्यक्रम' : 'Events Completed'}
+            tone={overall.doneEvents >= overall.totalEvents ? 'success' : 'primary'}
+          />
+
+          {overall.totalActionItems > 0 || overall.totalSubEvents > 0 ? (
+            <View style={styles.overallMiniRow}>
+              {overall.totalActionItems > 0 ? (
+                <Text style={styles.overallMiniText}>
+                  Action Items: {overall.doneActionItems}/{overall.totalActionItems} (
+                  {overall.actionPct}%)
+                </Text>
+              ) : null}
+              {overall.totalSubEvents > 0 ? (
+                <Text style={styles.overallMiniText}>
+                  Sub-Events: {overall.doneSubEvents}/{overall.totalSubEvents}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
+        </Card>
+      ) : null}
+
       {/* Running Now / Next Ritual Card */}
       <SectionHeader
         title={isRunning ? t('today.runningNow') : t('today.nextUp')}
@@ -428,6 +521,22 @@ export default function TodayDashboardScreen() {
             />
           </View>
 
+          {featuredActions && featuredActions.total > 0 ? (
+            <ProgressBar
+              done={featuredActions.done}
+              total={featuredActions.total}
+              label={
+                lang === 'hi'
+                  ? 'पूर्व तैयारी (Action Items)'
+                  : 'Pre-Event Action Items'
+              }
+              compact
+              showStatusChip
+              completedStatus={featuredEvent.status === 'done'}
+              style={{ marginTop: Spacing.sm }}
+            />
+          ) : null}
+
           <View style={styles.ritualActionStrip}>
             <Pressable
               onPress={() => router.push(`/events/${featuredEvent.id}`)}
@@ -482,40 +591,51 @@ export default function TodayDashboardScreen() {
           style={styles.upcomingScroll}
           contentContainerStyle={styles.upcomingRow}
         >
-          {data.upcomingEvents.map((ev) => (
-            <Pressable
-              key={ev.id}
-              onPress={() => router.push(`/events/${ev.id}`)}
-              style={({ pressed }) => [
-                styles.upcomingChipCard,
-                pressed && { opacity: 0.85 },
-              ]}
-            >
-              <RitualPatternBg
-                title={ev.title}
-                templateKey={ev.templateKey}
-                color={ev.color}
-                opacity={0.07}
-              />
-              <View style={styles.upcomingTop}>
-                <View
-                  style={[
-                    styles.upcomingDot,
-                    { backgroundColor: ev.color ?? palette.primary },
-                  ]}
+          {data.upcomingEvents.map((ev) => {
+            const evActions = data.eventsMeta.checklistByEvent[ev.id];
+            return (
+              <Pressable
+                key={ev.id}
+                onPress={() => router.push(`/events/${ev.id}`)}
+                style={({ pressed }) => [
+                  styles.upcomingChipCard,
+                  pressed && { opacity: 0.85 },
+                ]}
+              >
+                <RitualPatternBg
+                  title={ev.title}
+                  templateKey={ev.templateKey}
+                  color={ev.color}
+                  opacity={0.07}
                 />
-                <Text style={styles.upcomingDate}>
-                  {formatDateShort(ev.startAt)}
+                <View style={styles.upcomingTop}>
+                  <View
+                    style={[
+                      styles.upcomingDot,
+                      { backgroundColor: ev.color ?? palette.primary },
+                    ]}
+                  />
+                  <Text style={styles.upcomingDate}>
+                    {formatDateShort(ev.startAt)}
+                  </Text>
+                </View>
+                <Text style={styles.upcomingTitle} numberOfLines={1}>
+                  {lang === 'hi' && ev.titleHi ? ev.titleHi : ev.title}
                 </Text>
-              </View>
-              <Text style={styles.upcomingTitle} numberOfLines={1}>
-                {lang === 'hi' && ev.titleHi ? ev.titleHi : ev.title}
-              </Text>
-              <Text style={[styles.upcomingCountdown, { color: palette.primary }]}>
-                In {formatCountdown(ev.startAt, now)}
-              </Text>
-            </Pressable>
-          ))}
+                <Text style={[styles.upcomingCountdown, { color: palette.primary }]}>
+                  In {formatCountdown(ev.startAt, now)}
+                </Text>
+                {evActions && evActions.total > 0 ? (
+                  <ProgressBar
+                    done={evActions.done}
+                    total={evActions.total}
+                    compact
+                    style={{ marginTop: 6 }}
+                  />
+                ) : null}
+              </Pressable>
+            );
+          })}
         </ScrollView>
       ) : null}
 
@@ -779,6 +899,38 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     ...Shadows.elevated,
+  },
+  overallCard: {
+    marginTop: Spacing.md,
+    gap: Spacing.sm,
+  },
+  overallHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+  },
+  overallTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flex: 1,
+  },
+  overallTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: palette.text,
+  },
+  overallMiniRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.md,
+    paddingTop: 2,
+  },
+  overallMiniText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: palette.textSecondary,
   },
   heroTopRow: {
     flexDirection: 'row',

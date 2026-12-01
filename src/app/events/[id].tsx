@@ -20,6 +20,10 @@ import { Card } from '@/components/ui/Card';
 import { Badge, BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { FormField } from '@/components/ui/FormField';
+import { KeyboardModal } from '@/components/ui/KeyboardModal';
+import { NativeDateTimeField } from '@/components/ui/NativeDateTimeField';
+import { ProgressBar } from '@/components/events/ProgressBar';
 import { format } from 'date-fns';
 import { RitualPatternBg } from '@/components/ui/RitualPatternBg';
 import { Radius, Shadows, Spacing } from '@/theme/tokens';
@@ -29,28 +33,36 @@ import { useThemedStyles } from '@/theme/useThemedStyles';
 import {
   addChecklistItem,
   ChecklistItemRow,
+  createSubEvent,
   EventRow,
   getEvent,
   listChecklist,
+  listSubEvents,
   softDeleteChecklistItem,
   softDeleteEvent,
+  softDeleteSubEvent,
+  SubEventRow,
   toggleChecklistItem,
+  toggleEventDone,
+  toggleSubEventDone,
   updateEvent,
+  updateSubEvent,
 } from '@/repositories/eventRepo';
 import {
   ExpenseWithPayments,
   listExpensesWithPayments,
 } from '@/repositories/expenseRepo';
 import { GuestRow } from '@/repositories/guestRepo';
-import { eventPhase, EventPhase } from '@/services/eventService';
+import { eventPhase, EventPhase, isEventPastPlanned } from '@/services/eventService';
 import { formatDateFull, formatTime } from '@/utils/dates';
 import { formatRupees } from '@/utils/money';
 
-type DetailTab = 'info' | 'checklist' | 'expenses' | 'guests' | 'sms';
+type DetailTab = 'info' | 'subevents' | 'checklist' | 'expenses' | 'guests' | 'sms';
 
 const TABS: Array<{ key: DetailTab; label: string }> = [
   { key: 'info', label: 'Info' },
-  { key: 'checklist', label: 'Checklist' },
+  { key: 'subevents', label: 'Sub-Events' },
+  { key: 'checklist', label: 'Action Items' },
   { key: 'expenses', label: 'Expenses' },
   { key: 'guests', label: 'Guests' },
   { key: 'sms', label: 'SMS' },
@@ -77,11 +89,23 @@ export default function EventDetailScreen() {
   const [activeTab, setActiveTab] = useState<DetailTab>('info');
   const [loading, setLoading] = useState(true);
   const [eventData, setEventData] = useState<EventRow | null>(null);
+  const [subEvents, setSubEvents] = useState<SubEventRow[]>([]);
   const [checklist, setChecklist] = useState<ChecklistItemRow[]>([]);
   const [expenses, setExpenses] = useState<ExpenseWithPayments[]>([]);
   const [invitedGuests, setInvitedGuests] = useState<GuestRow[]>([]);
   const [newItemTitle, setNewItemTitle] = useState('');
   const [addingItem, setAddingItem] = useState(false);
+
+  // Sub-event modal state
+  const [subModalVisible, setSubModalVisible] = useState(false);
+  const [editingSub, setEditingSub] = useState<SubEventRow | null>(null);
+  const [subTitle, setSubTitle] = useState('');
+  const [subTitleHi, setSubTitleHi] = useState('');
+  const [subStartMs, setSubStartMs] = useState<number>(Date.now());
+  const [subEndMs, setSubEndMs] = useState<number>(Date.now() + 3600_000);
+  const [subVenue, setSubVenue] = useState('');
+  const [subNotes, setSubNotes] = useState('');
+  const [savingSub, setSavingSub] = useState(false);
 
   const loadData = useCallback(async () => {
     if (!id || !activeWeddingId) {
@@ -89,8 +113,9 @@ export default function EventDetailScreen() {
       return;
     }
     try {
-      const [ev, cl, exps, guestRows] = await Promise.all([
+      const [ev, subs, cl, exps, guestRows] = await Promise.all([
         getEvent(id),
+        listSubEvents(id),
         listChecklist(id),
         listExpensesWithPayments(activeWeddingId, { eventId: id }),
         db
@@ -101,6 +126,7 @@ export default function EventDetailScreen() {
           .orderBy(asc(guest.name)),
       ]);
       setEventData(ev);
+      setSubEvents(subs);
       setChecklist(cl);
       setExpenses(exps);
       setInvitedGuests(guestRows.map((r) => r.guest));
@@ -142,10 +168,95 @@ export default function EventDetailScreen() {
     return { count: invitedGuests.length, expectedHeads, confirmedHeads };
   }, [invitedGuests]);
 
-  const handleMarkDone = async () => {
+  const handleToggleDone = async () => {
     if (!id) return;
-    await updateEvent(id, { status: 'done' });
+    await toggleEventDone(id);
     bumpRefresh();
+  };
+
+  const openSubModal = (sub?: SubEventRow) => {
+    setEditingSub(sub ?? null);
+    if (sub) {
+      setSubTitle(sub.title);
+      setSubTitleHi(sub.titleHi ?? '');
+      setSubStartMs(sub.startAt);
+      setSubEndMs(sub.endAt);
+      setSubVenue(sub.venueName ?? '');
+      setSubNotes(sub.notes ?? '');
+    } else {
+      const baseStart = eventData?.startAt ?? Date.now();
+      const baseEnd = Math.min(baseStart + 60 * 60_000, eventData?.endAt ?? baseStart + 60 * 60_000);
+      setSubTitle('');
+      setSubTitleHi('');
+      setSubStartMs(baseStart);
+      setSubEndMs(baseEnd >= baseStart ? baseEnd : baseStart + 30 * 60_000);
+      setSubVenue(eventData?.venueName ?? '');
+      setSubNotes('');
+    }
+    setSubModalVisible(true);
+  };
+
+  const handleSaveSubEvent = async () => {
+    if (!id || !activeWeddingId) return;
+    if (!subTitle.trim()) {
+      Alert.alert('Validation', 'Please enter a sub-event title.');
+      return;
+    }
+    const safeEnd = subEndMs > subStartMs ? subEndMs : subStartMs + 30 * 60_000;
+    setSavingSub(true);
+    try {
+      if (editingSub) {
+        await updateSubEvent(editingSub.id, {
+          title: subTitle.trim(),
+          titleHi: subTitleHi.trim() || null,
+          startAt: subStartMs,
+          endAt: safeEnd,
+          venueName: subVenue.trim() || null,
+          notes: subNotes.trim() || null,
+        });
+      } else {
+        await createSubEvent(activeWeddingId, id, {
+          title: subTitle.trim(),
+          titleHi: subTitleHi.trim() || null,
+          startAt: subStartMs,
+          endAt: safeEnd,
+          venueName: subVenue.trim() || null,
+          notes: subNotes.trim() || null,
+          status: 'planned',
+          sortOrder: subEvents.length,
+        });
+      }
+      setSubEvents(await listSubEvents(id));
+      setSubModalVisible(false);
+      bumpRefresh();
+    } finally {
+      setSavingSub(false);
+    }
+  };
+
+  const handleToggleSubEvent = async (subId: string) => {
+    await toggleSubEventDone(subId);
+    if (id) {
+      setSubEvents(await listSubEvents(id));
+      bumpRefresh();
+    }
+  };
+
+  const handleDeleteSubEvent = (sub: SubEventRow) => {
+    Alert.alert('Delete Sub-Event', `Remove "${sub.title}"?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          await softDeleteSubEvent(sub.id);
+          if (id) {
+            setSubEvents(await listSubEvents(id));
+            bumpRefresh();
+          }
+        },
+      },
+    ]);
   };
 
   const handleCancelEvent = () => {
@@ -201,6 +312,7 @@ export default function EventDetailScreen() {
     await toggleChecklistItem(itemId);
     if (id) {
       setChecklist(await listChecklist(id));
+      bumpRefresh();
     }
   };
 
@@ -208,6 +320,7 @@ export default function EventDetailScreen() {
     await softDeleteChecklistItem(itemId);
     if (id) {
       setChecklist(await listChecklist(id));
+      bumpRefresh();
     }
   };
 
@@ -235,9 +348,13 @@ export default function EventDetailScreen() {
   }
 
   const phase = eventPhase(eventData);
-  const phaseMeta = PHASE_BADGE[phase];
+  const pastPlanned = isEventPastPlanned(eventData);
+  const phaseMeta = pastPlanned
+    ? { label: 'Due (Mark Done)', tone: 'warning' as BadgeTone }
+    : PHASE_BADGE[phase];
   const accent = eventData.color ?? palette.primary;
   const doneChecklistCount = checklist.filter((c) => c.isDone === 1).length;
+  const doneSubCount = subEvents.filter((s) => s.status === 'done').length;
 
   return (
     <ScreenContainer scroll>
@@ -305,13 +422,23 @@ export default function EventDetailScreen() {
         {/* Quick Metrics Strip */}
         <View style={styles.metricsStrip}>
           <Pressable
+            onPress={() => setActiveTab('subevents')}
+            style={styles.metricCell}
+          >
+            <Text style={styles.metricVal}>
+              {doneSubCount}/{subEvents.length}
+            </Text>
+            <Text style={styles.metricLabel}>Sub-Events</Text>
+          </Pressable>
+          <View style={styles.metricDivider} />
+          <Pressable
             onPress={() => setActiveTab('checklist')}
             style={styles.metricCell}
           >
             <Text style={styles.metricVal}>
               {doneChecklistCount}/{checklist.length}
             </Text>
-            <Text style={styles.metricLabel}>Checklist</Text>
+            <Text style={styles.metricLabel}>Action Items</Text>
           </Pressable>
           <View style={styles.metricDivider} />
           <Pressable
@@ -335,15 +462,59 @@ export default function EventDetailScreen() {
           </Pressable>
         </View>
 
-        {/* Compact Icon Actions */}
+        {/* Action Items Readiness Progress Bar */}
+        {eventData.status !== 'cancelled' ? (
+          <View style={styles.readinessWrap}>
+            <ProgressBar
+              done={doneChecklistCount}
+              total={checklist.length}
+              label="Readiness (Action Items)"
+              emptyLabel="No action items yet"
+              showStatusChip
+              completedStatus={eventData.status === 'done'}
+            />
+          </View>
+        ) : null}
+
+        {/* Compact Icon Actions (Done / Undone, Edit, Cancel, Delete) */}
         <View style={styles.actionsRow}>
-          {eventData.status !== 'done' && eventData.status !== 'cancelled' ? (
+          {eventData.status !== 'cancelled' ? (
             <Pressable
-              onPress={handleMarkDone}
-              style={[styles.pillAction, { backgroundColor: palette.successSoft }]}
+              onPress={handleToggleDone}
+              style={[
+                styles.pillAction,
+                {
+                  backgroundColor:
+                    eventData.status === 'done'
+                      ? palette.warningSoft
+                      : palette.successSoft,
+                },
+              ]}
             >
-              <MaterialCommunityIcons name="check-circle-outline" size={16} color={palette.success} />
-              <Text style={[styles.pillActionText, { color: palette.success }]}>Done</Text>
+              <MaterialCommunityIcons
+                name={
+                  eventData.status === 'done'
+                    ? 'undo-variant'
+                    : 'check-circle-outline'
+                }
+                size={16}
+                color={
+                  eventData.status === 'done' ? palette.warning : palette.success
+                }
+              />
+              <Text
+                style={[
+                  styles.pillActionText,
+                  {
+                    color:
+                      eventData.status === 'done'
+                        ? palette.warning
+                        : palette.success,
+                  },
+                ]}
+              >
+                {eventData.status === 'done' ? 'Mark Undone' : 'Mark Done'}
+              </Text>
             </Pressable>
           ) : null}
           <Pressable
@@ -381,13 +552,15 @@ export default function EventDetailScreen() {
         {TABS.map((tab) => {
           const active = activeTab === tab.key;
           const count =
-            tab.key === 'checklist'
-              ? checklist.length
-              : tab.key === 'expenses'
-                ? expenses.length
-                : tab.key === 'guests'
-                  ? invitedGuests.length
-                  : null;
+            tab.key === 'subevents'
+              ? subEvents.length
+              : tab.key === 'checklist'
+                ? checklist.length
+                : tab.key === 'expenses'
+                  ? expenses.length
+                  : tab.key === 'guests'
+                    ? invitedGuests.length
+                    : null;
           return (
             <Pressable
               key={tab.key}
@@ -442,14 +615,117 @@ export default function EventDetailScreen() {
         </Card>
       ) : null}
 
+      {activeTab === 'subevents' ? (
+        <View>
+          <View style={styles.subHeaderRow}>
+            <Text style={styles.subSummaryText}>
+              {doneSubCount}/{subEvents.length} sub-events done
+            </Text>
+            <Button
+              title="+ Add Sub-Event"
+              icon="plus"
+              compact
+              onPress={() => openSubModal()}
+            />
+          </View>
+
+          {subEvents.length === 0 ? (
+            <EmptyState
+              icon="calendar-plus"
+              title="No sub-events added yet"
+              subtitle="Break down this ceremony into rituals or stages (e.g. Parchhan, Jaimala, Pheras, Vidaai)."
+              actionTitle="+ Add Sub-Event"
+              onAction={() => openSubModal()}
+            />
+          ) : (
+            subEvents.map((sub) => {
+              const subDone = sub.status === 'done';
+              return (
+                <Card key={sub.id} style={styles.listItemCard}>
+                  <View style={styles.subRow}>
+                    <Pressable
+                      onPress={() => handleToggleSubEvent(sub.id)}
+                      hitSlop={8}
+                      accessibilityLabel={
+                        subDone ? 'Mark sub-event undone' : 'Mark sub-event done'
+                      }
+                    >
+                      <MaterialCommunityIcons
+                        name={
+                          subDone
+                            ? 'checkbox-marked-circle'
+                            : 'checkbox-blank-circle-outline'
+                        }
+                        size={24}
+                        color={subDone ? palette.success : palette.textMuted}
+                      />
+                    </Pressable>
+                    <View style={styles.subBody}>
+                      <Text
+                        style={[
+                          styles.subTitle,
+                          subDone && styles.checklistTitleDone,
+                        ]}
+                      >
+                        {sub.title}
+                      </Text>
+                      {sub.titleHi ? (
+                        <Text style={styles.subTitleHi}>{sub.titleHi}</Text>
+                      ) : null}
+                      <Text style={styles.subMeta}>
+                        {formatTime(sub.startAt)} – {formatTime(sub.endAt)}
+                        {sub.venueName ? ` • ${sub.venueName}` : ''}
+                      </Text>
+                      {sub.notes ? (
+                        <Text style={styles.subNotes}>{sub.notes}</Text>
+                      ) : null}
+                    </View>
+                    <View style={styles.subActions}>
+                      <Pressable onPress={() => openSubModal(sub)} hitSlop={8}>
+                        <MaterialCommunityIcons
+                          name="pencil-outline"
+                          size={19}
+                          color={palette.textSecondary}
+                        />
+                      </Pressable>
+                      <Pressable
+                        onPress={() => handleDeleteSubEvent(sub)}
+                        hitSlop={8}
+                      >
+                        <MaterialCommunityIcons
+                          name="trash-can-outline"
+                          size={19}
+                          color={palette.danger}
+                        />
+                      </Pressable>
+                    </View>
+                  </View>
+                </Card>
+              );
+            })
+          )}
+        </View>
+      ) : null}
+
       {activeTab === 'checklist' ? (
         <View>
+          <Card style={styles.readinessCard}>
+            <ProgressBar
+              done={doneChecklistCount}
+              total={checklist.length}
+              label="Pre-Event Action Items Readiness"
+              emptyLabel="No action items yet"
+              showStatusChip
+              completedStatus={eventData.status === 'done'}
+            />
+          </Card>
+
           <View style={styles.addChecklistRow}>
             <TextInput
               style={styles.checklistInput}
               value={newItemTitle}
               onChangeText={setNewItemTitle}
-              placeholder="Add checklist item..."
+              placeholder="Add action item (e.g. Book Pandit, Arrange thali)..."
               placeholderTextColor={palette.textMuted}
               onSubmitEditing={handleAddChecklist}
             />
@@ -464,8 +740,8 @@ export default function EventDetailScreen() {
           {checklist.length === 0 ? (
             <EmptyState
               icon="checkbox-marked-outline"
-              title="No checklist items"
-              subtitle="Add preparation tasks for this ritual."
+              title="No action items yet"
+              subtitle="Add preparation action items to track if this event is ready."
             />
           ) : (
             checklist.map((item) => {
@@ -665,6 +941,78 @@ export default function EventDetailScreen() {
           </View>
         </Card>
       ) : null}
+
+      {/* Add / Edit Sub-Event Modal */}
+      <KeyboardModal
+        visible={subModalVisible}
+        onClose={() => setSubModalVisible(false)}
+        align="bottom"
+      >
+        <View style={styles.modalCard}>
+          <Text style={styles.modalTitle}>
+            {editingSub ? 'Edit Sub-Event' : 'Add Sub-Event'}
+          </Text>
+          <FormField
+            label="Sub-Event Title *"
+            value={subTitle}
+            onChangeText={setSubTitle}
+            placeholder="e.g. Baraat Swagat / Jaimala / Pheras"
+          />
+          <FormField
+            label="Hindi Title (Optional)"
+            value={subTitleHi}
+            onChangeText={setSubTitleHi}
+            placeholder="e.g. जयमाला / फेरे"
+          />
+          <View style={styles.timeRow}>
+            <View style={{ flex: 1 }}>
+              <NativeDateTimeField
+                label="Start Time"
+                valueMs={subStartMs}
+                mode="time"
+                onChangeMs={setSubStartMs}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <NativeDateTimeField
+                label="End Time"
+                valueMs={subEndMs}
+                mode="time"
+                onChangeMs={setSubEndMs}
+              />
+            </View>
+          </View>
+          <FormField
+            label="Venue / Spot (Optional)"
+            value={subVenue}
+            onChangeText={setSubVenue}
+            placeholder="e.g. Main Mandap / Lawn Gate"
+          />
+          <FormField
+            label="Notes (Optional)"
+            value={subNotes}
+            onChangeText={setSubNotes}
+            placeholder="Key people or special instructions"
+            multiline
+          />
+          <View style={styles.modalFooter}>
+            <Button
+              title="Cancel"
+              variant="outline"
+              compact
+              onPress={() => setSubModalVisible(false)}
+              style={{ flex: 1 }}
+            />
+            <Button
+              title={editingSub ? 'Update' : 'Save Sub-Event'}
+              compact
+              loading={savingSub}
+              onPress={handleSaveSubEvent}
+              style={{ flex: 1.3 }}
+            />
+          </View>
+        </View>
+      </KeyboardModal>
     </ScreenContainer>
   );
 }
@@ -1007,6 +1355,82 @@ const makeStyles = (palette: ThemePalette) => StyleSheet.create({
   pillActionText: {
     fontSize: 12,
     fontWeight: '700',
+  },
+  readinessWrap: {
+    marginTop: Spacing.md,
+    paddingTop: Spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: palette.border,
+  },
+  readinessCard: {
+    marginBottom: Spacing.md,
+  },
+  subHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: Spacing.md,
+  },
+  subSummaryText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: palette.textSecondary,
+  },
+  subRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.sm,
+  },
+  subBody: {
+    flex: 1,
+    gap: 2,
+  },
+  subTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: palette.text,
+  },
+  subTitleHi: {
+    fontSize: 12,
+    color: palette.textSecondary,
+  },
+  subMeta: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: palette.primary,
+    marginTop: 2,
+  },
+  subNotes: {
+    fontSize: 12,
+    color: palette.textSecondary,
+    marginTop: 2,
+  },
+  subActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  modalCard: {
+    backgroundColor: palette.background,
+    borderTopLeftRadius: Radius.xl,
+    borderTopRightRadius: Radius.xl,
+    padding: Spacing.lg,
+    ...Shadows.elevated,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: palette.text,
+    marginBottom: Spacing.md,
+  },
+  timeRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+  },
+  modalFooter: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    marginTop: Spacing.sm,
   },
 });
 

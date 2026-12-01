@@ -12,9 +12,16 @@ export function eventPhase(
   now = Date.now()
 ): EventPhase {
   if (e.status === 'cancelled') return 'cancelled';
-  if (e.status === 'done' || now > e.endAt) return 'done';
+  if (e.status === 'done') return 'done';
   if (now >= e.startAt && now <= e.endAt) return 'running';
   return 'upcoming';
+}
+
+export function isEventPastPlanned(
+  e: Pick<typeof event.$inferSelect, 'status' | 'endAt'>,
+  now = Date.now()
+): boolean {
+  return e.status === 'planned' && now > e.endAt;
 }
 
 export async function checkOverlap(

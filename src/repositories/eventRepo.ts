@@ -1,12 +1,64 @@
-import { and, asc, eq, gt, isNull, lt, ne } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNull, lt, ne } from 'drizzle-orm';
+import { eachDayOfInterval, format, startOfDay } from 'date-fns';
 import { db } from '@/db/client';
-import { event, eventChecklistItem, reminder } from '@/db/schema';
+import {
+  event,
+  eventChecklistItem,
+  reminder,
+  subEvent,
+} from '@/db/schema';
+import { getSetting, setSetting } from '@/repositories/weddingRepo';
 import { ulid } from '@/utils/ids';
-import { addDaysMs } from '@/utils/dates';
+import { addDaysMs, formatDayKey, getStartOfDayMs } from '@/utils/dates';
 
 export type EventRow = typeof event.$inferSelect;
+export type SubEventRow = typeof subEvent.$inferSelect;
 export type ChecklistItemRow = typeof eventChecklistItem.$inferSelect;
 export type ReminderRow = typeof reminder.$inferSelect;
+
+export type CreateSubEventInput = Omit<
+  typeof subEvent.$inferInsert,
+  'id' | 'eventId' | 'weddingId' | 'createdAt' | 'updatedAt' | 'deletedAt'
+>;
+export type UpdateSubEventInput = Partial<CreateSubEventInput>;
+
+export interface WeddingScheduleRange {
+  coreStartMs: number;
+  coreEndMs: number;
+  bufferBeforeDays: number;
+  bufferAfterDays: number;
+}
+
+export interface ScheduleDayItem {
+  dateKey: string;
+  dateMs: number;
+  label: string;
+  shortDate: string;
+  tag: string;
+  isBuffer: boolean;
+  dayNumber: number | null;
+}
+
+export interface EventMetaCounts {
+  total: number;
+  done: number;
+}
+
+export interface WeddingEventsMeta {
+  overall: {
+    totalEvents: number;
+    doneEvents: number;
+    cancelledEvents: number;
+    completionPct: number;
+    totalActionItems: number;
+    doneActionItems: number;
+    actionPct: number;
+    totalSubEvents: number;
+    doneSubEvents: number;
+  };
+  checklistByEvent: Record<string, EventMetaCounts>;
+  subEventsByEvent: Record<string, EventMetaCounts>;
+}
 
 export type CreateEventInput = Omit<
   typeof event.$inferInsert,
@@ -76,6 +128,11 @@ export async function softDeleteEvent(id: string): Promise<void> {
       .where(and(eq(event.id, id), isNull(event.deletedAt)));
 
     await tx
+      .update(subEvent)
+      .set({ deletedAt: now, updatedAt: now })
+      .where(and(eq(subEvent.eventId, id), isNull(subEvent.deletedAt)));
+
+    await tx
       .update(eventChecklistItem)
       .set({ deletedAt: now, updatedAt: now })
       .where(
@@ -87,6 +144,13 @@ export async function softDeleteEvent(id: string): Promise<void> {
       .set({ deletedAt: now, updatedAt: now })
       .where(and(eq(reminder.eventId, id), isNull(reminder.deletedAt)));
   });
+}
+
+export async function toggleEventDone(id: string): Promise<EventRow | null> {
+  const existing = await getEvent(id);
+  if (!existing) return null;
+  const nextStatus = existing.status === 'done' ? 'planned' : 'done';
+  return updateEvent(id, { status: nextStatus });
 }
 
 export async function findOverlappingEvents(
@@ -261,4 +325,252 @@ export async function replaceReminders(
     await tx.insert(reminder).values(rows);
     return rows as ReminderRow[];
   });
+}
+
+// ─── Sub-Events CRUD ──────────────────────────────────────────────
+
+export async function listSubEvents(eventId: string): Promise<SubEventRow[]> {
+  return db
+    .select()
+    .from(subEvent)
+    .where(and(eq(subEvent.eventId, eventId), isNull(subEvent.deletedAt)))
+    .orderBy(asc(subEvent.startAt), asc(subEvent.sortOrder));
+}
+
+export async function getSubEvent(id: string): Promise<SubEventRow | null> {
+  const rows = await db
+    .select()
+    .from(subEvent)
+    .where(and(eq(subEvent.id, id), isNull(subEvent.deletedAt)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function createSubEvent(
+  weddingId: string,
+  eventId: string,
+  data: CreateSubEventInput
+): Promise<SubEventRow> {
+  const now = Date.now();
+  const row: typeof subEvent.$inferInsert = {
+    ...data,
+    id: ulid(now),
+    eventId,
+    weddingId,
+    createdAt: now,
+    updatedAt: now,
+    deletedAt: null,
+  };
+  await db.insert(subEvent).values(row);
+  return (await getSubEvent(row.id))!;
+}
+
+export async function updateSubEvent(
+  id: string,
+  data: UpdateSubEventInput
+): Promise<SubEventRow | null> {
+  const now = Date.now();
+  await db
+    .update(subEvent)
+    .set({ ...data, updatedAt: now })
+    .where(and(eq(subEvent.id, id), isNull(subEvent.deletedAt)));
+  return getSubEvent(id);
+}
+
+export async function toggleSubEventDone(id: string): Promise<SubEventRow | null> {
+  const existing = await getSubEvent(id);
+  if (!existing) return null;
+  const nextStatus = existing.status === 'done' ? 'planned' : 'done';
+  return updateSubEvent(id, { status: nextStatus });
+}
+
+export async function softDeleteSubEvent(id: string): Promise<void> {
+  const now = Date.now();
+  await db
+    .update(subEvent)
+    .set({ deletedAt: now, updatedAt: now })
+    .where(and(eq(subEvent.id, id), isNull(subEvent.deletedAt)));
+}
+
+// ─── Wedding Schedule Date Range (+ Extra Buffer Days) ────────────
+
+function scheduleRangeKey(weddingId: string): string {
+  return `event_schedule_range_${weddingId}`;
+}
+
+export async function getWeddingScheduleRange(
+  weddingId: string
+): Promise<WeddingScheduleRange | null> {
+  const raw = await getSetting(scheduleRangeKey(weddingId));
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<WeddingScheduleRange>;
+    if (
+      typeof parsed.coreStartMs === 'number' &&
+      typeof parsed.coreEndMs === 'number'
+    ) {
+      return {
+        coreStartMs: getStartOfDayMs(parsed.coreStartMs),
+        coreEndMs: getStartOfDayMs(Math.max(parsed.coreStartMs, parsed.coreEndMs)),
+        bufferBeforeDays:
+          typeof parsed.bufferBeforeDays === 'number' ? parsed.bufferBeforeDays : 2,
+        bufferAfterDays:
+          typeof parsed.bufferAfterDays === 'number' ? parsed.bufferAfterDays : 2,
+      };
+    }
+  } catch {
+    // ignore malformed value
+  }
+  return null;
+}
+
+export async function saveWeddingScheduleRange(
+  weddingId: string,
+  range: WeddingScheduleRange
+): Promise<WeddingScheduleRange> {
+  const start = getStartOfDayMs(Math.min(range.coreStartMs, range.coreEndMs));
+  const end = getStartOfDayMs(Math.max(range.coreStartMs, range.coreEndMs));
+  const normalized: WeddingScheduleRange = {
+    coreStartMs: start,
+    coreEndMs: end,
+    bufferBeforeDays: Math.max(0, Math.min(7, Math.round(range.bufferBeforeDays))),
+    bufferAfterDays: Math.max(0, Math.min(7, Math.round(range.bufferAfterDays))),
+  };
+  await setSetting(scheduleRangeKey(weddingId), JSON.stringify(normalized));
+  return normalized;
+}
+
+export function buildScheduleDays(range: WeddingScheduleRange): ScheduleDayItem[] {
+  const coreStart = startOfDay(new Date(range.coreStartMs));
+  const coreEnd = startOfDay(new Date(range.coreEndMs));
+  const windowStart = new Date(addDaysMs(coreStart.getTime(), -range.bufferBeforeDays));
+  const windowEnd = new Date(addDaysMs(coreEnd.getTime(), range.bufferAfterDays));
+
+  const coreStartKey = formatDayKey(coreStart.getTime());
+  const coreEndKey = formatDayKey(coreEnd.getTime());
+
+  const allDays = eachDayOfInterval({ start: windowStart, end: windowEnd });
+  let coreDayCounter = 0;
+
+  return allDays.map((d) => {
+    const dateMs = d.getTime();
+    const dateKey = formatDayKey(dateMs);
+    const isBefore = dateKey < coreStartKey;
+    const isAfter = dateKey > coreEndKey;
+    const isBuffer = isBefore || isAfter;
+
+    let tag = '';
+    let dayNumber: number | null = null;
+    if (isBefore) {
+      const diffDays = Math.round((coreStart.getTime() - dateMs) / 86_400_000);
+      tag = `Prep (-${diffDays}d)`;
+    } else if (isAfter) {
+      const diffDays = Math.round((dateMs - coreEnd.getTime()) / 86_400_000);
+      tag = `Post (+${diffDays}d)`;
+    } else {
+      coreDayCounter += 1;
+      dayNumber = coreDayCounter;
+      tag = `Day ${coreDayCounter}`;
+    }
+
+    return {
+      dateKey,
+      dateMs,
+      label: format(d, 'EEE, dd MMM'),
+      shortDate: format(d, 'dd MMM'),
+      tag,
+      isBuffer,
+      dayNumber,
+    };
+  });
+}
+
+// ─── Overall Completion & Action Items Readiness ──────────────────
+
+export async function getWeddingEventsMeta(
+  weddingId: string
+): Promise<WeddingEventsMeta> {
+  const events = await listEvents(weddingId);
+  const eventIds = events.map((e) => e.id);
+
+  const [checklists, subs] =
+    eventIds.length > 0
+      ? await Promise.all([
+          db
+            .select()
+            .from(eventChecklistItem)
+            .where(
+              and(
+                inArray(eventChecklistItem.eventId, eventIds),
+                isNull(eventChecklistItem.deletedAt)
+              )
+            ),
+          db
+            .select()
+            .from(subEvent)
+            .where(
+              and(inArray(subEvent.eventId, eventIds), isNull(subEvent.deletedAt))
+            ),
+        ])
+      : [[], []];
+
+  const checklistByEvent: Record<string, EventMetaCounts> = {};
+  let totalActionItems = 0;
+  let doneActionItems = 0;
+
+  for (const item of checklists) {
+    if (!checklistByEvent[item.eventId]) {
+      checklistByEvent[item.eventId] = { total: 0, done: 0 };
+    }
+    checklistByEvent[item.eventId].total += 1;
+    totalActionItems += 1;
+    if (item.isDone === 1) {
+      checklistByEvent[item.eventId].done += 1;
+      doneActionItems += 1;
+    }
+  }
+
+  const subEventsByEvent: Record<string, EventMetaCounts> = {};
+  let totalSubEvents = 0;
+  let doneSubEvents = 0;
+
+  for (const s of subs) {
+    if (!subEventsByEvent[s.eventId]) {
+      subEventsByEvent[s.eventId] = { total: 0, done: 0 };
+    }
+    if (s.status !== 'cancelled') {
+      subEventsByEvent[s.eventId].total += 1;
+      totalSubEvents += 1;
+      if (s.status === 'done') {
+        subEventsByEvent[s.eventId].done += 1;
+        doneSubEvents += 1;
+      }
+    }
+  }
+
+  const cancelledEvents = events.filter((e) => e.status === 'cancelled').length;
+  const activeEvents = events.filter((e) => e.status !== 'cancelled');
+  const totalEvents = activeEvents.length;
+  const doneEvents = activeEvents.filter((e) => e.status === 'done').length;
+
+  const completionPct =
+    totalEvents > 0 ? Math.round((doneEvents / totalEvents) * 100) : 0;
+  const actionPct =
+    totalActionItems > 0 ? Math.round((doneActionItems / totalActionItems) * 100) : 0;
+
+  return {
+    overall: {
+      totalEvents,
+      doneEvents,
+      cancelledEvents,
+      completionPct,
+      totalActionItems,
+      doneActionItems,
+      actionPct,
+      totalSubEvents,
+      doneSubEvents,
+    },
+    checklistByEvent,
+    subEventsByEvent,
+  };
 }

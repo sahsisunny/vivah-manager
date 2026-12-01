@@ -19,6 +19,7 @@ import {
   smsMessage,
   smsTemplate,
   stayUnit,
+  subEvent,
   task,
   vendor,
   vyavharEntry,
@@ -52,6 +53,7 @@ interface BackupPayload {
   wedding: Array<typeof wedding.$inferSelect>;
   member: Array<typeof member.$inferSelect>;
   event: Array<typeof event.$inferSelect>;
+  subEvent?: Array<typeof subEvent.$inferSelect>;
   eventChecklistItem: Array<typeof eventChecklistItem.$inferSelect>;
   reminder: Array<typeof reminder.$inferSelect>;
   expenseCategory: Array<typeof expenseCategory.$inferSelect>;
@@ -96,6 +98,10 @@ async function buildBackupArchive(weddingId: string): Promise<{
     .select()
     .from(event)
     .where(and(eq(event.weddingId, weddingId), isNull(event.deletedAt)));
+  const subEvents = await db
+    .select()
+    .from(subEvent)
+    .where(and(eq(subEvent.weddingId, weddingId), isNull(subEvent.deletedAt)));
   const eventIds = events.map((e) => e.id);
 
   const checklistItems =
@@ -208,6 +214,7 @@ async function buildBackupArchive(weddingId: string): Promise<{
     wedding: weddings,
     member: members,
     event: events,
+    subEvent: subEvents,
     eventChecklistItem: checklistItems,
     reminder: reminders,
     expenseCategory: categories,
@@ -408,6 +415,12 @@ export async function restoreFromBackup(
   for (const row of payload.event) {
     await db.insert(event).values(row).onConflictDoUpdate({
       target: event.id,
+      set: row,
+    });
+  }
+  for (const row of payload.subEvent ?? []) {
+    await db.insert(subEvent).values(row).onConflictDoUpdate({
+      target: subEvent.id,
       set: row,
     });
   }
