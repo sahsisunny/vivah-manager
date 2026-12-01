@@ -1004,7 +1004,7 @@ export default function SettingsScreen() {
       </Card>
 
       <Card style={styles.aboutCard}>
-        <Text style={styles.aboutTitle}>Vivah Manager v1.1.0</Text>
+        <Text style={styles.aboutTitle}>Vivah Manager v1.2.0</Text>
         <Text style={styles.aboutSub}>
           Offline-first Indian wedding planner for events, guests, budget & vyavhar.
         </Text>
