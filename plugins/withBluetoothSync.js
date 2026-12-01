@@ -173,14 +173,19 @@ module.exports = function withBluetoothSync(config) {
     const manifest = mod.modResults.manifest;
     const perms = manifest['uses-permission'] || [];
     const needed = [
-      'android.permission.BLUETOOTH',
-      'android.permission.BLUETOOTH_ADMIN',
-      'android.permission.BLUETOOTH_CONNECT',
-      'android.permission.BLUETOOTH_SCAN',
+      { name: 'android.permission.BLUETOOTH', maxSdkVersion: '30' },
+      { name: 'android.permission.BLUETOOTH_ADMIN', maxSdkVersion: '30' },
+      { name: 'android.permission.BLUETOOTH_CONNECT' },
+      { name: 'android.permission.BLUETOOTH_SCAN' },
     ];
     for (const p of needed) {
-      if (!perms.some((item) => item.$['android:name'] === p)) {
-        perms.push({ $: { 'android:name': p } });
+      const existing = perms.find((item) => item.$['android:name'] === p.name);
+      if (!existing) {
+        const attrs = { 'android:name': p.name };
+        if (p.maxSdkVersion) attrs['android:maxSdkVersion'] = p.maxSdkVersion;
+        perms.push({ $: attrs });
+      } else if (p.maxSdkVersion && !existing.$['android:maxSdkVersion']) {
+        existing.$['android:maxSdkVersion'] = p.maxSdkVersion;
       }
     }
     manifest['uses-permission'] = perms;

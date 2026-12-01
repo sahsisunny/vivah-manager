@@ -3,22 +3,17 @@
     "name": "Vivah Manager",
     "slug": "vivah-manager",
     "scheme": "vivahmanager",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#9F1239"
-    },
     "ios": {
       "supportsTablet": true,
       "infoPlist": {}
     },
     "android": {
       "package": "com.vivahmanager.app",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#9F1239",
         "foregroundImage": "./assets/android-icon-foreground.png"
@@ -40,7 +35,16 @@
       "expo-secure-store",
       "@react-native-community/datetimepicker",
       "./plugins/withDirectSms",
-      "./plugins/withBluetoothSync"
+      "./plugins/withBluetoothSync",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#9F1239",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ]
     ],
     "web": {
       "favicon": "./assets/favicon.png"
