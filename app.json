@@ -13,7 +13,8 @@
       "backgroundColor": "#9F1239"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {}
     },
     "android": {
       "package": "com.vivahmanager.app",
@@ -43,6 +44,17 @@
     ],
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "24a78020-4178-4310-a9fb-6f84ce3e007d"
+      }
+    },
+    "owner": "sunnyfountane"
   }
 }
